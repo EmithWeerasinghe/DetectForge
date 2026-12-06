@@ -15,7 +15,7 @@ Tasks only the operator can perform (installs, downloads, VM creation, simulatio
 | HT-02 | P0 | 1 (prereq) | Create `.wslconfig` (memory=5GB, swap=4GB, `kernelCommandLine=sysctl.vm.max_map_count=262144`); `wsl --shutdown` |
 | HT-03 | P1 | 1 (prereq) | Confirm the VMnet1 host-only subnet and host IP; put `HOSTONLY_IP` / `HOSTONLY_SUBNET` in `.env` |
 | HT-04 | P1 | 1 (mid gate) | Approve the pinned `bento/ubuntu-24.04` box download → `vagrant up` (temporary NAT) → snapshot → disconnect NAT |
-| HT-05 | P1 | 1 (mid gate) | Windows Server 2022 eval ISO → VM on D: (2 vCPU, 3.5 GB, 40 GB) → `provision.ps1` → snapshot `provisioned` → disconnect NAT |
+| HT-05 | P1 | 1 (mid gate) | Windows Server 2025 (build 26100) eval ISO → VM on D: (2 vCPU, 3.5 GB, 40 GB) → `provision.ps1` → snapshot `provisioned` → disconnect NAT |
 | HT-06 | P1 | 1 (mid gate) | Create the scoped firewall rule (command supplied); run `verify-exposure.ps1`; **SEC-1 must pass or the phase stops**; return the report |
 | HT-07 | P1 | 1 (close) | Close heavy apps before lab sessions |
 | HT-08 | P1 | 1 (close) | Return preflight / health / verify-telemetry output, measured `profiles.yaml`, Gate M1 rotation listings and the G1/G2/G3 event samples |

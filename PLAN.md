@@ -185,7 +185,7 @@ DetectForge is a standalone detection-as-code platform.
 ## 8. Architecture
 
 ```
- [Windows Server 2022 eval VM]            [Ubuntu 24.04 server VM]
+ [Windows Server 2025 eval VM]              [Ubuntu 24.04 server VM]
   Sysmon (pinned cfg) + PS 4104             auditd (df_* keys) + auth/journald
   Security/System auditing                  Apache2 + 1 CGI test script (L08)
   Wazuh agent 4.14.11                       Wazuh agent 4.14.11
@@ -276,7 +276,7 @@ Phase 1 measures real usage with `metrics/resource_profile.py`. Its sources are 
 | wazuh.indexer (1 GB heap) | 1.5–2.0 GB | 2–5 GB |
 | wazuh.dashboard | 0.4–0.7 GB | — |
 | Ubuntu VM | 1.5–2 GB | 15 GB |
-| Windows Server 2022 VM | 3.5 GB | 40 GB |
+| Windows Server 2025 VM | 3.5 GB | 40 GB |
 
 | Profile | Contents | Est. total |
 |---|---|---|
@@ -340,7 +340,7 @@ Preflight logic is unit-tested with a mocked `vmrun`/API/CIM layer. The test mat
 | Version | Latest 4.14.x; 5.0-rc | **4.14.11 exactly.** Upgrades only via ADR plus CI replay. |
 | Linux endpoint | Container; VM | **VM.** auditd needs the kernel audit subsystem. |
 | Linux provisioning | Host Ansible; container; `ansible_local` | **Vagrant + `ansible_local`.** Nothing installed on Windows. |
-| Windows endpoint | Win11 eval; Server 2022 eval | **Server 2022 eval.** 180 days, lower RAM, no TPM. |
+| Windows endpoint | Win11 eval; Server 2022 eval; Server 2025 eval | **Server 2025 eval (build 26100).** 180-day eval, lower RAM, no TPM. Originally pinned to Server 2022; changed to the Server 2025 eval ISO already on the host (rev 3.4a, ADR-0008). Sysmon + PS 4104 + the audit policy are version-independent for the W-rules. |
 | Sysmon config | SwiftOnSecurity; sysmon-modular; custom | **sysmon-modular pinned + overlay** |
 | Detection evidence | Indexer; `alerts.json` | **`alerts.json`** |
 | Telemetry evidence | Infer from alerts; `archives.json` | **`archives.json`** (campaigns only). It includes decoder output, which lets us separate ingestion from decoding. |
@@ -1027,7 +1027,7 @@ Each entry: priority, steps, commands, prerequisites, expected output, verificat
 | HT-02 | P0 | `.wslconfig` (memory=5GB, swap=4GB, `kernelCommandLine=sysctl.vm.max_map_count=262144`); `wsl --shutdown` |
 | HT-03 | P1 | Confirm VMnet1 host-only subnet and host IP; put `HOSTONLY_IP` in `.env` |
 | HT-04 | P1 | Approve the pinned `bento/ubuntu-24.04` box download → `vagrant up` (temporary NAT) → snapshot → disconnect NAT |
-| HT-05 | P1 | Windows Server 2022 eval ISO → VM on D: (2 vCPU, 3.5 GB, 40 GB) → `provision.ps1` with copied Sysmon/config/MSI → snapshot `provisioned` → disconnect NAT |
+| HT-05 | P1 | Windows Server 2025 (build 26100) eval ISO → VM on D: (2 vCPU, 3.5 GB, 40 GB) → `provision.ps1` with copied Sysmon/config/MSI → snapshot `provisioned` → disconnect NAT |
 | HT-06 | P1 | Create the scoped firewall rule (exact command supplied); run `verify-exposure.ps1`; return the report |
 | HT-07 | P1 | Close heavy apps before lab sessions |
 | HT-08 | P1 | Return preflight/health/verify-telemetry output and the G1/G2 event samples |
@@ -1161,7 +1161,7 @@ DetectForge/
 - Wazuh 4.14.11 is a published stable tag (verified at Phase 1 start; stop if not).
 - Docker Desktop honours host-IP-specific and loopback port binds on Windows. This is verified by SEC-1. If it doesn't, Phase 1 **stops**. There is no automatic fallback, and any alternative requires your approval of SEC-1′ (§8.1).
 - The GitHub ubuntu runner can run the manager image.
-- You can obtain the Server 2022 eval ISO.
+- You can obtain a Windows Server eval ISO (Server 2025 build 26100 is already on this host; ADR-0008).
 - Clocks are NTP-synced.
 
 ## 28. Unresolved blockers

@@ -1,6 +1,9 @@
 <#
 .SYNOPSIS
-  DetectForge Windows Server 2022 endpoint provisioning (PLAN.md §8, §11, §14.1).
+  DetectForge Windows Server endpoint provisioning (PLAN.md §8, §11, §14.1).
+  Target: Windows Server 2025 eval, build 26100 (ADR-0008; originally pinned to 2022).
+  Version-independent: Sysmon, PS 4104 ScriptBlock logging and the audit policy behave
+  the same on 2025 as on 2022 for the W-rules.
   Run INSIDE the Windows VM by the operator (HT-05), from an elevated PowerShell,
   after the required installers have been copied in and hash-checked.
 
