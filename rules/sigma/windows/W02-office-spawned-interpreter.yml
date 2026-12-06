@@ -1,0 +1,31 @@
+title: Office application spawned a command interpreter
+id: 11110002-1111-4111-8111-111111110002
+status: test
+description: A behavioural analytic. An Office application is the parent of a command interpreter. Observed fact only; a malicious document is an inferred hypothesis and is not scored.
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    sel:
+        ParentImage|endswith:
+            - '\winword.exe'
+            - '\excel.exe'
+            - '\powerpnt.exe'
+            - '\outlook.exe'
+        Image|endswith:
+            - '\cmd.exe'
+            - '\powershell.exe'
+            - '\wscript.exe'
+            - '\cscript.exe'
+            - '\mshta.exe'
+    condition: sel
+level: medium
+detectforge:
+    df_id: W02
+    wazuh_rule_id: 110010
+    attack:
+        scored: T1059
+        inferred:
+            - T1204.002
+    mapping_confidence: observed
+    validation: replay

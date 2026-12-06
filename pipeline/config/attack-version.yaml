@@ -1,0 +1,11 @@
+# Pinned ATT&CK Enterprise version for the Navigator layer and mapping checks
+# (PLAN.md §15). The Navigator export (metrics/navigator.py) and any coverage
+# render are generated against exactly this version. Bumping it is an ADR change.
+attack:
+  domain: enterprise-attack
+  version: "16.1"
+  source: "https://attack.mitre.org/resources/versions/"
+  note: >-
+    Identifiers in rule metadata are validated for well-formedness only, not
+    against this catalogue at compile time (offline/CI has no ATT&CK data). The
+    Navigator render pins this version so colouring is reproducible.

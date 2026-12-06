@@ -1,0 +1,19 @@
+title: User added to a privileged group
+id: 22220009-2222-4222-8222-222222220009
+status: test
+description: usermod or gpasswd added a user to a privileged group (sudo, wheel or adm), observed in the auth log.
+logsource:
+    product: linux
+    service: auth
+detection:
+    sel:
+        full_log|re: "(usermod|gpasswd|to group).{0,40}'?(sudo|wheel|adm)'?"
+    condition: sel
+level: medium
+detectforge:
+    df_id: L09
+    wazuh_rule_id: 110210
+    attack:
+        scored: T1098.007
+    mapping_confidence: observed
+    validation: lab

@@ -1,0 +1,22 @@
+title: Regsvr32 scriptlet loaded from URL
+id: 1111000a-1111-4111-8111-11111111000a
+status: test
+description: regsvr32.exe invoked with a remote scriptlet (/i:http ... scrobj), the Squiblydoo application-whitelisting bypass.
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    sel:
+        Image|endswith: '\regsvr32.exe'
+        CommandLine|contains|all:
+            - '/i:http'
+            - 'scrobj'
+    condition: sel
+level: high
+detectforge:
+    df_id: W10
+    wazuh_rule_id: 110090
+    attack:
+        scored: T1218.010
+    mapping_confidence: observed
+    validation: lab-safe

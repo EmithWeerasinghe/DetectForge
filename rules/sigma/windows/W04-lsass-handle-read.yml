@@ -1,0 +1,31 @@
+title: LSASS handle opened with memory-read rights
+id: 11110004-1111-4111-8111-111111110004
+status: test
+description: A process opened a handle to lsass.exe with access rights that permit reading process memory, a precursor to credential dumping.
+logsource:
+    product: windows
+    category: process_access
+detection:
+    sel:
+        TargetImage|endswith: '\lsass.exe'
+        GrantedAccess:
+            - '0x1010'
+            - '0x1410'
+            - '0x1438'
+            - '0x143a'
+            - '0x1fffff'
+    filter:
+        SourceImage|endswith:
+            - '\wmiprvse.exe'
+            - '\MsMpEng.exe'
+            - '\MpCopyAccelerator.exe'
+            - '\taskmgr.exe'
+    condition: sel and not filter
+level: high
+detectforge:
+    df_id: W04
+    wazuh_rule_id: 110030
+    attack:
+        scored: T1003.001
+    mapping_confidence: observed
+    validation: lab-safe

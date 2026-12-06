@@ -99,3 +99,40 @@ resources and the margin p95 all execute at the operator step**, not here. The a
 criteria that need the live lab (SEC-1 real output, manager-restart/soft-stop/killed-guard
 demonstrations, gate-M1 rotation listings, measured `profiles.yaml`) remain open until then.
 
+---
+
+## Phase 2 — Rules as code
+
+### 2026-12-06 — Compiler, 22 rules and gate logic authored (gates run at HT-08)
+
+- **Compiler (`pipeline/detectforge/compile`).** Sigma is canonical; pySigma parses
+  and validates; a narrow emitter we own renders Wazuh 4.14.11 XML for the supported
+  subset only (ADR-0004). The emitter walks the parsed condition tree: same-field ORs
+  fold into one alternation `<field>`, the rest goes to DNF (OR → sibling rules, max 3),
+  AND-terms emit as ANDed `<field>`/`<pcre2>` matchers, single-field negation →
+  `negate="yes"`. Correlation rules emit a silent (level 0) selection rule plus a
+  `frequency`/`timeframe`/`same_field` sibling via `if_matched_sid`. **Fail-closed:** any
+  unsupported construct, unmapped field, unknown logsource or metadata error raises a
+  `CompileError` and writes nothing. **Deterministic:** no timestamps, sorted conditions,
+  source SHA-256 + Sigma id + df_id in each rule's `<info>`; `--check` compiles twice and
+  compares the hash.
+- **Config.** `pipeline/config/{logsource-anchors,field-mappings,severity-map,attack-version}.yaml`
+  and `rules/id-registry.yaml` (block 110000-110299, 10-id slots) + `rules/schema/`.
+  Decoder/channel/field names are best-effort pending G1/G2 confirmation (ADR-0005).
+- **22 core rules** (`rules/sigma/{windows,linux}`): 13 Windows + 9 Linux, compiling to
+  **28 Wazuh rules** (W08/W09/W13/L06 siblings, W11/L05 frequency). XML well-formed;
+  output locked by the golden fixture `tests/golden/detectforge_rules.xml`.
+- **Gates G1/G2/G3** (`pipeline/detectforge/gates`): pure logtest-response parsing and
+  per-source verdict logic, unit-tested now. The runner reports `GATES PENDING` and exits
+  non-zero without a live manager — **no fabricated passes**. Live execution + evidence in
+  `docs/evidence/gates/` is HT-08 (ADR-0005).
+- **Wiring.** `compile` / `compile-check` targets in `tasks.ps1` + `Makefile`.
+- **ADRs:** 0004 (Sigma + narrow emitter), 0005 (logtest replay/sessions/gates, outcomes
+  PENDING), 0010 (rule ids, severity, mapping confidence). `docs/sigma-support-matrix.md`.
+- **privacy-guard:** exempted `tests/golden/` from the raw-content scan (it holds compiler
+  output with Wazuh field *names*, never telemetry); path rules still apply.
+
+**Tests:** 104 unit tests pass (`pytest tests/unit`); ruff + yamllint clean; compile
+deterministic. **Gates G1/G2/G3 and CI replay execute at HT-08** against the live manager;
+until then Windows/Linux rules are `replay: unproven` by design.
+

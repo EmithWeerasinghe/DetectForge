@@ -1,0 +1,23 @@
+title: Windows service created via sc.exe
+id: 1111000d-1111-4111-8111-11111111000d
+status: test
+description: A new service was registered, via sc.exe create (Sysmon 1) or the System 7045 service-install event. Emitted as sibling rules for the two providers.
+logsource:
+    product: windows
+    service: wineventlog
+detection:
+    sel_sc:
+        EventID: 1
+        Image|endswith: '\sc.exe'
+        CommandLine|contains: 'create'
+    sel_7045:
+        EventID: 7045
+    condition: sel_sc or sel_7045
+level: medium
+detectforge:
+    df_id: W13
+    wazuh_rule_id: 110120
+    attack:
+        scored: T1543.003
+    mapping_confidence: observed
+    validation: lab

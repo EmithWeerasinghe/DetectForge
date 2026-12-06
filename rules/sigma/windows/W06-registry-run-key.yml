@@ -1,0 +1,25 @@
+title: Registry Run key value set
+id: 11110006-1111-4111-8111-111111110006
+status: test
+description: A value was written under a CurrentVersion Run or RunOnce key by a non-installer process, a common autostart persistence location.
+logsource:
+    product: windows
+    category: registry_set
+detection:
+    sel:
+        TargetObject|contains:
+            - '\CurrentVersion\Run\'
+            - '\CurrentVersion\RunOnce\'
+    filter:
+        Image|endswith:
+            - '\msiexec.exe'
+            - '\TrustedInstaller.exe'
+    condition: sel and not filter
+level: medium
+detectforge:
+    df_id: W06
+    wazuh_rule_id: 110050
+    attack:
+        scored: T1547.001
+    mapping_confidence: observed
+    validation: lab

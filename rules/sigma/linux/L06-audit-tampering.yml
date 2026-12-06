@@ -1,0 +1,23 @@
+title: Audit configuration tampering
+id: 22220006-2222-4222-8222-222222220006
+status: test
+description: auditd rules were removed or auditing was disabled, via a CONFIG_CHANGE remove_rule or an auditctl -D / -e 0 invocation. Emitted as sibling rules.
+logsource:
+    product: linux
+    service: auditd
+detection:
+    sel_cfg:
+        type: 'CONFIG_CHANGE'
+        full_log|contains: 'remove_rule'
+    sel_exec:
+        type: 'EXECVE'
+        full_log|re: 'auditctl.*(-D|-e\s*0)'
+    condition: sel_cfg or sel_exec
+level: high
+detectforge:
+    df_id: L06
+    wazuh_rule_id: 110180
+    attack:
+        scored: T1562.012
+    mapping_confidence: observed
+    validation: lab-partial

@@ -1,0 +1,22 @@
+title: Windows event log cleared
+id: 11110008-1111-4111-8111-111111110008
+status: test
+description: An event log was cleared, via Security 1102 (audit log cleared) or System 104 (a log file cleared). Emitted as sibling rules for the two providers.
+logsource:
+    product: windows
+    service: wineventlog
+detection:
+    sel_1102:
+        EventID: 1102
+    sel_104:
+        EventID: 104
+        Provider: 'Microsoft-Windows-Eventlog'
+    condition: sel_1102 or sel_104
+level: high
+detectforge:
+    df_id: W08
+    wazuh_rule_id: 110070
+    attack:
+        scored: T1070.001
+    mapping_confidence: observed
+    validation: lab-partial

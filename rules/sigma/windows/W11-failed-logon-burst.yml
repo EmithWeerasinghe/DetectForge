@@ -1,0 +1,23 @@
+title: Failed logon burst for one account
+id: 1111000b-1111-4111-8111-11111111000b
+status: test
+description: Eight or more failed logons (4625) for the same target account within 120 seconds, a password-guessing indicator. The selection rule is silent (level 0); the frequency sibling alerts.
+logsource:
+    product: windows
+    service: security
+detection:
+    sel:
+        EventID: 4625
+    condition: sel
+level: medium
+detectforge:
+    df_id: W11
+    wazuh_rule_id: 110100
+    attack:
+        scored: T1110.001
+    mapping_confidence: observed
+    validation: lab
+    correlation:
+        event_count: 8
+        timeframe_s: 120
+        group_by: win.eventdata.targetUserName

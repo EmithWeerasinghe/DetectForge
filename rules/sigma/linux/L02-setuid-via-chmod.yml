@@ -1,0 +1,21 @@
+title: Setuid bit set via chmod
+id: 22220002-2222-4222-8222-222222220002
+status: test
+description: chmod invoked to set a setuid/setgid bit (symbolic +s or an octal mode with a leading 4/6/7), a privilege-escalation setup.
+logsource:
+    product: linux
+    service: auditd
+detection:
+    sel_exe:
+        a0|endswith: 'chmod'
+    sel_mode:
+        CommandLine|re: '(u\+s|g\+s|\+s|[0-7]*[4-7][0-7]{3}(\s|$))'
+    condition: sel_exe and sel_mode
+level: high
+detectforge:
+    df_id: L02
+    wazuh_rule_id: 110140
+    attack:
+        scored: T1548.001
+    mapping_confidence: observed
+    validation: lab-safe

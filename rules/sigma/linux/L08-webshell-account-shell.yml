@@ -1,0 +1,25 @@
+title: Shell executed under the web-service account
+id: 22220008-2222-4222-8222-222222220008
+status: test
+description: A shell interpreter executed under the www-data UID (33), observed via auditd EXECVE. A web-shell is an inferred hypothesis and is not scored.
+logsource:
+    product: linux
+    service: auditd
+detection:
+    sel:
+        uid: '33'
+        exe|endswith:
+            - '/dash'
+            - '/bash'
+            - '/sh'
+    condition: sel
+level: high
+detectforge:
+    df_id: L08
+    wazuh_rule_id: 110200
+    attack:
+        scored: T1059.004
+        inferred:
+            - T1505.003
+    mapping_confidence: observed
+    validation: lab

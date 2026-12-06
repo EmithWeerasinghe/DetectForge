@@ -1,0 +1,24 @@
+title: Kerberos service ticket requested with RC4 encryption
+id: 11110005-1111-4111-8111-111111110005
+status: test
+description: A Kerberos service ticket (TGS) was requested with RC4 encryption for a non-machine, non-krbtgt service, a kerberoasting indicator.
+logsource:
+    product: windows
+    service: security
+detection:
+    sel:
+        EventID: 4769
+        TicketEncryptionType: '0x17'
+    filter_machine:
+        ServiceName|endswith: '$'
+    filter_krbtgt:
+        ServiceName: 'krbtgt'
+    condition: sel and not filter_machine and not filter_krbtgt
+level: medium
+detectforge:
+    df_id: W05
+    wazuh_rule_id: 110040
+    attack:
+        scored: T1558.003
+    mapping_confidence: observed
+    validation: replay

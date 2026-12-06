@@ -1,0 +1,25 @@
+title: Cron configuration modified
+id: 22220001-2222-4222-8222-222222220001
+status: test
+description: A cron configuration path (watched with key df_cron) was modified by a process other than the package manager.
+logsource:
+    product: linux
+    service: auditd
+detection:
+    sel:
+        key: 'df_cron'
+    filter:
+        exe|endswith:
+            - '/dpkg'
+            - '/apt'
+            - '/apt-get'
+            - '/unattended-upgrade'
+    condition: sel and not filter
+level: medium
+detectforge:
+    df_id: L01
+    wazuh_rule_id: 110130
+    attack:
+        scored: T1053.003
+    mapping_confidence: observed
+    validation: lab

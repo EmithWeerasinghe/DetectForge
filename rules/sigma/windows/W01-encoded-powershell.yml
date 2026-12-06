@@ -1,0 +1,25 @@
+title: Encoded PowerShell command line
+id: 11110001-1111-4111-8111-111111110001
+status: test
+description: PowerShell launched with an -EncodedCommand style argument, a common obfuscation of the executed script.
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    sel_image:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+    sel_enc:
+        CommandLine|re: '\s-e(nc(odedcommand)?|c)?\s'
+    condition: sel_image and sel_enc
+level: medium
+detectforge:
+    df_id: W01
+    wazuh_rule_id: 110000
+    attack:
+        scored: T1059.001
+        secondary:
+            - T1027.010
+    mapping_confidence: observed
+    validation: lab

@@ -1,0 +1,19 @@
+title: Reverse-shell command-line pattern
+id: 22220004-2222-4222-8222-222222220004
+status: test
+description: An EXECVE whose command line matches a known reverse-shell pattern (/dev/tcp redirection, nc/ncat -e, socat exec, or a mkfifo back-pipe).
+logsource:
+    product: linux
+    service: auditd
+detection:
+    sel:
+        CommandLine|re: '(/dev/(tcp|udp)/|\bnc\b[^|]*\s-e|\bncat\b[^|]*\s-e|socat[^|]*exec:|mkfifo\s)'
+    condition: sel
+level: high
+detectforge:
+    df_id: L04
+    wazuh_rule_id: 110160
+    attack:
+        scored: T1059.004
+    mapping_confidence: observed
+    validation: lab-partial

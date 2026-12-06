@@ -1,0 +1,23 @@
+title: SSH failed-password burst from one source
+id: 22220005-2222-4222-8222-222222220005
+status: test
+description: Eight or more SSH failed-password events from the same source IP within 120 seconds, a brute-force indicator. The selection rule is silent (level 0); the frequency sibling alerts.
+logsource:
+    product: linux
+    service: auth
+detection:
+    sel:
+        full_log|contains: 'Failed password'
+    condition: sel
+level: medium
+detectforge:
+    df_id: L05
+    wazuh_rule_id: 110170
+    attack:
+        scored: T1110.001
+    mapping_confidence: observed
+    validation: lab
+    correlation:
+        event_count: 8
+        timeframe_s: 120
+        group_by: data.srcip

@@ -1,0 +1,25 @@
+title: Systemd unit created or modified
+id: 22220007-2222-4222-8222-222222220007
+status: test
+description: A systemd unit path (watched with key df_systemd) was created or modified by a process other than the package manager or systemctl.
+logsource:
+    product: linux
+    service: auditd
+detection:
+    sel:
+        key: 'df_systemd'
+    filter:
+        exe|endswith:
+            - '/dpkg'
+            - '/apt'
+            - '/apt-get'
+            - '/systemctl'
+    condition: sel and not filter
+level: medium
+detectforge:
+    df_id: L07
+    wazuh_rule_id: 110190
+    attack:
+        scored: T1543.002
+    mapping_confidence: observed
+    validation: lab

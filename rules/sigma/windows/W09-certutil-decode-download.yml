@@ -1,0 +1,27 @@
+title: Certutil decode or download
+id: 11110009-1111-4111-8111-111111110009
+status: test
+description: certutil.exe used to decode a file (-decode) or fetch one via the URL cache (-urlcache -f), both living-off-the-land abuses.
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    sel_img:
+        Image|endswith: '\certutil.exe'
+    sel_decode:
+        CommandLine|contains: '-decode'
+    sel_url:
+        CommandLine|contains|all:
+            - '-urlcache'
+            - '-f'
+    condition: sel_img and (sel_decode or sel_url)
+level: high
+detectforge:
+    df_id: W09
+    wazuh_rule_id: 110080
+    attack:
+        scored: T1140
+        secondary:
+            - T1105
+    mapping_confidence: observed
+    validation: lab-partial

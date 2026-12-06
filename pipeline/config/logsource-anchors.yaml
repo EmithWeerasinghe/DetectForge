@@ -1,0 +1,81 @@
+# Sigma logsource -> Wazuh rule anchor (PLAN.md §12, ADR-0005).
+#
+# The anchor tells the emitter how to tie an emitted rule to the right decoding
+# path and event id, independent of the rule's own field selection:
+#   family       -> which field-mapping family applies (field-mappings.yaml)
+#   decoded_as   -> emitted as <decoded_as> (the decoder the agent/manager uses)
+#   match_fields -> fixed field equalities every rule on this source adds
+#                   (e.g. the channel, or a fixed event id)
+#   event_id     -> if set, the emitter adds this EventID match automatically;
+#                   if "from_detection", the rule's own detection must carry it
+#                   and the emitter maps the EventID field via the family.
+#
+# EVERY value here is CONFIRMED against real 4.14.11 lab samples at gate G1
+# (Windows) / G2 (Linux) and recorded in ADR-0005. Until then they are the
+# documented best-effort defaults; a mismatch at the gate updates this file and
+# the golden fixtures together, never silently.
+#
+# A logsource with no entry here is an UnsupportedSigmaFeature (fail closed).
+
+anchors:
+  # ---- Windows: Sysmon (Microsoft-Windows-Sysmon/Operational) ----
+  "windows|process_creation":
+    family: windows_eventchannel
+    decoded_as: windows_eventchannel
+    match_fields: {"win.system.channel": "Microsoft-Windows-Sysmon/Operational"}
+    event_id: 1
+  "windows|process_access":
+    family: windows_eventchannel
+    decoded_as: windows_eventchannel
+    match_fields: {"win.system.channel": "Microsoft-Windows-Sysmon/Operational"}
+    event_id: 10
+  "windows|registry_set":
+    family: windows_eventchannel
+    decoded_as: windows_eventchannel
+    match_fields: {"win.system.channel": "Microsoft-Windows-Sysmon/Operational"}
+    event_id: 13
+
+  # ---- Windows: PowerShell Operational (Script Block logging) ----
+  "windows|ps_script":
+    family: windows_eventchannel
+    decoded_as: windows_eventchannel
+    match_fields: {"win.system.channel": "Microsoft-Windows-PowerShell/Operational"}
+    event_id: 4104
+
+  # ---- Windows: Security channel ----
+  "windows|security":
+    family: windows_eventchannel
+    decoded_as: windows_eventchannel
+    match_fields: {"win.system.channel": "Security"}
+    event_id: from_detection
+
+  # ---- Windows: generic eventchannel (multi-provider rules: W08, W13) ----
+  # No channel constraint; the rule disambiguates by EventID (+ Provider) itself,
+  # so a single df_id can emit sibling rules that span channels (e.g. System 7045
+  # and Sysmon 1, or Security 1102 and System 104).
+  "windows|wineventlog":
+    family: windows_eventchannel
+    decoded_as: windows_eventchannel
+    match_fields: {}
+    event_id: from_detection
+
+  # ---- Windows: System channel ----
+  "windows|system":
+    family: windows_eventchannel
+    decoded_as: windows_eventchannel
+    match_fields: {"win.system.channel": "System"}
+    event_id: from_detection
+
+  # ---- Linux: auditd ----
+  "linux|auditd":
+    family: auditd
+    decoded_as: auditd
+    match_fields: {}
+    event_id: null
+
+  # ---- Linux: auth (syslog/journald: sudo, sshd, usermod/gpasswd) ----
+  "linux|auth":
+    family: syslog_auth
+    decoded_as: null            # decoder varies by program; anchored by if_group/program instead
+    match_fields: {}
+    event_id: null

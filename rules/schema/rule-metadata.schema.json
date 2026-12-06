@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://detectforge.local/schemas/rule-metadata.schema.json",
+  "title": "DetectForge Sigma rule metadata",
+  "description": "Constraints DetectForge adds on top of the Sigma spec. Validated by pipeline/detectforge/compile before emission. Anything not expressible here, or any construct outside the supported subset (docs/sigma-support-matrix.md), is rejected fail-closed.",
+  "type": "object",
+  "required": ["title", "id", "status", "level", "logsource", "detection", "detectforge"],
+  "properties": {
+    "title": {"type": "string", "minLength": 3, "maxLength": 120},
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "Sigma UUID. Carried into the emitted rule's <info> group."
+    },
+    "status": {"enum": ["stable", "test", "experimental"]},
+    "level": {"enum": ["low", "medium", "high", "critical"]},
+    "logsource": {
+      "type": "object",
+      "properties": {
+        "product": {"type": "string"},
+        "category": {"type": "string"},
+        "service": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "detection": {"type": "object"},
+    "detectforge": {
+      "type": "object",
+      "description": "DetectForge-specific metadata. Required so every emitted rule carries an auditable id, ATT&CK mapping with confidence, and validation label.",
+      "required": ["df_id", "wazuh_rule_id", "attack", "validation", "mapping_confidence"],
+      "properties": {
+        "df_id": {
+          "type": "string",
+          "pattern": "^[WL][0-9]{2}$",
+          "description": "DetectForge catalogue id, e.g. W01, L08."
+        },
+        "wazuh_rule_id": {
+          "type": "integer",
+          "minimum": 110000,
+          "maximum": 110299,
+          "description": "Base Wazuh rule id from the registry block. Sibling rules take the next ids reserved for this df_id."
+        },
+        "attack": {
+          "type": "object",
+          "required": ["scored"],
+          "properties": {
+            "scored": {
+              "type": "string",
+              "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$",
+              "description": "Exactly one scored ATT&CK identifier (observed)."
+            },
+            "secondary": {
+              "type": "array",
+              "items": {"type": "string", "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$"}
+            },
+            "inferred": {
+              "type": "array",
+              "items": {"type": "string", "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$"}
+            }
+          },
+          "additionalProperties": false
+        },
+        "mapping_confidence": {
+          "enum": ["observed", "inferred"],
+          "description": "observed = directly evidenced by telemetry (scored). inferred = hypothesis (annotated only)."
+        },
+        "validation": {
+          "enum": ["lab", "lab-safe", "lab-partial", "replay"],
+          "description": "Rule-logic coverage label (PLAN §14)."
+        },
+        "correlation": {
+          "type": "object",
+          "description": "Present only for frequency/correlation rules (W11, L05). Emitted as a Wazuh frequency sibling that fires when the base rule repeats.",
+          "required": ["event_count", "timeframe_s", "group_by"],
+          "properties": {
+            "event_count": {"type": "integer", "minimum": 2},
+            "timeframe_s": {"type": "integer", "minimum": 1},
+            "group_by": {
+              "type": "string",
+              "description": "Wazuh same_field / group-by field (fully-qualified Wazuh field name)."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}

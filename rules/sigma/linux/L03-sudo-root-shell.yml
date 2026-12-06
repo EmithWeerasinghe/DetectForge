@@ -1,0 +1,19 @@
+title: Interactive root shell via sudo
+id: 22220003-2222-4222-8222-222222220003
+status: test
+description: sudo used to launch an interactive shell or a login shell (sudo -i / -s / a shell command), granting a root shell.
+logsource:
+    product: linux
+    service: auth
+detection:
+    sel:
+        full_log|re: 'sudo:.*COMMAND=(/usr/bin/|/bin/)?(bash|sh|zsh|ksh|dash)(\s|$)'
+    condition: sel
+level: low
+detectforge:
+    df_id: L03
+    wazuh_rule_id: 110150
+    attack:
+        scored: T1548.003
+    mapping_confidence: observed
+    validation: lab

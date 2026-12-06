@@ -1,0 +1,20 @@
+title: Scheduled task created via schtasks
+id: 11110007-1111-4111-8111-111111110007
+status: test
+description: schtasks.exe was run with /create, registering a scheduled task (a persistence or execution mechanism).
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    sel:
+        Image|endswith: '\schtasks.exe'
+        CommandLine|contains: '/create'
+    condition: sel
+level: medium
+detectforge:
+    df_id: W07
+    wazuh_rule_id: 110060
+    attack:
+        scored: T1053.005
+    mapping_confidence: observed
+    validation: lab

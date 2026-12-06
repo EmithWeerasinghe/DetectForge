@@ -64,6 +64,8 @@ switch ($Task) {
     Write-Output "  privacy-guard   Fail-closed scan for raw telemetry / Wazuh filenames / PII"
     Write-Output "  lint            ruff + yamllint"
     Write-Output "  test            Offline unit tests (tests\unit)"
+    Write-Output "  compile         Compile Sigma rules -> build\wazuh\detectforge_rules.xml"
+    Write-Output "  compile-check   Compile twice; fail unless byte-identical"
     Write-Output "  precommit       Run all pre-commit hooks over all files"
     Write-Output "  preflight-stack / preflight-vm-* / preflight-campaign-*   Per-operation preflight"
     Write-Output "  stack-up [indexer] [dashboard]   Preflight, then start the Wazuh stack (manager; profiles optional)"
@@ -84,6 +86,8 @@ switch ($Task) {
     Invoke-Step "yamllint" @(".")
   }
   "test"     { Invoke-Step $Py @("-m", "pytest", "tests\unit") }
+  "compile"       { Invoke-Step $Py @("-m", "detectforge.compile") }
+  "compile-check" { Invoke-Step $Py @("-m", "detectforge.compile", "--check") }
   "precommit" { Invoke-Step "pre-commit" @("run", "--all-files") }
 
   # --- Phase 1 orchestration: preflight (fail-closed) THEN bring the component up ---

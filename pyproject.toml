@@ -26,7 +26,7 @@ select = ["E", "F", "I", "B", "UP", "S"]
 ignore = ["S603", "S607"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S104"]           # asserts expected; "0.0.0.0" is allowlist test data
+"tests/**" = ["S101", "S104", "S105", "S106", "S107", "S318"]  # asserts; test fixtures not secrets; minidom parses our own compiler output
 "tools/privacy_guard.py" = ["S104"]      # "0.0.0.0" is an IP-allowlist literal, not a bind
 
 [tool.pytest.ini_options]

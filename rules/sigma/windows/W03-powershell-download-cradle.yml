@@ -1,0 +1,31 @@
+title: PowerShell download cradle
+id: 11110003-1111-4111-8111-111111110003
+status: test
+description: A PowerShell script block that both invokes execution and calls a download API, the classic download-and-run cradle.
+logsource:
+    product: windows
+    category: ps_script
+detection:
+    sel_verb:
+        ScriptBlockText|contains:
+            - 'IEX'
+            - 'Invoke-Expression'
+            - 'Invoke-Command'
+    sel_api:
+        ScriptBlockText|contains:
+            - 'DownloadString'
+            - 'DownloadFile'
+            - 'DownloadData'
+            - 'Invoke-WebRequest'
+            - 'Net.WebClient'
+    condition: sel_verb and sel_api
+level: high
+detectforge:
+    df_id: W03
+    wazuh_rule_id: 110020
+    attack:
+        scored: T1059.001
+        secondary:
+            - T1105
+    mapping_confidence: observed
+    validation: lab

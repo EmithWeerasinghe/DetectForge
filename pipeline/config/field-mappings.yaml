@@ -1,0 +1,57 @@
+# Sigma field -> Wazuh field, per logsource family (PLAN.md §12, ADR-0005).
+#
+# The emitter looks up each detection field in the family named by the rule's
+# anchor. An UNMAPPED field is an UnsupportedSigmaFeature (fail closed) -- a rule
+# can never match a field the manager does not decode.
+#
+# Special target "__pcre2__": the field is emitted as a top-level <pcre2> match
+# over the full decoded log, used where Wazuh exposes no per-field value for the
+# construct (free-form command lines in auditd EXECVE and syslog). The Sigma
+# field name is then only documentation; the value's regex is what matches.
+#
+# As with the anchors, every name here is confirmed against real 4.14.11 samples
+# at G1/G2 and updated together with the golden fixtures if a gate disagrees.
+
+families:
+  windows_eventchannel:
+    EventID: win.system.eventID
+    Provider: win.system.providerName
+    ProviderName: win.system.providerName
+    Image: win.eventdata.image
+    OriginalFileName: win.eventdata.originalFileName
+    CommandLine: win.eventdata.commandLine
+    ParentImage: win.eventdata.parentImage
+    TargetImage: win.eventdata.targetImage
+    SourceImage: win.eventdata.sourceImage
+    GrantedAccess: win.eventdata.grantedAccess
+    TargetObject: win.eventdata.targetObject
+    ScriptBlockText: win.eventdata.scriptBlockText
+    TargetUserName: win.eventdata.targetUserName
+    TargetSid: win.eventdata.targetSid
+    ServiceName: win.eventdata.serviceName
+    ImagePath: win.eventdata.imagePath
+    ServiceFileName: win.eventdata.imagePath
+    StartType: win.eventdata.startType
+    TicketEncryptionType: win.eventdata.ticketEncryptionType
+
+  auditd:
+    EventID: audit.id
+    key: audit.key
+    type: audit.type
+    syscall: audit.syscall
+    exe: audit.exe
+    uid: audit.uid
+    euid: audit.euid
+    auid: audit.auid
+    a0: audit.execve.a0
+    a1: audit.execve.a1
+    CommandLine: __pcre2__      # free-form EXECVE command (L02 args, L04 patterns)
+    full_log: __pcre2__
+
+  syslog_auth:
+    srcip: data.srcip
+    dstuser: data.dstuser
+    srcuser: data.srcuser
+    uid: data.uid
+    CommandLine: __pcre2__      # sudo command, usermod/gpasswd invocation
+    full_log: __pcre2__

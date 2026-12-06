@@ -5,7 +5,7 @@
 PY ?= python
 
 .DEFAULT_GOAL := help
-.PHONY: help verify-root privacy-guard lint test precommit \
+.PHONY: help verify-root privacy-guard lint test compile compile-check precommit \
         preflight-stack preflight-vm-linux preflight-vm-windows \
         preflight-campaign-linux preflight-campaign-windows \
         stack-up stack-down vm-up-linux vm-up-windows \
@@ -22,6 +22,8 @@ help:
 	@echo "  privacy-guard      Fail-closed scan for raw telemetry / Wazuh filenames / PII"
 	@echo "  lint               ruff + yamllint"
 	@echo "  test               Offline unit tests (tests/unit)"
+	@echo "  compile            Compile Sigma rules -> build/wazuh/detectforge_rules.xml"
+	@echo "  compile-check      Compile twice; fail unless byte-identical"
 	@echo "  precommit          Run all pre-commit hooks over all files"
 	@echo "  preflight-stack    Preflight the stack-up operation (memory/VM/env)"
 	@echo "  preflight-vm-*     Preflight vm-up-linux / vm-up-windows"
@@ -44,6 +46,13 @@ lint:
 
 test:
 	$(PY) -m pytest tests/unit
+
+# --- Phase 2: Sigma -> Wazuh compile ---
+compile:
+	$(PY) -m detectforge.compile
+
+compile-check:
+	$(PY) -m detectforge.compile --check
 
 precommit:
 	pre-commit run --all-files

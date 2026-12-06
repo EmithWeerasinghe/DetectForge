@@ -1,0 +1,20 @@
+title: Member added to local Administrators group
+id: 1111000c-1111-4111-8111-11111111000c
+status: test
+description: A member was added to the built-in local Administrators group (SID S-1-5-32-544), observed via Security 4732.
+logsource:
+    product: windows
+    service: security
+detection:
+    sel:
+        EventID: 4732
+        TargetSid: 'S-1-5-32-544'
+    condition: sel
+level: high
+detectforge:
+    df_id: W12
+    wazuh_rule_id: 110110
+    attack:
+        scored: T1098.007
+    mapping_confidence: observed
+    validation: lab

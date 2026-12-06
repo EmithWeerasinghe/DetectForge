@@ -38,7 +38,17 @@ ROOT = HERE.parent
 PATTERN_FILE = HERE / "privacy_guard_patterns.txt"
 
 DATA_EXT = {".json", ".jsonl", ".ndjson", ".csv", ".log", ".xml"}
-CONTENT_EXEMPT_DIRS = ("tests/fixtures/", "eval/corpus/synthetic/", "tools/", "docs/")
+# tests/golden/ holds deterministic COMPILER OUTPUT over the committed rule corpus
+# (Wazuh rule XML). It necessarily contains Wazuh field NAMES (win.eventdata.*,
+# data.srcip) as rule selectors, never telemetry values. Path rules (rule 1) still
+# apply; only the raw-content scan is exempt here.
+CONTENT_EXEMPT_DIRS = (
+    "tests/fixtures/",
+    "tests/golden/",
+    "eval/corpus/synthetic/",
+    "tools/",
+    "docs/",
+)
 
 RAW_EVENT_KEYS = ("full_log", "win.eventdata", "audit.execve", "data.srcip")
 IP_ALLOW_SINGLE = {"127.0.0.1", "::1", "0.0.0.0", "::", "255.255.255.255"}

@@ -4,6 +4,10 @@ extends: default
 rules:
   line-length:
     max: 120
+    # Sigma rules conventionally carry a long single-line `description:`. Keep the
+    # 120 limit everywhere else; allow long lines only under the rule corpus.
+    ignore: |
+      rules/sigma/
   document-start: disable
   truthy:
     check-keys: false

@@ -1,0 +1,41 @@
+# DetectForge Wazuh rule-id registry (PLAN.md §11, ADR-0010).
+# Block 110000-110299 is reserved for DetectForge. Each catalogue id owns a
+# contiguous slot of 10 ids: the base id is the primary emitted rule; base+1,
+# base+2 are OR-sibling rules (max 3 siblings total); for correlation rules the
+# base is the selection rule and base+1 is the frequency rule. The compiler
+# assigns sibling ids deterministically from the base and FAILS if an assignment
+# would collide or leave the slot.
+#
+# The compiler verifies, before emission, that every rule's detectforge.wazuh_rule_id
+# equals the base recorded here, and that no two rules share a slot.
+
+block:
+  start: 110000
+  end: 110299
+  slot_size: 10
+
+assignments:
+  # Windows (13)
+  W01: {base: 110000, note: "Encoded PowerShell command line"}
+  W02: {base: 110010, note: "Office spawned a command interpreter"}
+  W03: {base: 110020, note: "PowerShell download cradle"}
+  W04: {base: 110030, note: "LSASS handle opened (memory read)"}
+  W05: {base: 110040, note: "Kerberos RC4 service ticket"}
+  W06: {base: 110050, note: "Registry Run-key value set"}
+  W07: {base: 110060, note: "Scheduled task created via schtasks"}
+  W08: {base: 110070, note: "Event log cleared (1102/104 siblings)"}
+  W09: {base: 110080, note: "Certutil decode or download"}
+  W10: {base: 110090, note: "Regsvr32 scriptlet from URL"}
+  W11: {base: 110100, note: "Failed logon burst (4625; frequency sibling 110101)"}
+  W12: {base: 110110, note: "Member added to local Administrators"}
+  W13: {base: 110120, note: "Service created via sc.exe (7045/sc.exe siblings)"}
+  # Linux (9)
+  L01: {base: 110130, note: "Cron configuration modified"}
+  L02: {base: 110140, note: "Setuid bit set via chmod"}
+  L03: {base: 110150, note: "Interactive root shell via sudo"}
+  L04: {base: 110160, note: "Reverse-shell command-line pattern"}
+  L05: {base: 110170, note: "SSH failed-password burst (frequency sibling 110171)"}
+  L06: {base: 110180, note: "Audit configuration tampering (siblings)"}
+  L07: {base: 110190, note: "Systemd unit created or modified"}
+  L08: {base: 110200, note: "Shell executed under web-service account"}
+  L09: {base: 110210, note: "User added to privileged group"}
