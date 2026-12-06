@@ -3,6 +3,7 @@
 Each throwaway repo gets a copy of tools/privacy_guard.py, its pattern file and the
 real .gitignore, so the guard under test operates on the TEMP repo (never the real one).
 """
+
 from __future__ import annotations
 
 import shutil
@@ -53,6 +54,7 @@ def run_guard(repo: Path, *args: str) -> subprocess.CompletedProcess:
 
 def run_root_guard(repo: Path, *args: str, expected_root: Path | None = None):
     import os
+
     env = dict(os.environ)
     if expected_root is not None:
         env["DF_EXPECTED_ROOT"] = str(expected_root)

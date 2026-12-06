@@ -1,5 +1,6 @@
 """Unit tests for privacy-guard rule logic (PLAN.md §16.2, §17.1), calling the
 module functions directly so no Git repo is needed."""
+
 from __future__ import annotations
 
 import sys
@@ -20,8 +21,12 @@ def paths(p: str):
 
 class PathRuleTests(unittest.TestCase):
     def test_raw_dirs_rejected(self):
-        for p in ("evidence-raw/c/alerts.json", "eval-sealed/c/x.json",
-                  "wazuh-archives/x.json", "a/sealed/y.json"):
+        for p in (
+            "evidence-raw/c/alerts.json",
+            "eval-sealed/c/x.json",
+            "wazuh-archives/x.json",
+            "a/sealed/y.json",
+        ):
             self.assertTrue(paths(p), f"should reject {p}")
 
     def test_archive_json_rejected_outside_fixtures(self):
@@ -33,8 +38,12 @@ class PathRuleTests(unittest.TestCase):
         self.assertEqual(paths("tests/fixtures/L05/alerts.json"), [])
 
     def test_ossec_rejected_everywhere(self):
-        for p in ("x/ossec-archive-06.json", "tests/fixtures/ossec-alerts-06.log",
-                  "ossec-archive-06-001.json.gz", "deep/dir/ossec-alerts-06.json.sum"):
+        for p in (
+            "x/ossec-archive-06.json",
+            "tests/fixtures/ossec-alerts-06.log",
+            "ossec-archive-06-001.json.gz",
+            "deep/dir/ossec-alerts-06.json.sum",
+        ):
             self.assertTrue(paths(p), f"ossec name must be rejected: {p}")
 
     def test_binary_capture_rejected(self):
@@ -42,8 +51,12 @@ class PathRuleTests(unittest.TestCase):
             self.assertTrue(paths(p))
 
     def test_ordinary_source_allowed(self):
-        for p in ("pipeline/detectforge/compile/__init__.py", "rules/sigma/windows/w01.yml",
-                  "tests/fixtures/W01/positive/evt.json", "README.md"):
+        for p in (
+            "pipeline/detectforge/compile/__init__.py",
+            "rules/sigma/windows/w01.yml",
+            "tests/fixtures/W01/positive/evt.json",
+            "README.md",
+        ):
             self.assertEqual(paths(p), [], f"should allow {p}")
 
 
@@ -53,9 +66,14 @@ class ContentScopeTests(unittest.TestCase):
         self.assertTrue(pg.is_content_scanned("eval/results/c.json"))
 
     def test_exempt_targets(self):
-        for p in ("docs/x.json", "tools/privacy_guard_patterns.txt",
-                  "tests/fixtures/a.json", "eval/corpus/synthetic/s.json",
-                  "PLAN.md", "pipeline/x.py"):
+        for p in (
+            "docs/x.json",
+            "tools/privacy_guard_patterns.txt",
+            "tests/fixtures/a.json",
+            "eval/corpus/synthetic/s.json",
+            "PLAN.md",
+            "pipeline/x.py",
+        ):
             self.assertFalse(pg.is_content_scanned(p), f"should be content-exempt: {p}")
 
 
@@ -69,8 +87,11 @@ class ContentRuleTests(unittest.TestCase):
 
     def test_allowlisted_ips(self):
         for ip in ("127.0.0.1", "::1", "0.0.0.0", "192.0.2.5", "198.51.100.9", "203.0.113.1"):
-            self.assertEqual(pg.check_content("reports/r.json", f'{{"ip": "{ip}"}}'), [],
-                             f"{ip} should be allowed")
+            self.assertEqual(
+                pg.check_content("reports/r.json", f'{{"ip": "{ip}"}}'),
+                [],
+                f"{ip} should be allowed",
+            )
 
     def test_labels_rules(self):
         long_line = "x" * 201

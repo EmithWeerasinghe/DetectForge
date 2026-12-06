@@ -1,1 +1,1 @@
-﻿"""DetectForge pipeline package (skeleton)."""
+"""DetectForge pipeline package (skeleton)."""

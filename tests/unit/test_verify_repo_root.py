@@ -1,4 +1,5 @@
 """Unit tests for the repository-root guard (PLAN.md §19.1)."""
+
 from __future__ import annotations
 
 import os
@@ -16,8 +17,9 @@ PY = sys.executable
 def run(cwd: Path, mode: str, expected_root: Path) -> subprocess.CompletedProcess:
     env = dict(os.environ)
     env["DF_EXPECTED_ROOT"] = str(expected_root)
-    return subprocess.run([PY, str(SCRIPT), mode], cwd=str(cwd),
-                          capture_output=True, text=True, env=env)
+    return subprocess.run(
+        [PY, str(SCRIPT), mode], cwd=str(cwd), capture_output=True, text=True, env=env
+    )
 
 
 def git(cwd: Path, *args: str) -> subprocess.CompletedProcess:

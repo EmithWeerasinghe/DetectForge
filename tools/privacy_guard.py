@@ -23,6 +23,7 @@ Content rules (2-5) scan only text DATA files; code/docs/config are exempt becau
 they legitimately mention these tokens. Path rule (1) covers everything. Coverage of
 content rules widens with real fixtures in later phases (their own tests, PLAN §17.1).
 """
+
 from __future__ import annotations
 
 import fnmatch
@@ -42,9 +43,9 @@ CONTENT_EXEMPT_DIRS = ("tests/fixtures/", "eval/corpus/synthetic/", "tools/", "d
 RAW_EVENT_KEYS = ("full_log", "win.eventdata", "audit.execve", "data.srcip")
 IP_ALLOW_SINGLE = {"127.0.0.1", "::1", "0.0.0.0", "::", "255.255.255.255"}
 IP_ALLOW_NETS = [
-    ipaddress.ip_network("192.0.2.0/24"),    # RFC 5737 TEST-NET-1
+    ipaddress.ip_network("192.0.2.0/24"),  # RFC 5737 TEST-NET-1
     ipaddress.ip_network("198.51.100.0/24"),  # RFC 5737 TEST-NET-2
-    ipaddress.ip_network("203.0.113.0/24"),   # RFC 5737 TEST-NET-3
+    ipaddress.ip_network("203.0.113.0/24"),  # RFC 5737 TEST-NET-3
 ]
 HOST_USER_ALLOW = {"df-win-ep", "df-lin-ep", "dftest", "www-data", "role", "user", "host"}
 
@@ -130,8 +131,12 @@ def check_labels(posix_path: str, text: str) -> list[str]:
 
 
 def read_staged(rel: str) -> str | None:
-    p = subprocess.run(["git", "-C", str(ROOT), "show", f":{rel}"],
-                       capture_output=True, text=True, errors="replace")
+    p = subprocess.run(
+        ["git", "-C", str(ROOT), "show", f":{rel}"],
+        capture_output=True,
+        text=True,
+        errors="replace",
+    )
     return p.stdout if p.returncode == 0 else None
 
 

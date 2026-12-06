@@ -11,6 +11,7 @@ The expected root defaults to the known local path and can be overridden with
 DF_EXPECTED_ROOT (CI sets this to the checkout path). The folder name must be
 "DetectForge" in every mode.
 """
+
 from __future__ import annotations
 
 import os
@@ -29,14 +30,15 @@ def _git(cwd: Path, *args: str) -> tuple[int, str, str]:
     try:
         p = subprocess.run(
             ["git", "-C", str(cwd), *args],
-            capture_output=True, text=True,
+            capture_output=True,
+            text=True,
         )
     except FileNotFoundError:
         fail("git executable not found on PATH")
     return p.returncode, p.stdout.strip(), p.stderr.strip()
 
 
-def fail(msg: str) -> "None":
+def fail(msg: str) -> None:
     print(f"verify-repo-root: FAIL: {msg}", file=sys.stderr)
     sys.exit(1)
 

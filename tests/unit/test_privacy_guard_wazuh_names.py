@@ -5,6 +5,7 @@ force-staged (by the guard and by an installed pre-commit hook), and caught by t
 whole-tree scan even if a commit used --no-verify. Each test runs in a THROWAWAY repo
 under a temp dir, never in the DetectForge repo or any parent.
 """
+
 from __future__ import annotations
 
 import tempfile
@@ -82,7 +83,8 @@ class WazuhNameGuardTests(unittest.TestCase):
         patterns = [
             ln.strip()
             for ln in (H.REAL_ROOT / "tools" / "privacy_guard_patterns.txt")
-            .read_text(encoding="utf-8").splitlines()
+            .read_text(encoding="utf-8")
+            .splitlines()
             if ln.strip() and not ln.strip().startswith("#")
         ]
         missing = [p for p in patterns if p not in gitignore]
