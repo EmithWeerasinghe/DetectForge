@@ -15,8 +15,13 @@ from detectforge.preflight.checks import (  # noqa: E402
     preflight_stack_up,
     preflight_vm_up,
 )
+from detectforge.preflight.config import load_dotenv  # noqa: E402
 from detectforge.preflight.model import Profiles, SystemState, evaluate_memory  # noqa: E402
-from detectforge.preflight.providers import parse_vmx_memsize  # noqa: E402
+from detectforge.preflight.providers import (  # noqa: E402
+    _parse_env_digests,
+    images_env_matches_lock,
+    parse_vmx_memsize,
+)
 
 
 def profiles(**over) -> Profiles:
@@ -184,6 +189,35 @@ class VmxParseTests(unittest.TestCase):
         self.assertEqual(parse_vmx_memsize('memsize = "4096"'), 4096)
         self.assertEqual(parse_vmx_memsize('memsize = "3584"\nfoo = "1"'), 3584)
         self.assertIsNone(parse_vmx_memsize('displayName = "x"'))
+
+
+class ImageLockCheckTests(unittest.TestCase):
+    def test_env_parse(self):
+        d = _parse_env_digests("A=repo/x@sha256:" + "a" * 64 + "\n# c\nB=bad\n")
+        self.assertEqual(d, {"A": "sha256:" + "a" * 64})
+
+    def test_repo_env_matches_lock(self):
+        # The committed images.env and images.lock must agree (pre-pull gate).
+        self.assertTrue(images_env_matches_lock())
+
+
+class DotenvTests(unittest.TestCase):
+    def test_sets_missing_only(self):
+        import os
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / ".env"
+            p.write_text('DF_TEST_NEWVAR=hello\n# c\nDF_TEST_EXISTS="ignored"\n')
+            os.environ.pop("DF_TEST_NEWVAR", None)
+            os.environ["DF_TEST_EXISTS"] = "keep"
+            try:
+                load_dotenv(p)
+                self.assertEqual(os.environ["DF_TEST_NEWVAR"], "hello")
+                self.assertEqual(os.environ["DF_TEST_EXISTS"], "keep")  # existing wins
+            finally:
+                os.environ.pop("DF_TEST_NEWVAR", None)
+                os.environ.pop("DF_TEST_EXISTS", None)
 
 
 if __name__ == "__main__":

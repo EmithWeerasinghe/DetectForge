@@ -13,6 +13,26 @@ from .model import Profiles
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
+def load_dotenv(path: Path | None = None) -> None:
+    """Populate os.environ from the repo .env for any key not already set.
+
+    The lab config (endpoints.yaml vmx paths, HOSTONLY_IP, DF_LAB_DIR) is kept in the
+    gitignored .env; bring-up entrypoints call this so `${VAR}` expansion and the
+    interface check see those values. Existing environment variables win.
+    """
+    p = path or (REPO_ROOT / ".env")
+    if not p.exists():
+        return
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, val = line.partition("=")
+        key = key.strip()
+        if key and key not in os.environ:
+            os.environ[key] = val.strip().strip('"')
+
+
 def load_profiles(path: Path | None = None) -> Profiles:
     p = path or (REPO_ROOT / "infra" / "profiles.yaml")
     d = yaml.safe_load(p.read_text(encoding="utf-8"))

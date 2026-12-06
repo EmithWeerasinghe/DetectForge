@@ -7,6 +7,8 @@ evidence-raw/
 eval-sealed/
 **/sealed/
 wazuh-archives/
+# SEC-1 exposure reports carry the host's real local IPs/adapters — keep them local.
+evidence/exposure/
 
 # Raw alert/archive JSON dumps outside fixtures
 archives*.json

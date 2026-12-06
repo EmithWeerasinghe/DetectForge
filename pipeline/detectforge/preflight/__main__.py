@@ -22,7 +22,7 @@ from .checks import (
     preflight_stack_up,
     preflight_vm_up,
 )
-from .config import load_profiles
+from .config import load_dotenv, load_profiles
 
 OPERATIONS = ("stack-up", "vm-up-linux", "vm-up-windows", "campaign-linux", "campaign-windows")
 
@@ -32,8 +32,10 @@ def observe_checks(op: str) -> SystemChecks:
     left False so preflight refuses rather than guessing."""
     hostonly = os.environ.get("HOSTONLY_IP", "").strip()
     checks = SystemChecks(
-        interface_up=bool(hostonly),  # confirmed against adapters at HT-08
-        images_locked_ok=False,  # set by the engine-backed check at bring-up
+        # Bring-up (HT-08): confirm the host-only adapter actually carries HOSTONLY_IP,
+        # and that images.env agrees with images.lock (compose pulls by that digest).
+        interface_up=providers.interface_has_ip(hostonly),
+        images_locked_ok=providers.images_env_matches_lock(),
         ports_free=True,
         wsl_cap_ok=True,
         archive_forced_off=True,  # stack-up performs this action
@@ -58,6 +60,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"usage: python -m detectforge.preflight {{{'|'.join(OPERATIONS)}}}", file=sys.stderr)
         return 2
     op = args[0]
+    load_dotenv()  # make .env (HOSTONLY_IP, DF_LAB_DIR, …) visible to checks/config
     profiles = load_profiles()
     state = providers.observe_state()
     checks = observe_checks(op)
