@@ -1,0 +1,3 @@
+REPLACE-WITH-A-STRONG-ENROLLMENT-PASSWORD
+# `make stack-up` writes the real config/authd.pass from WAZUH_AUTHD_PASS in .env.
+# config/authd.pass is gitignored and must never be committed (PLAN §8.1).

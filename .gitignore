@@ -28,6 +28,9 @@ ossec-alerts-*
 .env
 .env.*
 !.env.example
+# Wazuh agent enrollment password (written from WAZUH_AUTHD_PASS at stack-up)
+infra/docker/config/authd.pass
+# Generated compose image pins are fine to commit (public digests); keep images.env.
 
 # --- Generated / build output ---
 build/
