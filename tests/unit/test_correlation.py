@@ -91,6 +91,14 @@ class TierMapTests(unittest.TestCase):
         for rule, cfg in self.tiers.items():
             self.assertIn("G3", cfg["C4"]["tier_a_if"], f"{rule}/C4 must require G3")
 
+    def test_single_vm_endpoint_mapping(self):
+        # Single-VM rule (PLAN §10.2): each correlation rule binds to exactly one
+        # endpoint OS, and the two rules use different endpoints (never both at once).
+        self.assertEqual(self.tiers["W11"]["endpoint"], "windows")
+        self.assertEqual(self.tiers["L05"]["endpoint"], "linux")
+        endpoints = {cfg["endpoint"] for cfg in self.tiers.values()}
+        self.assertEqual(endpoints, {"windows", "linux"})
+
 
 if __name__ == "__main__":
     unittest.main()

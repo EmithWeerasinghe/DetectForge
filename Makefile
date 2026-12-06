@@ -6,7 +6,7 @@ PY ?= python
 
 .DEFAULT_GOAL := help
 .PHONY: help verify-root privacy-guard lint test compile compile-check precommit \
-        hostile replay it-correlation baseline \
+        hostile replay it-correlation it-correlation-linux it-correlation-windows baseline \
         preflight-stack preflight-vm-linux preflight-vm-windows \
         preflight-campaign-linux preflight-campaign-windows \
         stack-up stack-down vm-up-linux vm-up-windows \
@@ -70,8 +70,25 @@ replay:
 
 # Tier-B correlation on the live manager with the matching endpoint (P1/P2).
 # Operator-driven (HT-10/HT-11); not an offline target.
+# Tier-B correlation runs on the live manager with EXACTLY ONE matching endpoint
+# (single-VM rule, PLAN §10.2 / tests/correlation/tiers.yaml). There is deliberately
+# NO target that boots both VMs. Each per-OS target runs the campaign-<os> preflight,
+# which requires exactly that endpoint running and refuses if the other one is up.
 it-correlation:
-	@echo "it-correlation runs on the live manager with the matching VM (HT-10/HT-11)." >&2
+	@echo "Pick one endpoint (single-VM rule, PLAN §10.2):" >&2
+	@echo "  make it-correlation-linux    (L05, Ubuntu endpoint, HT-10)" >&2
+	@echo "  make it-correlation-windows  (W11, Windows endpoint, HT-11)" >&2
+	@echo "Running both OSes at once is forbidden." >&2
+	@exit 2
+
+it-correlation-linux:
+	$(PY) -m detectforge.preflight campaign-linux
+	@echo "L05 tier-B correlation runs on the live manager with the Linux endpoint (HT-10)." >&2
+	@exit 3
+
+it-correlation-windows:
+	$(PY) -m detectforge.preflight campaign-windows
+	@echo "W11 tier-B correlation runs on the live manager with the Windows endpoint (HT-11)." >&2
 	@exit 3
 
 # Capture the current replay results as the new regression baseline. Run only

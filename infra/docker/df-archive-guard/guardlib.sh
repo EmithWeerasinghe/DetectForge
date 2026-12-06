@@ -66,9 +66,15 @@ write_signal() {
 EOF
 }
 
-# Emergency: turn archiving off, record the signal, restart. Host controller acts on it.
+# Emergency stop. Order matters for crash-safety: persist emergency-stop.json FIRST, then
+# disable archiving and restart. During a size_soft_stop trip the campaign.active marker is
+# still valid (the soft stop is unrelated to expiry), so the entrypoint only forces
+# logall_json=no when it sees an unacknowledged signal. Writing the signal before the
+# off+restart guarantees that a container restart at ANY point after this call boots with
+# the signal present and archiving off — it can never race a still-valid marker back into a
+# logging state. The host controller acts on the signal (export, manifest, cleanup, report).
 guard_emergency() {
-  set_logall_off
   write_signal "$1"
+  set_logall_off
   restart_manager
 }

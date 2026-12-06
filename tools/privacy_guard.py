@@ -38,13 +38,16 @@ ROOT = HERE.parent
 PATTERN_FILE = HERE / "privacy_guard_patterns.txt"
 
 DATA_EXT = {".json", ".jsonl", ".ndjson", ".csv", ".log", ".xml"}
-# tests/golden/ holds deterministic COMPILER OUTPUT over the committed rule corpus
-# (Wazuh rule XML). It necessarily contains Wazuh field NAMES (win.eventdata.*,
-# data.srcip) as rule selectors, never telemetry values. Path rules (rule 1) still
-# apply; only the raw-content scan is exempt here.
+# The golden exemption is the single file tests/golden/detectforge_rules.xml: it is
+# deterministic COMPILER OUTPUT over the committed rule corpus and necessarily contains
+# Wazuh field NAMES (win.eventdata.*, data.srcip) as rule selectors, never telemetry
+# values. Narrowed from the whole tests/golden/ dir (rev 3.4a) so any OTHER file dropped
+# there is still content-scanned. Path rules (rule 1) always apply, exemption or not.
+# These are startswith() prefixes; the golden entry is a full path, so it matches only
+# that one file.
 CONTENT_EXEMPT_DIRS = (
     "tests/fixtures/",
-    "tests/golden/",
+    "tests/golden/detectforge_rules.xml",
     "eval/corpus/synthetic/",
     "tools/",
     "docs/",

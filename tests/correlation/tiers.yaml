@@ -8,8 +8,15 @@
 #   tier_a_if : gates that must all pass for the scenario to run in tier A
 #   else      : the tier used if those gates do not pass (B, or NA where the
 #               scenario is logtest-specific and has no live-manager form)
+#   endpoint  : the single lab endpoint whose tier-B run this scenario needs
+#
+# SINGLE-VM RULE (PLAN §10.2): W11 needs the Windows endpoint and L05 the Linux one.
+# Tier-B correlation (`make it-correlation`) boots ONLY the matching endpoint and never
+# both at once — the target takes exactly one OS and vm-up preflight refuses to start a
+# second endpoint. Tier-A (logtest) runs offline against the manager and boots no VM.
 
 W11:
+  endpoint: windows
   needs_source_gate: G1          # Windows eventchannel (Security 4625)
   C1: {tier_a_if: [G1], else: B, resolved: pending}
   C2: {tier_a_if: [G1], else: B, resolved: pending}
@@ -18,6 +25,7 @@ W11:
   C5: {tier_a_if: [G1], else: NA, resolved: pending}       # session isolation (logtest-only)
 
 L05:
+  endpoint: linux
   needs_source_gate: G2          # auth.log syslog (sshd)
   C1: {tier_a_if: [G2], else: B, resolved: pending}
   C2: {tier_a_if: [G2], else: B, resolved: pending}

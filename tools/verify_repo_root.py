@@ -7,9 +7,10 @@ Modes:
   --precommit  (default) Assert we are inside the ONE allowed repo: git toplevel
                equals the expected root, and every staged path is contained in it.
 
-The expected root defaults to the known local path and can be overridden with
-DF_EXPECTED_ROOT (CI sets this to the checkout path). The folder name must be
-"DetectForge" in every mode.
+The expected root defaults to `~/Documents/DetectForge` (resolved from the current
+account's home via Path.home(), so a fresh clone verifies on any Windows account, not
+only "USER") and can be overridden with DF_EXPECTED_ROOT (CI sets this to the checkout
+path). The folder name must be "DetectForge" in every mode.
 """
 
 from __future__ import annotations
@@ -19,11 +20,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-DEFAULT_ROOT = r"C:\Users\USER\Documents\DetectForge"
+
+def default_root() -> Path:
+    return Path.home() / "Documents" / "DetectForge"
 
 
 def expected_root() -> Path:
-    return Path(os.environ.get("DF_EXPECTED_ROOT", DEFAULT_ROOT)).resolve()
+    return Path(os.environ.get("DF_EXPECTED_ROOT", str(default_root()))).resolve()
 
 
 def _git(cwd: Path, *args: str) -> tuple[int, str, str]:

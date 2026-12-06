@@ -97,6 +97,29 @@ switch ($Task) {
     exit $LASTEXITCODE
   }
   "precommit" { Invoke-Step "pre-commit" @("run", "--all-files") }
+  "baseline" {
+    # Re-baseline from a reviewed green replay (explicit; PLAN §13.5).
+    Invoke-Step $Py @("-m", "detectforge.report.regression_cli", "reports\replay-results.json", "--write-baseline")
+  }
+  # Tier-B correlation: single-VM rule (PLAN §10.2). Exactly one endpoint, never both.
+  "it-correlation" {
+    Write-Error ("Pick one endpoint (single-VM rule, PLAN 10.2): " +
+      "'.\tasks.ps1 it-correlation-linux' (L05) or '.\tasks.ps1 it-correlation-windows' (W11). " +
+      "Running both OSes at once is forbidden.")
+    exit 2
+  }
+  "it-correlation-linux" {
+    # campaign-linux preflight requires exactly the Linux endpoint running and refuses
+    # if the Windows endpoint is up -> enforces the single-VM rule.
+    Invoke-Step $Py @("-m", "detectforge.preflight", "campaign-linux")
+    Write-Warning "L05 tier-B correlation runs on the live manager with the Linux endpoint (HT-10)."
+    exit 3
+  }
+  "it-correlation-windows" {
+    Invoke-Step $Py @("-m", "detectforge.preflight", "campaign-windows")
+    Write-Warning "W11 tier-B correlation runs on the live manager with the Windows endpoint (HT-11)."
+    exit 3
+  }
 
   # --- Phase 1 orchestration: preflight (fail-closed) THEN bring the component up ---
   "stack-up" {

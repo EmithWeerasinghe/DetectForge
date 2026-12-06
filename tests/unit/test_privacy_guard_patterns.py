@@ -76,6 +76,17 @@ class ContentScopeTests(unittest.TestCase):
         ):
             self.assertFalse(pg.is_content_scanned(p), f"should be content-exempt: {p}")
 
+    def test_golden_exemption_narrowed(self):
+        # Only the one golden rule XML is exempt...
+        self.assertFalse(pg.is_content_scanned("tests/golden/detectforge_rules.xml"))
+        # ...any OTHER file dropped under tests/golden/ is still content-scanned.
+        for p in (
+            "tests/golden/leaked-alerts.json",
+            "tests/golden/other.xml",
+            "tests/golden/sub/dir.json",
+        ):
+            self.assertTrue(pg.is_content_scanned(p), f"should be scanned now: {p}")
+
 
 class ContentRuleTests(unittest.TestCase):
     def test_raw_event_keys(self):
