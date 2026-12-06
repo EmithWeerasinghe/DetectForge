@@ -1,0 +1,19 @@
+df_id: L06
+provenance: synthetic (authored)
+positive:
+  - note: audit rule removed (CONFIG_CHANGE remove_rule)
+    log_format: audit
+    location: /var/log/audit/audit.log
+    event: 'type=CONFIG_CHANGE msg=audit(1733500007.123:463): auid=1000 ses=3 op=remove_rule key="df_test_run" list=4 res=1'
+    expect_rule_id: 110180
+  - note: auditctl disabling auditing
+    log_format: audit
+    location: /var/log/audit/audit.log
+    event: 'type=EXECVE msg=audit(1733500008.123:464): argc=2 a0="auditctl" a1="-D"'
+    expect_rule_id: 110181
+negative:
+  - note: a rule being added (not removed)
+    log_format: audit
+    location: /var/log/audit/audit.log
+    event: 'type=CONFIG_CHANGE msg=audit(1733500009.123:465): auid=1000 ses=3 op=add_rule key="df_cron" list=4 res=1'
+    expect_rule_id: null

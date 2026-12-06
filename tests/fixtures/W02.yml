@@ -1,0 +1,26 @@
+df_id: W02
+provenance: synthetic (authored)
+positive:
+  - note: Word spawns cmd
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Microsoft-Windows-Sysmon/Operational', eventID: '1'}
+        eventdata:
+          parentImage: 'C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE'
+          image: 'C:\Windows\System32\cmd.exe'
+          commandLine: 'cmd.exe /c calc.exe'
+    expect_rule_id: 110010
+negative:
+  - note: explorer spawns cmd (not an Office parent)
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Microsoft-Windows-Sysmon/Operational', eventID: '1'}
+        eventdata:
+          parentImage: 'C:\Windows\explorer.exe'
+          image: 'C:\Windows\System32\cmd.exe'
+          commandLine: 'cmd.exe'
+    expect_rule_id: null

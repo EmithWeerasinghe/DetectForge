@@ -1,0 +1,34 @@
+df_id: W01
+provenance: synthetic (authored)
+positive:
+  - note: powershell with -enc
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Microsoft-Windows-Sysmon/Operational', eventID: '1'}
+        eventdata:
+          image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+          commandLine: 'powershell.exe -nop -w hidden -enc ZQBjAGgAbwA='
+    expect_rule_id: 110000
+negative:
+  - note: powershell with a normal -Command, no encoding
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Microsoft-Windows-Sysmon/Operational', eventID: '1'}
+        eventdata:
+          image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+          commandLine: 'powershell.exe -Command Get-Process'
+    expect_rule_id: null
+  - note: unrelated process (-ep is not -e)
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Microsoft-Windows-Sysmon/Operational', eventID: '1'}
+        eventdata:
+          image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+          commandLine: 'powershell.exe -ep bypass -File run.ps1'
+    expect_rule_id: null

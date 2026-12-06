@@ -1,0 +1,14 @@
+df_id: L07
+provenance: synthetic (authored)
+positive:
+  - note: systemd unit file written by cp (watched key df_systemd)
+    log_format: audit
+    location: /var/log/audit/audit.log
+    event: 'type=SYSCALL msg=audit(1733500010.123:466): arch=c000003e syscall=257 success=yes exit=3 ppid=1300 pid=1301 auid=1000 uid=0 comm="cp" exe="/usr/bin/cp" key="df_systemd"'
+    expect_rule_id: 110190
+negative:
+  - note: systemctl touching a unit (filtered)
+    log_format: audit
+    location: /var/log/audit/audit.log
+    event: 'type=SYSCALL msg=audit(1733500011.123:467): arch=c000003e syscall=257 success=yes exit=3 ppid=1300 pid=1302 auid=1000 uid=0 comm="systemctl" exe="/usr/bin/systemctl" key="df_systemd"'
+    expect_rule_id: null

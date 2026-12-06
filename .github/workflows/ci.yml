@@ -1,0 +1,109 @@
+# DetectForge CI (PLAN.md §13.5). Authored now; runs once a GitHub remote exists
+# (HT-09). Offline jobs (lint, secrets, privacy-guard, compile x2, tests, hostile)
+# run on every push. The live `replay` job is gated behind the repo variable
+# DF_ENABLE_REPLAY, flipped to 'true' only after gates G1/G2 pass (ADR-0005), so CI
+# never claims replay for an unconfirmed source.
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install --require-hashes -r requirements.lock
+      - run: pip install -e . --no-deps
+      - run: ruff check .
+      - run: yamllint .
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITLEAKS_CONFIG: .gitleaks.toml
+
+  privacy-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python tools/privacy_guard.py --all
+
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install --require-hashes -r requirements.lock
+      - run: pip install -e . --no-deps
+      # Determinism: compile twice and fail unless byte-identical (hash compare).
+      - run: python -m detectforge.compile --check
+      # The committed golden fixture must match the current output.
+      - run: python -m detectforge.compile --stdout > /tmp/out.xml
+      - run: diff -u tests/golden/detectforge_rules.xml /tmp/out.xml
+
+  test:
+    runs-on: ubuntu-latest
+    needs: [compile]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install --require-hashes -r requirements.lock
+      - run: pip install -e . --no-deps
+      - run: python -m pytest tests/unit tests/hostile -q
+      - run: python -m detectforge.report.hostile   # writes reports/hostile-input.json
+
+  # Live single-event replay + correlation (tier A) against the pinned 4.14.11
+  # manager. OFF until HT-09 + G1/G2 (set repo variable DF_ENABLE_REPLAY=true).
+  replay:
+    runs-on: ubuntu-latest
+    needs: [compile, test]
+    if: ${{ vars.DF_ENABLE_REPLAY == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install --require-hashes -r requirements.lock
+      - run: pip install -e . --no-deps
+      - name: Start the pinned Wazuh manager
+        run: |
+          docker compose --env-file .env --env-file infra/docker/images.env \
+            -f infra/docker/compose.yml up -d wazuh.manager
+      - name: Wait for the API
+        run: ./infra/docker/wait-for-manager.sh
+      - name: Replay fixtures + correlation (sources whose gate passed)
+        run: |
+          python -m detectforge.replay \
+            --manager-url https://127.0.0.1:55000 \
+            --user "$WAZUH_API_USER" --password "$WAZUH_API_PASSWORD"
+        env:
+          WAZUH_API_USER: ${{ secrets.WAZUH_API_USER }}
+          WAZUH_API_PASSWORD: ${{ secrets.WAZUH_API_PASSWORD }}
+      - name: Regression gate vs baseline
+        run: python -m detectforge.report.regression_cli reports/replay-results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replay-reports
+          path: reports/

@@ -1,0 +1,37 @@
+df_id: W04
+provenance: synthetic (authored)
+positive:
+  - note: handle to lsass with read rights from a non-allowlisted source
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Microsoft-Windows-Sysmon/Operational', eventID: '10'}
+        eventdata:
+          targetImage: 'C:\Windows\System32\lsass.exe'
+          grantedAccess: '0x1410'
+          sourceImage: 'C:\Users\dftest\Desktop\dfhandle.exe'
+    expect_rule_id: 110030
+negative:
+  - note: allowlisted source (Defender) opening lsass
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Microsoft-Windows-Sysmon/Operational', eventID: '10'}
+        eventdata:
+          targetImage: 'C:\Windows\System32\lsass.exe'
+          grantedAccess: '0x1410'
+          sourceImage: 'C:\ProgramData\Microsoft\Windows Defender\Platform\MsMpEng.exe'
+    expect_rule_id: null
+  - note: non-read access mask
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Microsoft-Windows-Sysmon/Operational', eventID: '10'}
+        eventdata:
+          targetImage: 'C:\Windows\System32\lsass.exe'
+          grantedAccess: '0x1000'
+          sourceImage: 'C:\Users\dftest\Desktop\dfhandle.exe'
+    expect_rule_id: null

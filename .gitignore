@@ -35,6 +35,14 @@ infra/docker/config/authd.pass
 # --- Generated / build output ---
 build/
 reports/latest/
+# Replay/hostile/campaign outputs are regenerated locally or in CI; only the
+# committed baseline (reports/baseline/) is tracked.
+reports/hostile-input.json
+reports/replay-results.json
+reports/logtest-sessions.json
+reports/campaigns/
+reports/storage.json
+reports/prune-log.json
 *.log
 !reports/archive-state.log
 

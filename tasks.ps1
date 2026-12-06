@@ -66,6 +66,8 @@ switch ($Task) {
     Write-Output "  test            Offline unit tests (tests\unit)"
     Write-Output "  compile         Compile Sigma rules -> build\wazuh\detectforge_rules.xml"
     Write-Output "  compile-check   Compile twice; fail unless byte-identical"
+    Write-Output "  hostile         Hostile-telemetry robustness suite -> reports\hostile-input.json"
+    Write-Output "  replay          Live logtest replay (PENDING without a manager; CI/HT-09)"
     Write-Output "  precommit       Run all pre-commit hooks over all files"
     Write-Output "  preflight-stack / preflight-vm-* / preflight-campaign-*   Per-operation preflight"
     Write-Output "  stack-up [indexer] [dashboard]   Preflight, then start the Wazuh stack (manager; profiles optional)"
@@ -85,9 +87,15 @@ switch ($Task) {
     Invoke-Step "ruff" @("check", ".")
     Invoke-Step "yamllint" @(".")
   }
-  "test"     { Invoke-Step $Py @("-m", "pytest", "tests\unit") }
+  "test"     { Invoke-Step $Py @("-m", "pytest", "tests\unit", "tests\hostile") }
   "compile"       { Invoke-Step $Py @("-m", "detectforge.compile") }
   "compile-check" { Invoke-Step $Py @("-m", "detectforge.compile", "--check") }
+  "hostile"       { Invoke-Step $Py @("-m", "detectforge.report.hostile") }
+  "replay" {
+    # Passes through the exit code; 3 = PENDING (no live manager), not a crash.
+    & $Py -m detectforge.replay @Rest
+    exit $LASTEXITCODE
+  }
   "precommit" { Invoke-Step "pre-commit" @("run", "--all-files") }
 
   # --- Phase 1 orchestration: preflight (fail-closed) THEN bring the component up ---

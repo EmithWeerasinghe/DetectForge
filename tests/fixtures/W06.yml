@@ -1,0 +1,35 @@
+df_id: W06
+provenance: synthetic (authored)
+positive:
+  - note: Run-key value set by powershell
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Microsoft-Windows-Sysmon/Operational', eventID: '13'}
+        eventdata:
+          targetObject: 'HKU\S-1-5-21-1\Software\Microsoft\Windows\CurrentVersion\Run\DFTest'
+          image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+          details: 'cmd.exe /c exit'
+    expect_rule_id: 110050
+negative:
+  - note: installer (msiexec) writing a Run value
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Microsoft-Windows-Sysmon/Operational', eventID: '13'}
+        eventdata:
+          targetObject: 'HKLM\Software\Microsoft\Windows\CurrentVersion\Run\Updater'
+          image: 'C:\Windows\System32\msiexec.exe'
+    expect_rule_id: null
+  - note: unrelated registry key
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Microsoft-Windows-Sysmon/Operational', eventID: '13'}
+        eventdata:
+          targetObject: 'HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System\EnableLUA'
+          image: 'C:\Windows\System32\reg.exe'
+    expect_rule_id: null

@@ -1,0 +1,81 @@
+# Correlation scenarios C1-C5 for W11 and L05 (PLAN.md §13.4).
+# Both thresholds are >= 8 events in 120 s. Events are described compactly as
+# [group_value, count] pairs; the harness expands them against the event template
+# and replays them through ONE LogtestSession per scenario (tier A) or the live
+# manager (tier B). `expect_fire` is whether the frequency rule should trigger.
+
+rules:
+  W11:
+    base_rule_id: 110100
+    freq_rule_id: 110101
+    threshold: 8
+    timeframe_s: 120
+    log_format: eventchannel
+    location: EventChannel
+    # {group} is substituted into the group field below.
+    group_field_path: win.eventdata.targetUserName
+    event_template:
+      win:
+        system: {channel: 'Security', eventID: '4625'}
+        eventdata: {targetUserName: '{group}', status: '0xC000006D'}
+    scenarios:
+      C1:
+        desc: threshold reached (8 failures, one account)
+        groups: [[dftest, 8]]
+        expect_fire: true
+      C2:
+        desc: below threshold (7 failures)
+        groups: [[dftest, 7]]
+        expect_fire: false
+      C3:
+        desc: split group-by (4 + 4 across two accounts)
+        groups: [[dftest, 4], [svcacct, 4]]
+        interleave: true
+        expect_fire: false
+      C4:
+        desc: timeframe expiry (7, wait > 120 s, then 1)
+        groups: [[dftest, 7]]
+        wait_over_timeframe: true
+        then_groups: [[dftest, 1]]
+        expect_fire: false
+      C5:
+        desc: session isolation (run C2, then a fresh session with 1 event)
+        rerun: C2
+        new_session_groups: [[dftest, 1]]
+        expect_fire: false
+
+  L05:
+    base_rule_id: 110170
+    freq_rule_id: 110171
+    threshold: 8
+    timeframe_s: 120
+    log_format: syslog
+    location: /var/log/auth.log
+    group_field_path: data.srcip
+    # {group} is the source IP; the harness formats the sshd line.
+    event_template: 'Dec  7 10:00:00 df-lin-ep sshd[2201]: Failed password for dftest from {group} port 51000 ssh2'
+    scenarios:
+      C1:
+        desc: threshold reached (8 failures, one source)
+        groups: [['127.0.0.1', 8]]
+        expect_fire: true
+      C2:
+        desc: below threshold (7 failures)
+        groups: [['127.0.0.1', 7]]
+        expect_fire: false
+      C3:
+        desc: split group-by (4 + 4 across two sources)
+        groups: [['127.0.0.1', 4], ['127.0.0.2', 4]]
+        interleave: true
+        expect_fire: false
+      C4:
+        desc: timeframe expiry (7, wait > 120 s, then 1)
+        groups: [['127.0.0.1', 7]]
+        wait_over_timeframe: true
+        then_groups: [['127.0.0.1', 1]]
+        expect_fire: false
+      C5:
+        desc: session isolation (run C2, then a fresh session with 1 event)
+        rerun: C2
+        new_session_groups: [['127.0.0.1', 1]]
+        expect_fire: false

@@ -1,0 +1,24 @@
+df_id: W07
+provenance: synthetic (authored)
+positive:
+  - note: schtasks /create
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Microsoft-Windows-Sysmon/Operational', eventID: '1'}
+        eventdata:
+          image: 'C:\Windows\System32\schtasks.exe'
+          commandLine: 'schtasks.exe /create /tn DFTest /tr cmd.exe /sc once /st 23:59'
+    expect_rule_id: 110060
+negative:
+  - note: schtasks /query (read-only)
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Microsoft-Windows-Sysmon/Operational', eventID: '1'}
+        eventdata:
+          image: 'C:\Windows\System32\schtasks.exe'
+          commandLine: 'schtasks.exe /query /fo LIST'
+    expect_rule_id: null

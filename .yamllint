@@ -4,10 +4,13 @@ extends: default
 rules:
   line-length:
     max: 120
-    # Sigma rules conventionally carry a long single-line `description:`. Keep the
-    # 120 limit everywhere else; allow long lines only under the rule corpus.
+    # Sigma rules carry long single-line `description:`s, and fixtures/scenarios hold
+    # verbatim raw log lines (auditd/syslog) that cannot be wrapped. Keep the 120 limit
+    # everywhere else; allow long lines only in these data corpora.
     ignore: |
       rules/sigma/
+      tests/fixtures/
+      tests/correlation/
   document-start: disable
   truthy:
     check-keys: false

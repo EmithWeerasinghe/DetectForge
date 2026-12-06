@@ -98,6 +98,12 @@ class CompiledRule:
 # --------------------------------------------------------------------------- #
 # Regex generation from Sigma values
 # --------------------------------------------------------------------------- #
+def _has_control_char(text: str) -> bool:
+    # C0/C1 control characters produce invalid XML 1.0 and have no place in a
+    # rule value; reject rather than emit a broken ruleset (fail closed).
+    return any(ord(c) < 0x20 and c not in "\t" or 0x7F <= ord(c) <= 0x9F for c in text)
+
+
 def _core_from_value(value) -> str:
     """Return an anchored regex core (no (?i) prefix) for one Sigma value."""
     if isinstance(value, SigmaString):
@@ -108,6 +114,8 @@ def _core_from_value(value) -> str:
             elif part is SpecialChars.WILDCARD_SINGLE:
                 out.append(".")
             elif isinstance(part, str):
+                if _has_control_char(part):
+                    raise UnsupportedSigmaFeature("control character in a rule value")
                 out.append(re.escape(part))
             else:  # pragma: no cover - defensive
                 raise UnsupportedSigmaFeature(f"unhandled string part: {part!r}")
@@ -120,6 +128,8 @@ def _core_from_value(value) -> str:
         # to_plain() returns the original pattern text; .regexp is a wildcard-parsed
         # SigmaString in this pySigma version and must not be used here.
         pattern = value.to_plain()
+        if _has_control_char(pattern):
+            raise UnsupportedSigmaFeature("control character in a regex value")
         _check_regex(pattern)
         return pattern
     raise UnsupportedSigmaFeature(

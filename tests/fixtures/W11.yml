@@ -1,0 +1,25 @@
+df_id: W11
+provenance: synthetic (authored)
+# Single-event fixtures exercise the selection rule (110100, level 0). The burst
+# threshold is validated by the correlation scenarios C1-C5 (tests/correlation/).
+positive:
+  - note: one failed logon for dftest (feeds the frequency rule)
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Security', eventID: '4625'}
+        eventdata:
+          targetUserName: 'dftest'
+          status: '0xC000006D'
+    expect_rule_id: 110100
+negative:
+  - note: successful logon (4624), not a failure
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Security', eventID: '4624'}
+        eventdata:
+          targetUserName: 'dftest'
+    expect_rule_id: null

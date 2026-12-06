@@ -1,0 +1,14 @@
+df_id: L03
+provenance: synthetic (authored)
+positive:
+  - note: sudo launching an interactive bash shell
+    log_format: syslog
+    location: /var/log/auth.log
+    event: 'Dec  7 10:00:00 df-lin-ep sudo:   dftest : TTY=pts/0 ; PWD=/home/dftest ; USER=root ; COMMAND=/bin/bash'
+    expect_rule_id: 110150
+negative:
+  - note: sudo running a normal admin command
+    log_format: syslog
+    location: /var/log/auth.log
+    event: 'Dec  7 10:01:00 df-lin-ep sudo:   dftest : TTY=pts/0 ; PWD=/home/dftest ; USER=root ; COMMAND=/usr/bin/apt update'
+    expect_rule_id: null

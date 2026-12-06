@@ -1,0 +1,14 @@
+df_id: L01
+provenance: synthetic (authored)
+positive:
+  - note: cron.d file written by cp (watched key df_cron)
+    log_format: audit
+    location: /var/log/audit/audit.log
+    event: 'type=SYSCALL msg=audit(1733500000.123:456): arch=c000003e syscall=257 success=yes exit=3 a0=ffffff9c items=2 ppid=1200 pid=1201 auid=1000 uid=0 gid=0 comm="cp" exe="/usr/bin/cp" key="df_cron"'
+    expect_rule_id: 110130
+negative:
+  - note: apt writing cron config (package manager, filtered)
+    log_format: audit
+    location: /var/log/audit/audit.log
+    event: 'type=SYSCALL msg=audit(1733500001.123:457): arch=c000003e syscall=257 success=yes exit=3 a0=ffffff9c items=2 ppid=1200 pid=1202 auid=0 uid=0 gid=0 comm="apt" exe="/usr/bin/apt" key="df_cron"'
+    expect_rule_id: null

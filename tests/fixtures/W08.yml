@@ -1,0 +1,35 @@
+df_id: W08
+provenance: synthetic (authored)
+positive:
+  - note: Security audit log cleared (1102)
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Security', eventID: '1102'}
+        eventdata:
+          subjectUserName: 'dftest'
+    expect_rule_id: 110070
+  - note: event log file cleared (System 104, Eventlog provider)
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system:
+          channel: 'System'
+          eventID: '104'
+          providerName: 'Microsoft-Windows-Eventlog'
+        eventdata:
+          channel: 'DetectForgeTest'
+    expect_rule_id: 110071
+negative:
+  - note: ordinary System informational event
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system:
+          channel: 'System'
+          eventID: '7036'
+          providerName: 'Service Control Manager'
+    expect_rule_id: null

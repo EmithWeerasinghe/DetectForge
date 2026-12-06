@@ -1,0 +1,14 @@
+df_id: L09
+provenance: synthetic (authored)
+positive:
+  - note: user added to the sudo group via usermod
+    log_format: syslog
+    location: /var/log/auth.log
+    event: "Dec  7 10:04:00 df-lin-ep usermod[3101]: add 'dftest' to group 'sudo'"
+    expect_rule_id: 110210
+negative:
+  - note: user added to a non-privileged group
+    log_format: syslog
+    location: /var/log/auth.log
+    event: "Dec  7 10:05:00 df-lin-ep usermod[3102]: add 'dftest' to group 'users'"
+    expect_rule_id: null

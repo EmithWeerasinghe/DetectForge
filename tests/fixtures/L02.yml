@@ -1,0 +1,19 @@
+df_id: L02
+provenance: synthetic (authored)
+positive:
+  - note: chmod u+s on a file
+    log_format: audit
+    location: /var/log/audit/audit.log
+    event: 'type=EXECVE msg=audit(1733500002.123:458): argc=3 a0="chmod" a1="u+s" a2="/tmp/df-run"'
+    expect_rule_id: 110140
+  - note: chmod with a setuid octal mode
+    log_format: audit
+    location: /var/log/audit/audit.log
+    event: 'type=EXECVE msg=audit(1733500003.123:459): argc=3 a0="chmod" a1="4755" a2="/tmp/df-run"'
+    expect_rule_id: 110140
+negative:
+  - note: chmod to a normal mode (644)
+    log_format: audit
+    location: /var/log/audit/audit.log
+    event: 'type=EXECVE msg=audit(1733500004.123:460): argc=3 a0="chmod" a1="644" a2="/tmp/df-run"'
+    expect_rule_id: null

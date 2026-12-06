@@ -1,0 +1,35 @@
+df_id: W05
+provenance: synthetic (authored)
+positive:
+  - note: TGS with RC4 (0x17) for a user service
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Security', eventID: '4769'}
+        eventdata:
+          ticketEncryptionType: '0x17'
+          serviceName: 'MSSQLSvc'
+          targetUserName: 'dftest@DF.LOCAL'
+    expect_rule_id: 110040
+negative:
+  - note: machine-account service ($-suffixed)
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Security', eventID: '4769'}
+        eventdata:
+          ticketEncryptionType: '0x17'
+          serviceName: 'WIN-DC01$'
+    expect_rule_id: null
+  - note: AES ticket (0x12), not RC4
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Security', eventID: '4769'}
+        eventdata:
+          ticketEncryptionType: '0x12'
+          serviceName: 'MSSQLSvc'
+    expect_rule_id: null

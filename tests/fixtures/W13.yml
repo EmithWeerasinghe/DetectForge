@@ -1,0 +1,35 @@
+df_id: W13
+provenance: synthetic (authored)
+positive:
+  - note: service created via sc.exe (Sysmon 1)
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Microsoft-Windows-Sysmon/Operational', eventID: '1'}
+        eventdata:
+          image: 'C:\Windows\System32\sc.exe'
+          commandLine: 'sc.exe create DFTestSvc binPath= "C:\Windows\System32\cmd.exe /c exit" start= auto'
+    expect_rule_id: 110120
+  - note: service installed (System 7045)
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'System', eventID: '7045'}
+        eventdata:
+          serviceName: 'DFTestSvc'
+          imagePath: 'C:\Windows\System32\cmd.exe /c exit'
+          startType: 'auto start'
+    expect_rule_id: 110121
+negative:
+  - note: sc.exe query (read-only)
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Microsoft-Windows-Sysmon/Operational', eventID: '1'}
+        eventdata:
+          image: 'C:\Windows\System32\sc.exe'
+          commandLine: 'sc.exe query DFTestSvc'
+    expect_rule_id: null

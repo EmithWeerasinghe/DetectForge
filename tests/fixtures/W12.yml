@@ -1,0 +1,26 @@
+df_id: W12
+provenance: synthetic (authored)
+positive:
+  - note: member added to the built-in Administrators group (S-1-5-32-544)
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Security', eventID: '4732'}
+        eventdata:
+          targetSid: 'S-1-5-32-544'
+          targetUserName: 'Administrators'
+          memberName: 'dftest'
+    expect_rule_id: 110110
+negative:
+  - note: member added to a non-privileged local group
+    log_format: eventchannel
+    location: EventChannel
+    event:
+      win:
+        system: {channel: 'Security', eventID: '4732'}
+        eventdata:
+          targetSid: 'S-1-5-32-545'
+          targetUserName: 'Users'
+          memberName: 'dftest'
+    expect_rule_id: null

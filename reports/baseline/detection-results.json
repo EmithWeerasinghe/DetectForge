@@ -1,0 +1,7 @@
+{
+  "_comment": "DetectForge regression baseline (PLAN.md §13.5). Populated by the first GREEN replay once G1/G2/G3 pass and a GitHub manager is available (HT-08/HT-09). Updated only via an explicit `make baseline` commit, reviewed in the diff. Until then it is empty and every result is reported as NEW.",
+  "status": "PENDING MEASUREMENT",
+  "generated_utc": null,
+  "ruleset_sha256": null,
+  "results": {}
+}

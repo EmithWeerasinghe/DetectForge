@@ -1,0 +1,16 @@
+df_id: L05
+provenance: synthetic (authored)
+# Single-event fixtures exercise the selection rule (110170, level 0). The burst
+# threshold is validated by the correlation scenarios C1-C5 (tests/correlation/).
+positive:
+  - note: one sshd failed password (feeds the frequency rule)
+    log_format: syslog
+    location: /var/log/auth.log
+    event: 'Dec  7 10:02:00 df-lin-ep sshd[2201]: Failed password for dftest from 127.0.0.1 port 51000 ssh2'
+    expect_rule_id: 110170
+negative:
+  - note: accepted password (success)
+    log_format: syslog
+    location: /var/log/auth.log
+    event: 'Dec  7 10:03:00 df-lin-ep sshd[2202]: Accepted password for dftest from 127.0.0.1 port 51001 ssh2'
+    expect_rule_id: null

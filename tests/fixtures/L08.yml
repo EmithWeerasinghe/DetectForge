@@ -1,0 +1,14 @@
+df_id: L08
+provenance: synthetic (authored)
+positive:
+  - note: dash executed under the www-data uid (33)
+    log_format: audit
+    location: /var/log/audit/audit.log
+    event: 'type=SYSCALL msg=audit(1733500012.123:468): arch=c000003e syscall=59 success=yes exit=0 ppid=1400 pid=1401 auid=4294967295 uid=33 gid=33 euid=33 comm="sh" exe="/usr/bin/dash" key=(null)'
+    expect_rule_id: 110200
+negative:
+  - note: a shell under a normal interactive user (uid 1000)
+    log_format: audit
+    location: /var/log/audit/audit.log
+    event: 'type=SYSCALL msg=audit(1733500013.123:469): arch=c000003e syscall=59 success=yes exit=0 ppid=1400 pid=1402 auid=1000 uid=1000 gid=1000 euid=1000 comm="bash" exe="/usr/bin/bash" key=(null)'
+    expect_rule_id: null

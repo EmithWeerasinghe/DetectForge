@@ -136,3 +136,56 @@ demonstrations, gate-M1 rotation listings, measured `profiles.yaml`) remain open
 deterministic. **Gates G1/G2/G3 and CI replay execute at HT-08** against the live manager;
 until then Windows/Linux rules are `replay: unproven` by design.
 
+
+---
+
+## Phase 3 — Test harness & CI
+
+### 2026-12-07 — Fixtures, logtest sessions, correlation, CI and regression gate authored (live replay at HT-09)
+
+- **Fixtures (`tests/fixtures/W01..W13.yml`, `L01..L09.yml`).** One file per rule, each
+  with `provenance: synthetic (authored)` and ≥ 1 positive / ≥ 1 negative case. Positives
+  target real compiled rule ids (siblings and correlation selection ids included);
+  negatives expect no DetectForge rule (`null`). Windows cases carry an eventchannel JSON
+  `event` object; auditd/syslog cases carry the verbatim raw log line. These are
+  development fixtures (PLAN §17): never held-out, never real telemetry.
+- **Logtest sessions (`pipeline/detectforge/replay/session.py`).** `LogtestSession` context
+  manager reuses one token per scenario, fails the scenario on a token mismatch, and in
+  `finally` issues `DELETE /logtest/sessions/{token}`, classifying the body as
+  `confirmed_closed` vs `cleanup_unverified` (HTTP 200 alone is never enough, per G3/§13.3).
+  `LeakTracker` records every token; any unverified cleanup fails the suite. Transport is a
+  `Protocol`, so the runner is unit-tested with a mock and run live with `WazuhLogtestClient`
+  (`client.py`, live-only).
+- **Correlation (`tests/correlation/scenarios.yaml`, `tiers.yaml`;
+  `replay/correlation.py`).** W11/L05 scenarios C1–C5 (threshold reached, below, split
+  group-by, timeframe expiry, session-isolation) with their designated tiers. Tier is
+  `pending` until G1–G3 run (§13.4); C4 needs G3, C5 is tier-A-or-N/A. Firing semantics are
+  validated offline against the thresholds.
+- **Runner + replay CLI (`replay/runner.py`, `replay/__main__.py`).** `run_fixtures` drives
+  fixtures through a transport, asserts expected ids, and builds the regression results map
+  (with a `tier` field). Without `--manager-url/--user/--password` the CLI prints
+  `REPLAY PENDING` and exits 3 — **no fabricated results**.
+- **Regression gate (`report/regression.py`, `regression_cli.py`).** Diffs a results map
+  against the committed baseline `reports/baseline/detection-results.json`
+  (`status: PENDING MEASUREMENT`, empty results until HT-09) and fails on regressions or new
+  failures; renders a Scenario|Status|Tier table. A `test_broken_rule_demo` test exercises
+  the fail-then-fix path offline.
+- **Hostile suite (`report/hostile.py`, `report/sanitize.py`, `tests/hostile/`).** Feeds XML
+  metacharacters, markup, ANSI, template/shell metacharacters and instruction-like text
+  through the compiler and the report sanitiser. A pathological control-char value exposed a
+  real gap — the compiler now fails closed on control characters (`_has_control_char` guard
+  in `_core_from_value`), and a fail-closed rejection counts as robust. Sanitiser strips
+  ANSI/Cc/Cf.
+- **CI (`.github/workflows/ci.yml`, `docs/ci.md`).** Jobs: lint → secrets → privacy-guard →
+  compile (×2 + golden diff) → test (unit + hostile) → replay. The `replay` job is gated
+  behind repo variable `DF_ENABLE_REPLAY` and stays off until G1/G2 pass and a GitHub remote
+  exists (HT-09); until then the pipeline is `ci-local`.
+- **Wiring.** `compile-check`, `hostile`, `replay`, `it-correlation`, `baseline` targets added
+  to `tasks.ps1` + `Makefile`; `test` now runs `tests/unit tests/hostile`. `.yamllint` ignores
+  long data lines in `rules/sigma/`, `tests/fixtures/`, `tests/correlation/`.
+
+**Tests:** 144 tests pass (`pytest tests/unit tests/hostile`); ruff + ruff-format + yamllint
+clean; pre-commit (`verify-repo-root`, `privacy-guard`, gitleaks, ruff, yamllint) green;
+compile deterministic and byte-identical to the golden fixture. **Live single-event replay,
+correlation tier A, the regression baseline and the broken-rule CI demo execute at HT-09**
+against the live manager and a GitHub remote; the baseline is `PENDING MEASUREMENT` by design.

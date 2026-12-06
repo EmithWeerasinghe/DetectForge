@@ -1,0 +1,26 @@
+# Designated tiers for the correlation scenarios (PLAN.md §13.4).
+#
+# A scenario is claimed as CI-validated (tier A) only in its designated tier.
+# The concrete A/B assignment is FIXED once gates G1/G2/G3 conclude (ADR-0005);
+# until then `resolved: pending` and `tier_a_if` records the prerequisite gates.
+# Changing a resolved tier later requires an ADR-0005 amendment.
+#
+#   tier_a_if : gates that must all pass for the scenario to run in tier A
+#   else      : the tier used if those gates do not pass (B, or NA where the
+#               scenario is logtest-specific and has no live-manager form)
+
+W11:
+  needs_source_gate: G1          # Windows eventchannel (Security 4625)
+  C1: {tier_a_if: [G1], else: B, resolved: pending}
+  C2: {tier_a_if: [G1], else: B, resolved: pending}
+  C3: {tier_a_if: [G1], else: B, resolved: pending}
+  C4: {tier_a_if: [G1, G3], else: B, resolved: pending}   # timeframe expiry
+  C5: {tier_a_if: [G1], else: NA, resolved: pending}       # session isolation (logtest-only)
+
+L05:
+  needs_source_gate: G2          # auth.log syslog (sshd)
+  C1: {tier_a_if: [G2], else: B, resolved: pending}
+  C2: {tier_a_if: [G2], else: B, resolved: pending}
+  C3: {tier_a_if: [G2], else: B, resolved: pending}
+  C4: {tier_a_if: [G2, G3], else: B, resolved: pending}
+  C5: {tier_a_if: [G2], else: NA, resolved: pending}

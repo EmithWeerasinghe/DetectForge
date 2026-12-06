@@ -6,6 +6,7 @@ PY ?= python
 
 .DEFAULT_GOAL := help
 .PHONY: help verify-root privacy-guard lint test compile compile-check precommit \
+        hostile replay it-correlation baseline \
         preflight-stack preflight-vm-linux preflight-vm-windows \
         preflight-campaign-linux preflight-campaign-windows \
         stack-up stack-down vm-up-linux vm-up-windows \
@@ -24,6 +25,10 @@ help:
 	@echo "  test               Offline unit tests (tests/unit)"
 	@echo "  compile            Compile Sigma rules -> build/wazuh/detectforge_rules.xml"
 	@echo "  compile-check      Compile twice; fail unless byte-identical"
+	@echo "  hostile            Hostile-telemetry robustness suite -> reports/hostile-input.json"
+	@echo "  replay             Live logtest replay (PENDING without a manager; CI/HT-09)"
+	@echo "  it-correlation     Tier-B correlation on the live manager (HT-10/HT-11)"
+	@echo "  baseline           Re-baseline from a reviewed green replay (explicit)"
 	@echo "  precommit          Run all pre-commit hooks over all files"
 	@echo "  preflight-stack    Preflight the stack-up operation (memory/VM/env)"
 	@echo "  preflight-vm-*     Preflight vm-up-linux / vm-up-windows"
@@ -45,7 +50,7 @@ lint:
 	yamllint .
 
 test:
-	$(PY) -m pytest tests/unit
+	$(PY) -m pytest tests/unit tests/hostile
 
 # --- Phase 2: Sigma -> Wazuh compile ---
 compile:
@@ -53,6 +58,26 @@ compile:
 
 compile-check:
 	$(PY) -m detectforge.compile --check
+
+# --- Phase 3: test harness ---
+hostile:
+	$(PY) -m detectforge.report.hostile
+
+# Live single-event replay + correlation (tier A). PENDING without a manager;
+# runs in CI (replay job) once HT-09 + G1/G2 enable it.
+replay:
+	$(PY) -m detectforge.replay
+
+# Tier-B correlation on the live manager with the matching endpoint (P1/P2).
+# Operator-driven (HT-10/HT-11); not an offline target.
+it-correlation:
+	@echo "it-correlation runs on the live manager with the matching VM (HT-10/HT-11)." >&2
+	@exit 3
+
+# Capture the current replay results as the new regression baseline. Run only
+# after a reviewed green replay; the change is committed explicitly (PLAN §13.5).
+baseline:
+	$(PY) -m detectforge.report.regression_cli reports/replay-results.json --write-baseline
 
 precommit:
 	pre-commit run --all-files
