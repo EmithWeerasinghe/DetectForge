@@ -39,3 +39,33 @@ Dates are UTC.
 `C:/Users/USER/Documents/DetectForge`; privacy-guard blocks every negative sample incl. force-staged
 Wazuh names; pre-commit clean; gitleaks 0; guard + privacy-guard unit tests pass.
 
+---
+
+## Phase 1 — Platform
+
+### 2026-12-06 — Platform code/config authored (lab bring-up deferred to operator)
+
+Authoring progress (no containers/VMs started; verified against the live lab at HT-08):
+
+- **Wazuh pin (`641ac04`).** `lock_images.py` resolved real 4.14.11 digests from Docker Hub →
+  `images.lock` / `images.env`. `compose.yml`: prebuilt pinned images (ADR-0002 deviation —
+  no local build), agent ports 1514/1515 on `HOSTONLY_IP` only, API/dashboard on loopback,
+  indexer unpublished, 514/udp removed, mem limits, healthcheck incl. guard heartbeat, df-state
+  volume, guard entrypoint, indexer/dashboard behind profiles. Validated with `docker compose config`.
+- **Preflight (`fea49d7`).** `infra/{endpoints,profiles}.yaml` + `pipeline/detectforge/preflight`:
+  pure combined-memory model (committed+margin ≤ physical AND free ≥ starting+margin; permanent
+  1536 MB floor), per-op checks (stack-up 0/1 endpoints, vm-up none, campaign exact), providers
+  (RAM/disk/vmrun/.vmx), fail-closed CLI. Smoke-tested on the real host (correctly refuses).
+- **Archives (`d256eef`).** `evidence/rotation.py` anchored matcher (`ossec-(archive|alerts)-DD[-NNN]`
+  `.(json|log)[.gz]` + `.sum`, near-misses kept) and `evidence/archives.py` pure prune selection
+  (age, current-day, offloaded-verified, sidecar-after-primary, orphan ages out); gate-M1 dry-run gate.
+- **Guard/controller (`0ca1de0`).** Container `df-archive-guard/*.sh` (container-local only) vs host
+  `campaign/controller.py` (journal state machine, poll, ordered stop routine, recover, journal scan);
+  `docker_io.py` real `docker compose exec` IO (export/manifest/prune delegate to Phase 4).
+
+**Tests:** 68 unit tests pass (`pytest tests/unit`). pre-commit green on every commit.
+
+**Still to author in Phase 1:** resource profiler (`metrics/resource_profile.py`),
+`verify-exposure.ps1` (SEC-1), Linux Vagrant+Ansible provisioning, Windows `provision.ps1`,
+and final target wiring. **Bring-up (HT-01..06), SEC-1 and gate M1 execute at the operator step.**
+
