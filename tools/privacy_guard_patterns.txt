@@ -1,0 +1,26 @@
+# Canonical raw-data / Wazuh-filename path patterns.
+# SINGLE SOURCE shared by .gitignore (its rule-1 section) and tools/privacy_guard.py.
+# A CI consistency check fails if .gitignore drops any pattern listed here.
+# See PLAN.md §16.2, §17.1.
+#
+# Syntax: one fnmatch-style pattern per line. Blank lines and '#' comments ignored.
+# Matching is applied to each candidate path (POSIX '/' separators) and to its basename.
+
+# Directories that must never be committed
+evidence-raw/
+eval-sealed/
+**/sealed/
+wazuh-archives/
+
+# Raw alert/archive JSON dumps (allowed ONLY under tests/fixtures/ with DetectForge names)
+archives*.json
+alerts*.json
+
+# Real Wazuh rotation filenames: rejected EVERYWHERE, fixtures included
+ossec-archive-*
+ossec-alerts-*
+
+# Binary capture formats
+*.evtx
+*.pcap
+*.pcapng

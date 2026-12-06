@@ -1,0 +1,53 @@
+# DetectForge .gitignore
+# Rule-1 path patterns here are kept in step with tools/privacy_guard_patterns.txt.
+# CI (privacy-guard consistency check) fails if the two disagree. See PLAN.md §16.2, §17.1.
+
+# --- Raw telemetry / evidence / sealed data: NEVER commit (PLAN §16.2, §16.5, §17) ---
+evidence-raw/
+eval-sealed/
+**/sealed/
+wazuh-archives/
+
+# Raw alert/archive JSON dumps outside fixtures
+archives*.json
+alerts*.json
+# Fixtures may carry sanitised, DetectForge-named samples only
+!tests/fixtures/**/archives*.json
+!tests/fixtures/**/alerts*.json
+
+# Real Wazuh rotation filenames: rejected EVERYWHERE, fixtures included (PLAN §17.1 rule 1)
+ossec-archive-*
+ossec-alerts-*
+
+# Binary capture formats
+*.evtx
+*.pcap
+*.pcapng
+
+# --- Secrets / local environment ---
+.env
+.env.*
+!.env.example
+
+# --- Generated / build output ---
+build/
+reports/latest/
+*.log
+!reports/archive-state.log
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# --- OS / editor noise ---
+Thumbs.db
+desktop.ini
+.DS_Store
+.idea/
+.vscode/

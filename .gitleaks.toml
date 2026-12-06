@@ -1,0 +1,20 @@
+# DetectForge gitleaks config. Extends the bundled default ruleset.
+# See PLAN.md §11 (secrets: gitleaks) and §19 Phase 0.
+
+title = "DetectForge gitleaks"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Paths and placeholders that are not secrets."
+paths = [
+  '''\.env\.example$''',
+  '''requirements\.in$''',
+  '''requirements\.lock$''',
+]
+# Placeholder/example tokens that must not trip the scanner.
+regexes = [
+  '''DF-<run-id>''',
+  '''EXAMPLE|PLACEHOLDER|CHANGEME''',
+]

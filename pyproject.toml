@@ -1,0 +1,34 @@
+[project]
+name = "detectforge"
+version = "0.0.0"
+description = "Reproducible detection-as-code platform: Sigma -> Wazuh with replay CI, purple-team validation and honest metrics."
+requires-python = ">=3.13"
+readme = "README.md"
+license = { file = "LICENSE" }
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+# The pipeline is imported as a package during tests; tooling scripts live in tools/.
+packages = ["detectforge"]
+package-dir = { "detectforge" = "pipeline/detectforge" }
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["build", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+# S603/S607: subprocess use is intentional in tooling; reviewed per call site.
+ignore = ["S603", "S607"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # asserts are expected in tests
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
+addopts = "-ra"
+pythonpath = ["."]

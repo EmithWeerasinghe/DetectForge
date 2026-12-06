@@ -1,0 +1,45 @@
+# DetectForge pre-commit hooks. Install once with: pre-commit install
+# Run over everything with: pre-commit run --all-files
+# See PLAN.md §19 Phase 0 and §19.1.
+
+minimum_pre_commit_version: "3.7.0"
+fail_fast: false
+
+repos:
+  # --- Local, stdlib-only safety guards (no network, run first) ---
+  - repo: local
+    hooks:
+      - id: verify-repo-root
+        name: verify repository root (Documents/DetectForge only)
+        entry: python tools/verify_repo_root.py --precommit
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: privacy-guard
+        name: privacy-guard (no raw telemetry / Wazuh filenames / PII)
+        entry: python tools/privacy_guard.py --staged
+        language: system
+        pass_filenames: false
+        always_run: true
+
+  # --- Secret scanning ---
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
+
+  # --- Python lint ---
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.9
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+
+  # --- YAML lint ---
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.35.1
+    hooks:
+      - id: yamllint
+        args: [--strict]

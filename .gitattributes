@@ -1,0 +1,24 @@
+# Normalise line endings. Sigma/YAML/Python/Markdown are text and use LF in-repo.
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF so PowerShell 5.1 is happy.
+*.ps1 text eol=crlf
+*.psm1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Explicit text types
+*.py   text eol=lf
+*.yaml text eol=lf
+*.yml  text eol=lf
+*.md   text eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+Makefile text eol=lf
+
+# Binary (should never be committed, but mark so diffs don't corrupt)
+*.evtx binary
+*.pcap binary
+*.pcapng binary
+*.gz binary
+*.png binary
