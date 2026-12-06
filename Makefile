@@ -8,10 +8,13 @@ PY ?= python
 .PHONY: help verify-root privacy-guard lint test precommit \
         preflight-stack preflight-vm-linux preflight-vm-windows \
         preflight-campaign-linux preflight-campaign-windows \
-        stack-up vm-up-linux vm-up-windows \
+        stack-up stack-down vm-up-linux vm-up-windows \
         campaign-linux campaign-windows campaign-recover \
         archives-prune archives-offload \
         eval-synthetic eval-verify eval-lab eval-separation-check
+
+# Compose invocation shared by stack-up / stack-down (both env files, pinned digests).
+COMPOSE = docker compose --env-file .env --env-file infra/docker/images.env -f infra/docker/compose.yml
 
 help:
 	@echo "DetectForge targets:"
@@ -23,7 +26,10 @@ help:
 	@echo "  preflight-stack    Preflight the stack-up operation (memory/VM/env)"
 	@echo "  preflight-vm-*     Preflight vm-up-linux / vm-up-windows"
 	@echo "  preflight-campaign-*  Preflight campaign-linux / campaign-windows"
-	@echo "  (later phases)     stack-up, vm-up-*, campaign-*, archives-*, eval-* [not yet implemented]"
+	@echo "  stack-up           Preflight, then start the Wazuh stack (manager)"
+	@echo "  stack-down         Stop the Wazuh stack"
+	@echo "  vm-up-*            Host-only (VMware); use tasks.ps1 on the Windows host"
+	@echo "  (later phases)     campaign-*, archives-*, eval-* [not yet implemented]"
 
 # --- Phase 0 (implemented) ---
 verify-root:
@@ -54,7 +60,23 @@ preflight-campaign-linux:
 preflight-campaign-windows:
 	$(PY) -m detectforge.preflight campaign-windows
 
+# --- Phase 1 orchestration: preflight (fail-closed) THEN bring the component up ---
+# stack-up runs the mandatory preflight first; Docker is only touched if it passes.
+stack-up:
+	$(PY) -m detectforge.preflight stack-up
+	$(COMPOSE) up -d
+	@echo "Stack started. Check: $(COMPOSE) ps"
+
+stack-down:
+	$(COMPOSE) down
+
+# VMware endpoints are host operations (vmware_desktop / vmrun). On the Windows host,
+# run `.\tasks.ps1 vm-up-linux` / `vm-up-windows`, which preflight then drive VMware.
+vm-up-linux vm-up-windows:
+	@echo "Target '$@' is a Windows-host operation. Run '.\\tasks.ps1 $@' on the lab host." >&2
+	@exit 2
+
 # --- Later phases (stubs: exit non-zero so nothing silently "passes") ---
-stack-up vm-up-linux vm-up-windows campaign-linux campaign-windows campaign-recover archives-prune archives-offload eval-synthetic eval-verify eval-lab eval-separation-check:
+campaign-linux campaign-windows campaign-recover archives-prune archives-offload eval-synthetic eval-verify eval-lab eval-separation-check:
 	@echo "Target '$@' is not yet implemented (see PLAN.md §19 for its phase)." >&2
 	@exit 2

@@ -1,0 +1,178 @@
+---
+# DetectForge Ubuntu endpoint provisioning (PLAN.md §8, §11, §14.2).
+# Runs via ansible_local INSIDE the VM (nothing is installed on the Windows host).
+# Invoked by the Vagrantfile with extra_vars: manager_ip, wazuh_version, agent_name,
+# and (at HT-04, never committed) authd_pass.
+#
+# Non-destructive: installs the agent, auditd df_* rules, an Apache CGI target and
+# an unprivileged dftest user. No attack behaviour is performed here; simulations
+# are run later by the operator through the campaign wrappers.
+
+- name: Provision the DetectForge Linux endpoint
+  hosts: all
+  become: true
+  vars:
+    wazuh_version: "4.14.11"
+    manager_ip: ""
+    agent_name: "df-lin-ep"
+    authd_pass: ""            # supplied at provision time (HT-04); never stored in Git
+    wazuh_major: "4.x"
+  tasks:
+    - name: Fail early if the manager IP was not supplied
+      ansible.builtin.assert:
+        that:
+          - manager_ip | length > 0
+        fail_msg: >-
+          manager_ip is empty. Set HOSTONLY_IP (HT-03) before `vagrant up`
+          so the agent can be enrolled against the host-only manager address.
+
+    # --- auditd (df_cron / df_exec / df_systemd keys for L01, L02, L04, L06-L08) ---
+    - name: Install auditd
+      ansible.builtin.apt:
+        name:
+          - auditd
+          - audispd-plugins
+        state: present
+        update_cache: true
+
+    - name: Install the DetectForge audit rules
+      ansible.builtin.copy:
+        src: files/df-audit.rules
+        dest: /etc/audit/rules.d/detectforge.rules
+        owner: root
+        group: root
+        mode: "0640"
+      notify: reload auditd
+
+    - name: Ensure auditd is enabled and running
+      ansible.builtin.service:
+        name: auditd
+        state: started
+        enabled: true
+
+    # --- unprivileged test identity (dftest) used by lab scenarios ---
+    - name: Create the dftest user (no sudo granted here)
+      ansible.builtin.user:
+        name: dftest
+        shell: /bin/bash
+        create_home: true
+        state: present
+
+    # --- Apache2 + mod_cgid CGI target for L08 ---
+    - name: Install Apache2
+      ansible.builtin.apt:
+        name: apache2
+        state: present
+
+    - name: Enable the cgid module
+      community.general.apache2_module:
+        name: cgid
+        state: present
+      notify: restart apache2
+
+    - name: Create the cgi-bin directory
+      ansible.builtin.file:
+        path: /usr/lib/cgi-bin
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Install the df-test CGI script
+      ansible.builtin.copy:
+        src: files/df-test.sh
+        dest: /usr/lib/cgi-bin/df-test.sh
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Enable ScriptAlias /cgi-bin/ (ships with Apache's cgi conf)
+      ansible.builtin.command:
+        cmd: a2enconf serve-cgi-bin
+      register: a2enconf_cgi
+      changed_when: "'already enabled' not in a2enconf_cgi.stdout"
+      notify: restart apache2
+
+    # --- Wazuh agent 4.14.11, pinned, enrolled to the host-only manager ---
+    - name: Add the Wazuh APT key
+      ansible.builtin.get_url:
+        url: https://packages.wazuh.com/key/GPG-KEY-WAZUH
+        dest: /usr/share/keyrings/wazuh.gpg.key
+        mode: "0644"
+
+    - name: De-armor the Wazuh key
+      ansible.builtin.command:
+        cmd: gpg --batch --yes --dearmor -o /usr/share/keyrings/wazuh.gpg /usr/share/keyrings/wazuh.gpg.key
+      args:
+        creates: /usr/share/keyrings/wazuh.gpg
+
+    - name: Add the Wazuh 4.x APT repository
+      ansible.builtin.apt_repository:
+        repo: >-
+          deb [signed-by=/usr/share/keyrings/wazuh.gpg]
+          https://packages.wazuh.com/{{ wazuh_major }}/apt/ stable main
+        filename: wazuh
+        state: present
+
+    - name: Pin the agent to the exact version (no auto-upgrade)
+      ansible.builtin.copy:
+        dest: /etc/apt/preferences.d/wazuh-agent
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          Package: wazuh-agent
+          Pin: version {{ wazuh_version }}-1
+          Pin-Priority: 1001
+
+    - name: Install the pinned Wazuh agent
+      ansible.builtin.apt:
+        name: "wazuh-agent={{ wazuh_version }}-1"
+        state: present
+        update_cache: true
+
+    - name: Hold the agent package
+      ansible.builtin.dpkg_selections:
+        name: wazuh-agent
+        selection: hold
+
+    - name: Point the agent at the host-only manager address
+      ansible.builtin.replace:
+        path: /var/ossec/etc/ossec.conf
+        regexp: "<address>[^<]*</address>"
+        replace: "<address>{{ manager_ip }}</address>"
+
+    - name: Enroll the agent with the enrollment password (authd)
+      ansible.builtin.command:
+        cmd: >-
+          /var/ossec/bin/agent-auth -m {{ manager_ip }} -A {{ agent_name }}
+          -P {{ authd_pass }}
+      args:
+        creates: /var/ossec/etc/client.keys
+      when: authd_pass | length > 0
+      no_log: true
+
+    - name: Warn if no enrollment password was provided
+      ansible.builtin.debug:
+        msg: >-
+          authd_pass was empty; the agent was NOT enrolled. Provide it at HT-04
+          (ANSIBLE var) and re-run, or enroll manually before campaigns.
+      when: authd_pass | length == 0
+
+    - name: Enable and start the agent
+      ansible.builtin.service:
+        name: wazuh-agent
+        state: started
+        enabled: true
+      when: authd_pass | length > 0
+
+  handlers:
+    - name: reload auditd
+      ansible.builtin.command:
+        cmd: augenrules --load
+      changed_when: true
+
+    - name: restart apache2
+      ansible.builtin.service:
+        name: apache2
+        state: restarted

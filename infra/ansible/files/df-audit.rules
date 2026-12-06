@@ -1,0 +1,19 @@
+## DetectForge auditd rules (PLAN.md §14.2). Loaded into /etc/audit/rules.d/.
+## Keys (df_*) are the logsource anchors the Linux detections key off.
+
+## L01 — cron configuration changes
+-w /etc/crontab -p wa -k df_cron
+-w /etc/cron.d -p wa -k df_cron
+-w /etc/cron.daily -p wa -k df_cron
+-w /etc/cron.hourly -p wa -k df_cron
+
+## L07 — systemd unit changes
+-w /etc/systemd/system -p wa -k df_systemd
+-w /usr/lib/systemd/system -p wa -k df_systemd
+
+## L02 / L04 / L08 — process execution (setuid chmod, reverse-shell patterns, www-data shells)
+-a always,exit -F arch=b64 -S execve -k df_exec
+-a always,exit -F arch=b32 -S execve -k df_exec
+
+## L06 — the test watch (df_test_<run-id>) is added/removed by the campaign wrapper at
+## runtime; nothing permanent here so auditing is never impaired by the baseline.

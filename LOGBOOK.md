@@ -65,7 +65,37 @@ Authoring progress (no containers/VMs started; verified against the live lab at 
 
 **Tests:** 68 unit tests pass (`pytest tests/unit`). pre-commit green on every commit.
 
-**Still to author in Phase 1:** resource profiler (`metrics/resource_profile.py`),
-`verify-exposure.ps1` (SEC-1), Linux Vagrant+Ansible provisioning, Windows `provision.ps1`,
-and final target wiring. **Bring-up (HT-01..06), SEC-1 and gate M1 execute at the operator step.**
+### 2026-12-06 — Resource profiler, exposure check and endpoint provisioning authored
+
+- **Resource profiler + exposure (`e582f54`).** `metrics/resource_profile.py`
+  (stdlib-pure `docker stats`/mem-token/percentile parsing + live sampling; writes
+  `reports/resources.json`, `--write-profiles` note at HT-08) and
+  `infra/windows-host/verify-exposure.ps1` (SEC-1 host checks: listener table,
+  host self-probe matrix, firewall scope; writes `evidence/exposure/*.json`,
+  exit 1 on failure). PS syntax validated.
+- **Linux provisioning.** `infra/vagrant/Vagrantfile` (bento/ubuntu-24.04 pinned
+  `202502.21.0`, `vmware_desktop`, host-only private network, `ansible_local`,
+  temporary NAT at HT-04 then disconnect) + `infra/ansible/provision.yml`
+  (auditd `df_cron`/`df_exec`/`df_systemd` rules, `dftest` user, Apache2 + mod_cgid
+  `/cgi-bin/df-test.sh` for L08, Wazuh agent 4.14.11 pinned/held and authd-enrolled
+  to `HOSTONLY_IP`). Non-destructive; no simulation here. yamllint clean.
+- **Windows provisioning.** `infra/windows/provision.ps1` (fail-closed SHA-256 checks
+  on copied-in Sysmon/config/MSI; pinned Sysmon + sysmon-modular config; PS 4104
+  ScriptBlock logging + 4688 cmdline; audit subcategories; custom `DetectForgeTest`
+  event channel for the W08 safe variant; `dftest` local user with a locally generated
+  password; pinned Wazuh agent MSI enrolled to `HOSTONLY_IP` as `df-win-ep`). Elevated-only;
+  PS syntax validated.
+- **Orchestration wiring.** `tasks.ps1` + `Makefile` gained real `stack-up`/`stack-down`
+  (mandatory preflight → `docker compose` with both env files + `authd.pass` write +
+  optional indexer/dashboard profiles) and `vm-up-linux`/`vm-up-windows` (preflight →
+  `vagrant up` / `vmrun start`). Preflight runs first; Docker/VMware is touched only on pass.
+- **ADRs.** `ADR-0002` (Wazuh prebuilt digest-pinned images; upstream build deviation) and
+  `ADR-0003` (profiles + mandatory per-operation preflight; 1536 MB margin floor).
+
+**Tests:** 71 unit tests pass (`pytest tests/unit`); ruff + yamllint clean.
+
+**Phase 1 authoring complete.** **Bring-up (HT-01..06), SEC-1, gate M1, measured
+resources and the margin p95 all execute at the operator step**, not here. The acceptance
+criteria that need the live lab (SEC-1 real output, manager-restart/soft-stop/killed-guard
+demonstrations, gate-M1 rotation listings, measured `profiles.yaml`) remain open until then.
 

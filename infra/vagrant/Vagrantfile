@@ -1,0 +1,44 @@
+# DetectForge Ubuntu endpoint (PLAN.md §8, §11; HT-04). VMware Workstation provider.
+#
+# Provisioning uses a TEMPORARY NAT NIC (operator approves the box download, HT-04),
+# runs ansible_local inside the VM, then the operator snapshots `provisioned` and
+# DISCONNECTS the NAT NIC so campaigns run host-only with no default route (PLAN §8.1).
+#
+# The box version is pinned; confirm the exact published version at HT-04 before `up`.
+
+ENV["VAGRANT_DEFAULT_PROVIDER"] = "vmware_desktop"
+
+BOX_NAME    = "bento/ubuntu-24.04"
+BOX_VERSION = "202502.21.0"   # pin: confirm the current published version at HT-04
+HOSTONLY_IP = ENV.fetch("HOSTONLY_IP", "")           # manager address (.env / HT-03)
+VM_IP       = ENV.fetch("DF_LIN_EP_IP", "192.168.56.20")  # host-only address for df-lin-ep
+
+Vagrant.configure("2") do |config|
+  config.vm.box         = BOX_NAME
+  config.vm.box_version = BOX_VERSION
+  config.vm.hostname    = "df-lin-ep"
+
+  # Host-only network for agent->manager traffic (no default route during campaigns).
+  config.vm.network "private_network", ip: VM_IP
+
+  config.vm.provider "vmware_desktop" do |v|
+    v.vmx["memsize"]  = "2048"
+    v.vmx["numvcpus"] = "2"
+    v.gui = false
+  end
+
+  # ansible_local: Ansible runs INSIDE the VM, so nothing is installed on Windows.
+  config.vm.provision "ansible_local" do |a|
+    a.playbook         = "provision.yml"
+    a.provisioning_path = "/vagrant/infra/ansible"
+    a.extra_vars = {
+      manager_ip:   HOSTONLY_IP,
+      wazuh_version: "4.14.11",
+      agent_name:   "df-lin-ep"
+      # authd_pass is supplied at provision time via ANSIBLE var (HT-04), never committed.
+    }
+  end
+
+  # Sync the repo so the playbook + files are reachable at /vagrant.
+  config.vm.synced_folder "../..", "/vagrant"
+end

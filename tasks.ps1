@@ -28,6 +28,35 @@ function Invoke-Step([string]$Exe, [string[]]$Args) {
   if ($LASTEXITCODE -ne 0) { throw "Step failed ($Exe): exit $LASTEXITCODE" }
 }
 
+# Parse .env into a hashtable (KEY=VALUE lines; # comments and blanks ignored).
+function Get-DotEnv {
+  $map = @{}
+  $envFile = Join-Path $RepoRoot ".env"
+  if (Test-Path $envFile) {
+    foreach ($line in Get-Content $envFile) {
+      if ($line -match "^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$") {
+        $map[$Matches[1]] = $Matches[2].Trim('"')
+      }
+    }
+  }
+  return $map
+}
+
+# docker compose with both env files, scoped to the DetectForge compose.
+function Invoke-Compose([string[]]$ComposeArgs) {
+  $compose = Join-Path $RepoRoot "infra\docker\compose.yml"
+  $imagesEnv = Join-Path $RepoRoot "infra\docker\images.env"
+  $dotEnv = Join-Path $RepoRoot ".env"
+  if (-not (Test-Path $imagesEnv)) {
+    throw "infra\docker\images.env not found. Run lock_images.py first (HT-01) to pin digests."
+  }
+  if (-not (Test-Path $dotEnv)) {
+    throw ".env not found. Create it from .env.example and set HOSTONLY_IP (HT-03)."
+  }
+  $base = @("compose", "--env-file", $dotEnv, "--env-file", $imagesEnv, "-f", $compose)
+  Invoke-Step "docker" ($base + $ComposeArgs)
+}
+
 switch ($Task) {
   "help" {
     Write-Output "DetectForge tasks:"
@@ -37,7 +66,11 @@ switch ($Task) {
     Write-Output "  test            Offline unit tests (tests\unit)"
     Write-Output "  precommit       Run all pre-commit hooks over all files"
     Write-Output "  preflight-stack / preflight-vm-* / preflight-campaign-*   Per-operation preflight"
-    Write-Output "  (later phases)  stack-up, vm-up-*, campaign-*, archives-*, eval-* [not yet implemented]"
+    Write-Output "  stack-up [indexer] [dashboard]   Preflight, then start the Wazuh stack (manager; profiles optional)"
+    Write-Output "  stack-down      Stop the Wazuh stack (containers kept)"
+    Write-Output "  vm-up-linux     Preflight, then vagrant up the Ubuntu endpoint (vmware_desktop)"
+    Write-Output "  vm-up-windows   Preflight, then start the Windows endpoint VM (vmrun, headless)"
+    Write-Output "  (later phases)  campaign-*, archives-*, eval-* [not yet implemented]"
   }
   "preflight-stack"            { Invoke-Step $Py @("-m", "detectforge.preflight", "stack-up") }
   "preflight-vm-linux"         { Invoke-Step $Py @("-m", "detectforge.preflight", "vm-up-linux") }
@@ -52,9 +85,61 @@ switch ($Task) {
   }
   "test"     { Invoke-Step $Py @("-m", "pytest", "tests\unit") }
   "precommit" { Invoke-Step "pre-commit" @("run", "--all-files") }
+
+  # --- Phase 1 orchestration: preflight (fail-closed) THEN bring the component up ---
+  "stack-up" {
+    # 1. Mandatory preflight. If it refuses, we never touch Docker.
+    Invoke-Step $Py @("-m", "detectforge.preflight", "stack-up")
+    # 2. Write the enrollment password file (gitignored) from the env, if supplied.
+    $envMap = Get-DotEnv
+    if ($envMap.ContainsKey("WAZUH_AUTHD_PASS") -and $envMap["WAZUH_AUTHD_PASS"]) {
+      $cfgDir = Join-Path $RepoRoot "infra\docker\config"
+      New-Item -ItemType Directory -Force -Path $cfgDir | Out-Null
+      $passFile = Join-Path $cfgDir "authd.pass"
+      # No trailing newline: authd reads the file verbatim.
+      [System.IO.File]::WriteAllText($passFile, $envMap["WAZUH_AUTHD_PASS"])
+      Write-Output "Wrote infra\docker\config\authd.pass (gitignored)."
+    }
+    else {
+      Write-Warning "WAZUH_AUTHD_PASS not set in .env; agent enrollment will be rejected (HT-03)."
+    }
+    # 3. Optional profiles (indexer/dashboard) from the remaining args.
+    $profileArgs = @()
+    foreach ($p in $Rest) {
+      if ($p -in @("indexer", "dashboard")) { $profileArgs += @("--profile", $p) }
+    }
+    Invoke-Compose ($profileArgs + @("up", "-d"))
+    Write-Output "Stack started. Check health with: docker compose ... ps"
+  }
+  "stack-down" {
+    Invoke-Compose @("down")
+  }
+  "vm-up-linux" {
+    Invoke-Step $Py @("-m", "detectforge.preflight", "vm-up-linux")
+    $vagrantDir = Join-Path $RepoRoot "infra\vagrant"
+    Push-Location $vagrantDir
+    try {
+      Invoke-Step "vagrant" @("up", "--provider", "vmware_desktop")
+    }
+    finally { Pop-Location }
+    Write-Output "Linux endpoint up. After provisioning, snapshot 'provisioned' and disconnect NAT (HT-04)."
+  }
+  "vm-up-windows" {
+    Invoke-Step $Py @("-m", "detectforge.preflight", "vm-up-windows")
+    $envMap = Get-DotEnv
+    $labDir = $envMap["DF_LAB_DIR"]
+    if (-not $labDir) { throw "DF_LAB_DIR not set in .env; cannot locate the Windows VM (HT-03)." }
+    $vmx = Join-Path $labDir "vms\df-win-ep\df-win-ep.vmx"
+    if (-not (Test-Path $vmx)) {
+      Write-Error "Windows VM not found at $vmx. Create it manually per HT-05 (eval ISO, provision.ps1), then re-run."
+      exit 2
+    }
+    Invoke-Step "vmrun" @("start", $vmx, "nogui")
+    Write-Output "Windows endpoint started (headless): $vmx"
+  }
+
   default {
-    $later = @("preflight-stack","stack-up","vm-up-linux","vm-up-windows",
-               "campaign-linux","campaign-windows","campaign-recover",
+    $later = @("campaign-linux","campaign-windows","campaign-recover",
                "archives-prune","archives-offload",
                "eval-synthetic","eval-verify","eval-lab","eval-separation-check")
     if ($later -contains $Task) {
