@@ -6,7 +6,9 @@ PY ?= python
 
 .DEFAULT_GOAL := help
 .PHONY: help verify-root privacy-guard lint test precommit \
-        preflight-stack stack-up vm-up-linux vm-up-windows \
+        preflight-stack preflight-vm-linux preflight-vm-windows \
+        preflight-campaign-linux preflight-campaign-windows \
+        stack-up vm-up-linux vm-up-windows \
         campaign-linux campaign-windows campaign-recover \
         archives-prune archives-offload \
         eval-synthetic eval-verify eval-lab eval-separation-check
@@ -18,6 +20,9 @@ help:
 	@echo "  lint               ruff + yamllint"
 	@echo "  test               Offline unit tests (tests/unit)"
 	@echo "  precommit          Run all pre-commit hooks over all files"
+	@echo "  preflight-stack    Preflight the stack-up operation (memory/VM/env)"
+	@echo "  preflight-vm-*     Preflight vm-up-linux / vm-up-windows"
+	@echo "  preflight-campaign-*  Preflight campaign-linux / campaign-windows"
 	@echo "  (later phases)     stack-up, vm-up-*, campaign-*, archives-*, eval-* [not yet implemented]"
 
 # --- Phase 0 (implemented) ---
@@ -37,7 +42,19 @@ test:
 precommit:
 	pre-commit run --all-files
 
+# --- Phase 1: per-operation preflight (mandatory, no bypass) ---
+preflight-stack:
+	$(PY) -m detectforge.preflight stack-up
+preflight-vm-linux:
+	$(PY) -m detectforge.preflight vm-up-linux
+preflight-vm-windows:
+	$(PY) -m detectforge.preflight vm-up-windows
+preflight-campaign-linux:
+	$(PY) -m detectforge.preflight campaign-linux
+preflight-campaign-windows:
+	$(PY) -m detectforge.preflight campaign-windows
+
 # --- Later phases (stubs: exit non-zero so nothing silently "passes") ---
-preflight-stack stack-up vm-up-linux vm-up-windows campaign-linux campaign-windows campaign-recover archives-prune archives-offload eval-synthetic eval-verify eval-lab eval-separation-check:
+stack-up vm-up-linux vm-up-windows campaign-linux campaign-windows campaign-recover archives-prune archives-offload eval-synthetic eval-verify eval-lab eval-separation-check:
 	@echo "Target '$@' is not yet implemented (see PLAN.md §19 for its phase)." >&2
 	@exit 2

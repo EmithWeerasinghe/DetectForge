@@ -1,0 +1,16 @@
+# DetectForge lab endpoints (PLAN.md §10.2). One VM at a time; preflight compares the
+# .vmx paths here against `vmrun list`. Any other running VMware VM is a FOREIGN VM.
+# VMs live under DF_LAB_DIR (outside the repo).
+endpoints:
+  linux:
+    name: df-lin-ep
+    vmx: "${DF_LAB_DIR}/vms/df-lin-ep/df-lin-ep.vmx"
+    agent_name: df-lin-ep
+    agent_version: "4.14.11"
+    declared_memsize_mb: 2048    # fallback until the real .vmx memsize is read
+  windows:
+    name: df-win-ep
+    vmx: "${DF_LAB_DIR}/vms/df-win-ep/df-win-ep.vmx"
+    agent_name: df-win-ep
+    agent_version: "4.14.11"
+    declared_memsize_mb: 3584

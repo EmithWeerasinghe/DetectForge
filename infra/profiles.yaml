@@ -1,0 +1,23 @@
+# DetectForge resource profiles (PLAN.md §10.1, §10.2).
+# Every figure here is an UPPER PLANNING ESTIMATE until Phase 1 measures real usage
+# (metrics/resource_profile.py) and rewrites this file. While estimated is true,
+# preflight uses these values and flags its verdict as based on estimates.
+estimated: true
+
+# Memory model inputs (MB)
+host_baseline_mb: 5000       # heavy apps closed (PLAN §2: 15.3 GB total)
+wsl_overhead_mb: 1000        # WSL2 / Docker Desktop overhead
+stack_services_mb:
+  manager: 1000
+  indexer: 2000              # 1 GB heap + overhead
+  dashboard: 700
+endpoints_mb:
+  linux: 2048
+  windows: 3584
+
+# Safety margin: max(floor, measured p95). Floor is PERMANENT (PLAN §10.2, K7).
+safety_margin_floor_mb: 1536
+measured_p95_mb: null         # set by resource_profile.py; may only RAISE the margin
+
+# Host disk backstop
+d_free_min_gb: 30

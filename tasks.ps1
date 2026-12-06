@@ -36,8 +36,14 @@ switch ($Task) {
     Write-Output "  lint            ruff + yamllint"
     Write-Output "  test            Offline unit tests (tests\unit)"
     Write-Output "  precommit       Run all pre-commit hooks over all files"
+    Write-Output "  preflight-stack / preflight-vm-* / preflight-campaign-*   Per-operation preflight"
     Write-Output "  (later phases)  stack-up, vm-up-*, campaign-*, archives-*, eval-* [not yet implemented]"
   }
+  "preflight-stack"            { Invoke-Step $Py @("-m", "detectforge.preflight", "stack-up") }
+  "preflight-vm-linux"         { Invoke-Step $Py @("-m", "detectforge.preflight", "vm-up-linux") }
+  "preflight-vm-windows"       { Invoke-Step $Py @("-m", "detectforge.preflight", "vm-up-windows") }
+  "preflight-campaign-linux"   { Invoke-Step $Py @("-m", "detectforge.preflight", "campaign-linux") }
+  "preflight-campaign-windows" { Invoke-Step $Py @("-m", "detectforge.preflight", "campaign-windows") }
   "verify-root"   { Invoke-Step $Py @("tools\verify_repo_root.py") }
   "privacy-guard" { Invoke-Step $Py @("tools\privacy_guard.py", "--staged") }
   "lint" {
