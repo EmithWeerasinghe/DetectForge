@@ -1,0 +1,96 @@
+Gate M1 — Wazuh 4.14.11 archive/alert rotation listings (real output)
+=====================================================================
+
+Date:    2026-12-07
+Manager: detectforge-wazuh.manager-1 (Wazuh 4.14.11, pinned by digest)
+Capture: live day-change rotation (Dec 06 -> Dec 07). logall_json=no (manager-only
+         default), so archive JSON bodies were empty and only alert bodies carry data.
+Purpose: confirm the rotation-name grammar in pipeline/detectforge/evidence/rotation.py
+         against REAL output before pruning may leave dry-run (PLAN.md §16.5, gate M1).
+
+-----------------------------------------------------------------------
+ls -la /var/ossec/logs/archives/2026/Dec/
+-----------------------------------------------------------------------
+-rw-r----- 1 wazuh wazuh  393 Dec  7 02:38 ossec-archive-06.json.sum
+-rw-r----- 1 wazuh wazuh  390 Dec  7 02:38 ossec-archive-06.log.sum
+-rw-r----- 2 wazuh wazuh    0 Dec  7 02:38 ossec-archive-07.log
+
+-----------------------------------------------------------------------
+ls -la /var/ossec/logs/alerts/2026/Dec/
+-----------------------------------------------------------------------
+-rw-r----- 1 wazuh wazuh   53781 Dec  7 02:38 ossec-alerts-06.json.gz
+-rw-r----- 1 wazuh wazuh     499 Dec  7 02:38 ossec-alerts-06.json.sum
+-rw-r----- 1 wazuh wazuh   68198 Dec  7 02:38 ossec-alerts-06.log.gz
+-rw-r----- 1 wazuh wazuh     496 Dec  7 02:38 ossec-alerts-06.log.sum
+-rw-r----- 2 wazuh wazuh  872883 Dec  7 06:08 ossec-alerts-07.json
+-rw-r----- 2 wazuh wazuh 1262150 Dec  7 06:08 ossec-alerts-07.log
+
+(Top-level open files also present: /var/ossec/logs/archives/archives.log,
+ /var/ossec/logs/alerts/alerts.json, /var/ossec/logs/alerts/alerts.log — the live
+ "current" symlinks/handles; the dated files above are the rotation output.)
+
+-----------------------------------------------------------------------
+Checksum sidecar content — ossec-alerts-06.json.sum
+-----------------------------------------------------------------------
+Current checksum:
+MD5  (logs/alerts/2026/Dec/ossec-alerts-06) = 5b3a12e8b90d9c0bfc4676280747a4a8
+SHA1 (logs/alerts/2026/Dec/ossec-alerts-06) = 62e8a37ee23a134ebac235f7477a001f489e6961
+SHA256 (logs/alerts/2026/Dec/ossec-alerts-06) = d2b557b430db8ec71ea73c78e1c81cdfa0116a7881bd445714419486e8b03ac6
+
+Chained checksum:
+MD5  (logs/alerts/2026/Dec/ossec-alerts-06.json.sum) = none
+SHA1 (logs/alerts/2026/Dec/ossec-alerts-06.json.sum) = none
+SHA256 (logs/alerts/2026/Dec/ossec-alerts-06.json.sum) = none
+
+-----------------------------------------------------------------------
+Rotation configuration (ossec.conf <logging>)
+-----------------------------------------------------------------------
+  <logging>
+    <log_format>plain</log_format>
+  </logging>
+
+No <rotation> block -> the pinned build's DEFAULT rotation applies: one dated file
+per day (day-change), previous day compressed to .gz, each with a .sum checksum
+sidecar. No size-based <rotation><max_size>/-NNN numbered parts are produced under
+this configuration.
+
+=======================================================================
+FINDINGS (matcher narrowed/widened to fit, with golden-fixture unit tests in
+tests/unit/test_archives.py :: GateM1LiveListingTests)
+=======================================================================
+1. Primary grammar CONFIRMED for the unnumbered daily form:
+     ossec-(archive|alerts)-DD.(json|log)[.gz]
+   DD is two digits; current day uncompressed+open, previous day .gz.
+
+2. The .sum checksum sidecar is named on the UNCOMPRESSED base even when the primary
+   is compressed: ossec-alerts-06.json.sum pairs with the on-disk primary
+   ossec-alerts-06.json.gz (NOT ossec-alerts-06.json, which does not exist once
+   compressed). FIX: RotationFile.primary_candidates now carries BOTH <base> and
+   <base>.gz, and the pruner pairs a sidecar with whichever primary exists. Without
+   this the sidecar was mis-treated as an orphan and could age out independently of
+   its live .gz primary.
+
+3. The sidecar records the checksum of the UNCOMPRESSED logical file (path shown
+   without extension: ".../ossec-alerts-06"), not of the .gz bytes. So the sidecar
+   checksum cannot be compared to a compressed primary's bytes; offload integrity
+   relies on source->copy byte-identity (SHA-256) instead, and the sidecar-hash check
+   applies only to uncompressed primaries. parse_sidecar_hash() takes the first
+   64-hex token = the Current-checksum SHA256 (the "none" chained lines never match).
+
+4. Orphan sidecars occur FOR REAL: archives/2026/Dec held ossec-archive-06.json.sum
+   and ossec-archive-06.log.sum with no primary (archive bodies empty, logall off).
+   The pruner keeps an orphan sidecar until it ages past retention.
+
+5. NO -NNN numbered rotation parts were produced. The matcher keeps the anchored
+   optional -NNN group as a conservative superset (marked NOT-OBSERVED in this build);
+   the "unknown name -> kept" rule keeps that safe. If a future config enables
+   size-based rotation, re-run this capture to confirm the -NNN names before relying
+   on them.
+
+Matcher verification: classify() recognises every name above; plan_prune() pairs each
+sidecar with its (compressed) primary, keeps current-day open files, and keeps orphan
+sidecars until retention. All GateM1LiveListingTests pass.
+
+GATE M1: PASS (daily/day-change rotation on the pinned 4.14.11 build). Size-based
+-NNN rotation remains unobserved. See archive-rotation.PASSED (marker enabling prune
+to leave dry-run).

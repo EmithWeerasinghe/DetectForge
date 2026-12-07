@@ -17,7 +17,37 @@ endpoints_mb:
 
 # Safety margin: max(floor, measured p95). Floor is PERMANENT (PLAN §10.2, K7).
 safety_margin_floor_mb: 1536
-measured_p95_mb: null         # set by resource_profile.py; may only RAISE the margin
+measured_p95_mb: 26.6         # measured 2026-12-07 (P1, 90 s / 5 s window); << floor, so
+                              # margin stays 1536. A measurement may only RAISE the margin.
 
 # Host disk backstop
 d_free_min_gb: 30
+
+# --- Phase 1 measurements (reports/resources.json; metrics/resource_profile.py) ---
+# Partial: the live stack/VM/RAM figures are measured; host_baseline stays an estimate
+# until a clean "heavy apps closed" baseline is captured (needs HT-07). So `estimated`
+# above stays true, but preflight now has real stack/endpoint/margin numbers.
+measurements:
+  generated_utc: "2026-12-07T06:37:29Z"
+  data_class: lab_measurement
+  physical_ram_mb: 15674        # real total (plan assumed 15.3 GB)
+  p95_free_swing_mb: 26.6       # host free-RAM swing; margin floor 1536 dominates
+  manager_rss_mb: 614           # measured docker-stats RSS (estimate carried at 1000 for headroom)
+  linux_endpoint_memsize_mb: 1536   # ubuntu-24.04-amd64.vmx; confirms endpoints_mb.linux
+  # P0 = manager only; P1 = manager + Ubuntu endpoint. committed uses the §10.2 model
+  # with the ESTIMATED host_baseline (5000) + wsl_overhead (1000) until HT-07.
+  P0:
+    state: manager-only
+    live_free_ram_mb: 4911      # measured 2026-12-07T06:40Z, 0 VMs running, manager healthy
+    committed_est_mb: 8150      # 5000 base + 614 mgr + 1000 wsl + 1536 margin ("heavy apps closed")
+    verdict: PASS               # live free 4911 >> 1536 floor (with session apps still open)
+    note: >-
+      Live used in P0 (~10.8 GB) exceeds committed_est because the "heavy apps closed"
+      host_baseline (5000) does not include the Claude desktop app / browser running
+      during this session. The empirical check is live_free vs the 1536 floor, which
+      passes with margin; the model figure is for planning with heavy apps closed (HT-07).
+  P1:
+    state: manager + ubuntu-endpoint
+    live_free_ram_mb: 4231      # measured with manager + VM + session apps all running
+    committed_est_mb: 9686      # P0 + 1536 linux endpoint
+    verdict: PASS               # live free 4231 >> 1536 floor, with session apps open too

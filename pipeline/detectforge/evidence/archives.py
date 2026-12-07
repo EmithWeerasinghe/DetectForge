@@ -85,9 +85,11 @@ def plan_prune(files: list[FileRec], retention_days: float) -> list[Decision]:
                 why = f"within retention ({f.age_days:.1f} <= {retention_days} d)"
             decisions.append(Decision(f.name, d, why))
             continue
-        # sidecar
-        primary = c.primary_name
-        if primary in by_name:
+        # sidecar: pair with whichever candidate primary exists (uncompressed OR .gz;
+        # the .sum name drops the .gz, M1 finding).
+        present = [p for p in (c.primary_candidates or (c.primary_name,)) if p in by_name]
+        if present:
+            primary = present[0]
             if primary_delete.get(primary, False):
                 decisions.append(Decision(f.name, True, f"sidecar of deleted primary {primary}"))
             else:

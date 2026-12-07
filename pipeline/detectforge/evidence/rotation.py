@@ -6,12 +6,27 @@ output in gate M1 (docs/evidence/gates/archive-rotation.txt) before pruning is e
 until then the pruner runs dry-run only.
 
 Primary:  ossec-(archive|alerts)-DD[-NNN].(json|log)[.gz]
-Sidecar:  <primary>.sum   (checksum sidecar; pruned only after its primary)
+Sidecar:  <primary-without-.gz>.sum   (checksum sidecar; pruned only after its primary)
 
 DD is exactly two digits; NNN (optional rotation counter) is exactly three digits.
 Near-misses such as `ossec-archive-6.json` or `ossec-archive-06-1.json` are left
 unknown (KEPT) deliberately; if real output differs, M1 reveals it and the grammar
 is adjusted.
+
+Gate M1 (confirmed against live 4.14.11 output, 2026-12-07, day-change rotation;
+docs/evidence/gates/archive-rotation.txt):
+  - unnumbered daily primaries only: `ossec-alerts-07.json`, `ossec-alerts-07.log`
+    (current day, open, uncompressed) and `ossec-alerts-06.json.gz` /
+    `ossec-alerts-06.log.gz` (previous day, compressed);
+  - the `.sum` checksum sidecar is named on the UNCOMPRESSED base even when the
+    primary is compressed: `ossec-alerts-06.json.sum` pairs with the on-disk primary
+    `ossec-alerts-06.json.gz`. So a sidecar's primary has two candidate names
+    (`<base>` and `<base>.gz`); `primary_candidates` carries both;
+  - orphan sidecars occur for real (archive day-06 had `.sum` files but no primary,
+    because logall_json was off → the archive bodies were empty);
+  - no `-NNN` numbered parts are produced under the pinned build's default (daily)
+    rotation. The `-NNN` branch is kept as an anchored, conservative superset and is
+    marked NOT-OBSERVED in this build; the "unknown → kept" rule makes that safe.
 """
 
 from __future__ import annotations
@@ -35,7 +50,11 @@ class RotationFile:
     ext: str  # "json" | "log"
     compressed: bool
     is_sidecar: bool
-    primary_name: str  # a sidecar's primary; a primary points to itself
+    primary_name: str  # a sidecar's primary (uncompressed base); a primary points to itself
+    # Candidate primary filenames this file pairs with. A primary: just itself. A
+    # sidecar: both the uncompressed base and its `.gz` form, because the `.sum` name
+    # drops the `.gz` (M1 finding). The pruner pairs a sidecar with whichever exists.
+    primary_candidates: tuple[str, ...] = ()
 
 
 def _classify_primary(name: str) -> RotationFile | None:
@@ -51,6 +70,7 @@ def _classify_primary(name: str) -> RotationFile | None:
         compressed=bool(m.group("gz")),
         is_sidecar=False,
         primary_name=name,
+        primary_candidates=(name,),
     )
 
 
@@ -72,5 +92,7 @@ def classify(name: str) -> RotationFile | None:
                 compressed=bp.compressed,
                 is_sidecar=True,
                 primary_name=base,
+                # The `.sum` name drops `.gz`, so the primary may be uncompressed or `.gz`.
+                primary_candidates=(base, base + ".gz"),
             )
     return None

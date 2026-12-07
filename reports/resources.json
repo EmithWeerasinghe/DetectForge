@@ -1,0 +1,14 @@
+{
+  "generated_utc": "2026-12-07T06:40:27Z",
+  "host": {
+    "physical_ram_mb": 15674,
+    "free_ram_mb": 4911,
+    "d_free_gb": 241.3
+  },
+  "stack_services_mb": {
+    "detectforge-wazuh.manager-1": 613.3
+  },
+  "running_vms": {},
+  "measured_p95_swing_mb": 261.2,
+  "data_class": "lab_measurement"
+}

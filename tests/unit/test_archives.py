@@ -128,6 +128,89 @@ class PruneSidecarTests(unittest.TestCase):
         self.assertFalse(decided(young, "ossec-archive-01.json.sum").delete)
 
 
+class GateM1LiveListingTests(unittest.TestCase):
+    """Golden fixtures: the exact names captured from the live 4.14.11 manager on a
+    day-change rotation (docs/evidence/gates/archive-rotation.txt, 2026-12-07)."""
+
+    ARCHIVES = [
+        "ossec-archive-06.json.sum",  # orphan sidecar (archive bodies empty: logall off)
+        "ossec-archive-06.log.sum",  # orphan sidecar
+        "ossec-archive-07.log",  # current day, open
+    ]
+    ALERTS = [
+        "ossec-alerts-06.json.gz",  # compressed primary (prev day)
+        "ossec-alerts-06.json.sum",  # sidecar -> pairs with the .gz primary
+        "ossec-alerts-06.log.gz",
+        "ossec-alerts-06.log.sum",
+        "ossec-alerts-07.json",  # current day, open
+        "ossec-alerts-07.log",  # current day, open
+    ]
+
+    def test_every_live_name_classifies(self):
+        for name in self.ARCHIVES + self.ALERTS:
+            self.assertIsNotNone(classify(name), f"{name} must be recognised")
+
+    def test_compressed_primary_and_sidecar(self):
+        gz = classify("ossec-alerts-06.json.gz")
+        self.assertTrue(gz.compressed and not gz.is_sidecar)
+        sc = classify("ossec-alerts-06.json.sum")
+        self.assertTrue(sc.is_sidecar)
+        # The sidecar must be able to pair with the .gz primary (its name drops .gz).
+        self.assertIn("ossec-alerts-06.json.gz", sc.primary_candidates)
+        self.assertIn("ossec-alerts-06.json", sc.primary_candidates)
+
+    def test_sidecar_pairs_with_compressed_primary(self):
+        # Aged prev-day alerts set: the .gz primary and its .sum sidecar go together.
+        files = [
+            FileRec("ossec-alerts-06.json.gz", age_days=9, is_current_day=False),
+            FileRec("ossec-alerts-06.json.sum", age_days=9, is_current_day=False),
+        ]
+        d = plan_prune(files, 7)
+        self.assertTrue(decided(d, "ossec-alerts-06.json.gz").delete)
+        self.assertEqual(
+            decided(d, "ossec-alerts-06.json.sum").reason,
+            "sidecar of deleted primary ossec-alerts-06.json.gz",
+        )
+        self.assertTrue(decided(d, "ossec-alerts-06.json.sum").delete)
+
+    def test_sidecar_kept_while_compressed_primary_kept(self):
+        files = [
+            FileRec("ossec-alerts-06.json.gz", age_days=2, is_current_day=False),
+            FileRec("ossec-alerts-06.json.sum", age_days=2, is_current_day=False),
+        ]
+        d = plan_prune(files, 7)
+        self.assertFalse(decided(d, "ossec-alerts-06.json.sum").delete)
+        self.assertIn("kept", decided(d, "ossec-alerts-06.json.sum").reason)
+
+    def test_orphan_archive_sidecars_kept_when_young(self):
+        # Archive day-06 has only .sum files (no primary) — real orphan case.
+        files = [
+            FileRec("ossec-archive-06.json.sum", age_days=1, is_current_day=False),
+            FileRec("ossec-archive-06.log.sum", age_days=1, is_current_day=False),
+        ]
+        d = plan_prune(files, 7)
+        self.assertFalse(decided(d, "ossec-archive-06.json.sum").delete)
+        self.assertIn("orphan sidecar", decided(d, "ossec-archive-06.json.sum").reason)
+
+    def test_full_live_set_current_day_untouched(self):
+        files = [FileRec(n, age_days=1, is_current_day=False) for n in self.ALERTS]
+        # mark the day-07 primaries as current/open
+        files = [
+            FileRec(
+                n,
+                age_days=(0 if n.endswith(("07.json", "07.log")) else 1),
+                is_current_day=n.endswith(("07.json", "07.log")),
+            )
+            for n in self.ALERTS
+        ]
+        d = plan_prune(files, 7)
+        for n in ("ossec-alerts-07.json", "ossec-alerts-07.log"):
+            self.assertFalse(decided(d, n).delete, f"{n} (current day) must never be pruned")
+        # prev-day files are within retention (1 day) -> kept
+        for n in ("ossec-alerts-06.json.gz", "ossec-alerts-06.json.sum"):
+            self.assertFalse(decided(d, n).delete)
+
+
 class SidecarHashTests(unittest.TestCase):
     def test_matches(self):
         sha = "a" * 64

@@ -189,3 +189,42 @@ clean; pre-commit (`verify-repo-root`, `privacy-guard`, gitleaks, ruff, yamllint
 compile deterministic and byte-identical to the golden fixture. **Live single-event replay,
 correlation tier A, the regression baseline and the broken-rule CI demo execute at HT-09**
 against the live manager and a GitHub remote; the baseline is `PENDING MEASUREMENT` by design.
+
+## 2026-12-07 — G3 strict DELETE-body check, Gate M1, P0/P1 profiling, HT-05 handoff
+
+- **G3 strict session-close (PLAN §13.1/§13.3).** Captured the FULL
+  `DELETE /logtest/sessions/{token}` JSON body on the live 4.14.11 manager for active /
+  already-deleted / unknown tokens (two deterministic passes). The hypothesised
+  `data.affected_items` / `total_affected_items` fields are **absent**, but the bodies are
+  **not** identical: active → HTTP 200, `data.codemsg:0`, `INFO … closed successfully`;
+  already-deleted → HTTP 200, `data.codemsg:-1`, `ERROR … No session found`; unknown →
+  HTTP 400, `error:7000`. So §13.1's "no distinguishing field → escalate" branch does not
+  apply. Tightened `classify_delete_response` to require `codemsg == 0` **and** a success
+  message naming the token, fixing a latent false-positive (the token string also appears in
+  the "No session found for token '<token>'" ERROR body, so the old "token in any message"
+  heuristic would have confirmed an already-deleted session). Verified live: active →
+  `confirmed_closed`; already-deleted and unknown → `cleanup_unverified`. ADR-0005 and
+  `docs/evidence/gates/G2-G3-linux.md` updated; new unit tests for all three real shapes.
+- **Gate M1 (PLAN §16.5).** Captured real 4.14.11 `archives/` and `alerts/` rotation listings
+  on a day-change rotation → `docs/evidence/gates/archive-rotation.txt`. Findings: the `.sum`
+  checksum sidecar is named on the uncompressed base even when the primary is `.gz`
+  (`ossec-alerts-06.json.sum` ↔ `ossec-alerts-06.json.gz`), and orphan sidecars occur for real
+  (archive day-06 had `.sum` files with no primary). Widened the matcher (`primary_candidates`
+  = base + `.gz`) and the pruner to pair a sidecar with its compressed primary; golden-fixture
+  tests built from the live names. No `-NNN` size-rotation parts are produced under the default
+  config (kept as an anchored, not-observed superset). Marker `archive-rotation.PASSED` written
+  (prune may now leave dry-run; nothing on disk is near the 7-day retention yet).
+- **P0/P1 profiling (PLAN §10.1/§10.2).** `metrics/resource_profile.py` measured: physical RAM
+  15674 MB, manager RSS ~614 MB, Ubuntu memsize 1536 MB (confirms the lean estimate), p95
+  free-RAM swing 26.6 MB (<< the permanent 1536 MB floor). P1 (manager + Ubuntu) live free =
+  4231 MB; after halting the VM, P0 (manager only) live free = 4911 MB. Both pass the 1536 MB
+  floor with margin. Recorded in `infra/profiles.yaml` (measured block) and
+  `reports/resources.json`. `host_baseline` stays an estimate until a heavy-apps-closed
+  baseline is taken (HT-07), so `estimated:` remains true.
+- **Transition to HT-05.** Ubuntu VM df-lin-ep halted (0 VMs running) to stay within the
+  single-VM RAM ceiling; manager remains healthy. `infra/windows/provision.ps1` reviewed: it
+  needs three hash-checked artefacts copied into `infra/windows/` — `Sysmon64.exe`,
+  `sysmon-config.xml` (sysmon-modular), `wazuh-agent.msi` (4.14.11) — plus `-ManagerIp`
+  (192.168.72.1) and `-AuthdPass` (from `.env`). VM creation, Windows install, snapshots, NIC
+  changes and the in-guest provision run are HT-05 operator steps; G1 and P2 profiling follow
+  once the Windows agent is enrolled.
