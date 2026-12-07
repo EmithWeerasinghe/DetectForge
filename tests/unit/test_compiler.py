@@ -77,8 +77,8 @@ class SpecificEmissionTests(unittest.TestCase):
     def test_w11_correlation_sibling(self):
         cr = self._compile("windows/W11-failed-logon-burst.yml")
         xml = emit_rule(cr)
-        self.assertIn("<frequency>8</frequency>", xml)
-        self.assertIn("<timeframe>120</timeframe>", xml)
+        # frequency/timeframe are rule ATTRIBUTES (analysisd rejects them as children).
+        self.assertIn('<rule id="110101" level="8" frequency="8" timeframe="120">', xml)
         self.assertIn("<same_field>win.eventdata.targetUserName</same_field>", xml)
         self.assertIn("<if_matched_sid>110100</if_matched_sid>", xml)
         # Selection rule is silent so only the frequency sibling alerts.
@@ -93,7 +93,9 @@ class SpecificEmissionTests(unittest.TestCase):
 
     def test_l04_fulllog_pcre2(self):
         xml = emit_rule(self._compile("linux/L04-reverse-shell-pattern.yml"))
-        self.assertIn("<pcre2>", xml)
+        # Full-log PCRE2 match is <match type="pcre2">, not a bare <pcre2> (analysisd).
+        self.assertIn('<match type="pcre2">', xml)
+        self.assertNotIn("<pcre2>", xml)
         self.assertIn("/dev/", xml)
 
     def test_contains_all_two_fields(self):

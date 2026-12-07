@@ -335,7 +335,9 @@ def _condition_lines(term: list[Pred], anchor: dict, family: dict, name: str) ->
         if wf == "__pcre2__":
             if pred.negate:
                 raise UnsupportedSigmaFeature(f"{name}: negated full-log match is not supported")
-            lines.append(f"<pcre2>{_esc(pred.regex)}</pcre2>")
+            # Full-log PCRE2 match: Wazuh spells this <match type="pcre2">, not a bare
+            # <pcre2> element (analysisd: "Invalid option 'pcre2'"). Matches the log text.
+            lines.append(f'<match type="pcre2">{_esc(pred.regex)}</match>')
         else:
             neg = ' negate="yes"' if pred.negate else ""
             lines.append(f'<field name="{wf}" type="pcre2"{neg}>{_esc(pred.regex)}</field>')
@@ -343,9 +345,18 @@ def _condition_lines(term: list[Pred], anchor: dict, family: dict, name: str) ->
     return sorted(lines)
 
 
-def _rule_block(rule_id: int, level: int, body: list[str], indent: str = "  ") -> str:
+def _rule_block(
+    rule_id: int,
+    level: int,
+    body: list[str],
+    indent: str = "  ",
+    attrs: dict[str, object] | None = None,
+) -> str:
+    # frequency/timeframe are rule ATTRIBUTES in Wazuh (analysisd rejects them as
+    # child elements: "Invalid option 'frequency'"); emit them on the <rule> tag.
+    attr_str = "".join(f' {k}="{v}"' for k, v in (attrs or {}).items())
     inner = "\n".join(indent * 2 + line for line in body)
-    return f'{indent}<rule id="{rule_id}" level="{level}">\n{inner}\n{indent}</rule>'
+    return f'{indent}<rule id="{rule_id}" level="{level}"{attr_str}>\n{inner}\n{indent}</rule>'
 
 
 def emit_rule(cr: CompiledRule) -> str:
@@ -381,15 +392,21 @@ def emit_rule(cr: CompiledRule) -> str:
         freq_id = cr.base_id + 1
         body = [
             f"<if_matched_sid>{cr.base_id}</if_matched_sid>",
-            f"<frequency>{c['event_count']}</frequency>",
-            f"<timeframe>{c['timeframe_s']}</timeframe>",
             f"<same_field>{_esc(c['group_by'])}</same_field>",
             f"<description>{_esc(cr.title)} (burst)</description>",
             mitre_line,
             group_line,
             info_line,
         ]
-        blocks.append(_rule_block(freq_id, level, body))
+        # frequency/timeframe go on the <rule> tag (Wazuh attributes, not children).
+        blocks.append(
+            _rule_block(
+                freq_id,
+                level,
+                body,
+                attrs={"frequency": c["event_count"], "timeframe": c["timeframe_s"]},
+            )
+        )
 
     return "\n".join(blocks)
 

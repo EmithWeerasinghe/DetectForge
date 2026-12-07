@@ -66,6 +66,7 @@ switch ($Task) {
     Write-Output "  test            Offline unit tests (tests\unit)"
     Write-Output "  compile         Compile Sigma rules -> build\wazuh\detectforge_rules.xml"
     Write-Output "  compile-check   Compile twice; fail unless byte-identical"
+    Write-Output "  deploy          Deploy the compiled ruleset to the live manager (rollback on failure)"
     Write-Output "  hostile         Hostile-telemetry robustness suite -> reports\hostile-input.json"
     Write-Output "  replay          Live logtest replay (PENDING without a manager; CI/HT-09)"
     Write-Output "  precommit       Run all pre-commit hooks over all files"
@@ -90,6 +91,11 @@ switch ($Task) {
   "test"     { Invoke-Step $Py @("-m", "pytest", "tests\unit", "tests\hostile") }
   "compile"       { Invoke-Step $Py @("-m", "detectforge.compile") }
   "compile-check" { Invoke-Step $Py @("-m", "detectforge.compile", "--check") }
+  "deploy" {
+    # Deploy the compiled ruleset to the live manager with rollback (PLAN §8).
+    & $Py -m detectforge.deploy @Rest
+    exit $LASTEXITCODE
+  }
   "hostile"       { Invoke-Step $Py @("-m", "detectforge.report.hostile") }
   "replay" {
     # Passes through the exit code; 3 = PENDING (no live manager), not a crash.

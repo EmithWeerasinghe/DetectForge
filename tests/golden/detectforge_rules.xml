@@ -140,10 +140,8 @@
     <group>detectforge,W11,</group>
     <info>sigma_id:1111000b-1111-4111-8111-11111111000b|df_id:W11|src_sha256:7614f44c9abbe645a3aeed67f95d3ec88d37d61e3e74f679c59ada2680ead103</info>
   </rule>
-  <rule id="110101" level="8">
+  <rule id="110101" level="8" frequency="8" timeframe="120">
     <if_matched_sid>110100</if_matched_sid>
-    <frequency>8</frequency>
-    <timeframe>120</timeframe>
     <same_field>win.eventdata.targetUserName</same_field>
     <description>Failed logon burst for one account (burst)</description>
     <mitre><id>T1110.001</id></mitre>
@@ -190,14 +188,14 @@
   <rule id="110140" level="12">
     <decoded_as>auditd</decoded_as>
     <field name="audit.execve.a0" type="pcre2">(?i)^.*chmod$</field>
-    <pcre2>(?i)(u\+s|g\+s|\+s|[0-7]*[4-7][0-7]{3}(\s|$))</pcre2>
+    <match type="pcre2">(?i)(u\+s|g\+s|\+s|[0-7]*[4-7][0-7]{3}(\s|$))</match>
     <description>Setuid bit set via chmod</description>
     <mitre><id>T1548.001</id></mitre>
     <group>detectforge,L02,</group>
     <info>sigma_id:22220002-2222-4222-8222-222222220002|df_id:L02|src_sha256:e7758d0b51afdc291b428f0b615afff56bebd2aa1d1070f9c9718d321a0ecb39</info>
   </rule>
   <rule id="110150" level="5">
-    <pcre2>(?i)sudo:.*COMMAND=(/usr/bin/|/bin/)?(bash|sh|zsh|ksh|dash)(\s|$)</pcre2>
+    <match type="pcre2">(?i)sudo:.*COMMAND=(/usr/bin/|/bin/)?(bash|sh|zsh|ksh|dash)(\s|$)</match>
     <description>Interactive root shell via sudo</description>
     <mitre><id>T1548.003</id></mitre>
     <group>detectforge,L03,</group>
@@ -205,23 +203,21 @@
   </rule>
   <rule id="110160" level="12">
     <decoded_as>auditd</decoded_as>
-    <pcre2>(?i)(/dev/(tcp|udp)/|\bnc\b[^|]*\s-e|\bncat\b[^|]*\s-e|socat[^|]*exec:|mkfifo\s)</pcre2>
+    <match type="pcre2">(?i)(/dev/(tcp|udp)/|\bnc\b[^|]*\s-e|\bncat\b[^|]*\s-e|socat[^|]*exec:|mkfifo\s)</match>
     <description>Reverse-shell command-line pattern</description>
     <mitre><id>T1059.004</id></mitre>
     <group>detectforge,L04,</group>
     <info>sigma_id:22220004-2222-4222-8222-222222220004|df_id:L04|src_sha256:ee287757666e7c75a2937a8d325ac9fecc45cdaca9e70c88524e10f07e35d183</info>
   </rule>
   <rule id="110170" level="0">
-    <pcre2>(?i)^.*Failed\ password.*$</pcre2>
+    <match type="pcre2">(?i)^.*Failed\ password.*$</match>
     <description>SSH failed-password burst from one source</description>
     <mitre><id>T1110.001</id></mitre>
     <group>detectforge,L05,</group>
     <info>sigma_id:22220005-2222-4222-8222-222222220005|df_id:L05|src_sha256:646cf6b756d6d23115aae534cbd8475c261bad3ac1269dfb67c1551f5be0b861</info>
   </rule>
-  <rule id="110171" level="8">
+  <rule id="110171" level="8" frequency="8" timeframe="120">
     <if_matched_sid>110170</if_matched_sid>
-    <frequency>8</frequency>
-    <timeframe>120</timeframe>
     <same_field>data.srcip</same_field>
     <description>SSH failed-password burst from one source (burst)</description>
     <mitre><id>T1110.001</id></mitre>
@@ -231,7 +227,7 @@
   <rule id="110180" level="12">
     <decoded_as>auditd</decoded_as>
     <field name="audit.type" type="pcre2">(?i)^CONFIG_CHANGE$</field>
-    <pcre2>(?i)^.*remove_rule.*$</pcre2>
+    <match type="pcre2">(?i)^.*remove_rule.*$</match>
     <description>Audit configuration tampering</description>
     <mitre><id>T1562.012</id></mitre>
     <group>detectforge,L06,</group>
@@ -240,7 +236,7 @@
   <rule id="110181" level="12">
     <decoded_as>auditd</decoded_as>
     <field name="audit.type" type="pcre2">(?i)^EXECVE$</field>
-    <pcre2>(?i)auditctl.*(-D|-e\s*0)</pcre2>
+    <match type="pcre2">(?i)auditctl.*(-D|-e\s*0)</match>
     <description>Audit configuration tampering</description>
     <mitre><id>T1562.012</id></mitre>
     <group>detectforge,L06,</group>
@@ -265,7 +261,7 @@
     <info>sigma_id:22220008-2222-4222-8222-222222220008|df_id:L08|src_sha256:4870725059db08b268ed549b960af69f078dd9a452ef54750590aa0722d0cae4</info>
   </rule>
   <rule id="110210" level="8">
-    <pcre2>(?i)(usermod|gpasswd|to group).{0,40}'?(sudo|wheel|adm)'?</pcre2>
+    <match type="pcre2">(?i)(usermod|gpasswd|to group).{0,40}'?(sudo|wheel|adm)'?</match>
     <description>User added to a privileged group</description>
     <mitre><id>T1098.007</id></mitre>
     <group>detectforge,L09,</group>

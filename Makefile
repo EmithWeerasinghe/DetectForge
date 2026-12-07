@@ -59,6 +59,11 @@ compile:
 compile-check:
 	$(PY) -m detectforge.compile --check
 
+# Deploy the compiled ruleset to the live manager with rollback
+# (analysisd -t -> backup -> copy -> restart -> health -> auto-rollback; PLAN §8).
+deploy:
+	$(PY) -m detectforge.deploy
+
 # --- Phase 3: test harness ---
 hostile:
 	$(PY) -m detectforge.report.hostile
