@@ -177,7 +177,7 @@
     <info>sigma_id:1111000d-1111-4111-8111-11111111000d|df_id:W13|src_sha256:62fe1b1bc6f24d185fd90ee8a76df4c4a488aaad9c99424ae65f05fe97e7e6b9</info>
   </rule>
   <rule id="110130" level="8">
-    <decoded_as>auditd</decoded_as>
+    <if_sid>80700</if_sid>
     <field name="audit.exe" type="pcre2" negate="yes">(?i)(^.*/dpkg$|^.*/apt$|^.*/apt\-get$|^.*/unattended\-upgrade$)</field>
     <field name="audit.key" type="pcre2">(?i)^df_cron$</field>
     <description>Cron configuration modified</description>
@@ -186,7 +186,7 @@
     <info>sigma_id:22220001-2222-4222-8222-222222220001|df_id:L01|src_sha256:a8b7562c14f99fe6c079c187551d3ef03228bb69e9f17e287efd16529f22c44d</info>
   </rule>
   <rule id="110140" level="12">
-    <decoded_as>auditd</decoded_as>
+    <if_sid>80700</if_sid>
     <field name="audit.execve.a0" type="pcre2">(?i)^.*chmod$</field>
     <match type="pcre2">(?i)(u\+s|g\+s|\+s|[0-7]*[4-7][0-7]{3}(\s|$))</match>
     <description>Setuid bit set via chmod</description>
@@ -203,7 +203,7 @@
     <info>sigma_id:22220003-2222-4222-8222-222222220003|df_id:L03|src_sha256:dfcb6ac77e37dff05528d5ed6340dbce6b4fc9fa70e96fdd506486c26be8b989</info>
   </rule>
   <rule id="110160" level="12">
-    <decoded_as>auditd</decoded_as>
+    <if_sid>80700</if_sid>
     <match type="pcre2">(?i)(/dev/(tcp|udp)/|\bnc\b[^|]*\s-e|\bncat\b[^|]*\s-e|socat[^|]*exec:|mkfifo\s)</match>
     <description>Reverse-shell command-line pattern</description>
     <mitre><id>T1059.004</id></mitre>
@@ -227,7 +227,7 @@
     <info>sigma_id:22220005-2222-4222-8222-222222220005|df_id:L05|src_sha256:8f503093275c6b1fa8f42968ecefa2c0ae430b626c6e173eab353a6eec6cf7f3</info>
   </rule>
   <rule id="110180" level="12">
-    <decoded_as>auditd</decoded_as>
+    <if_sid>80700</if_sid>
     <field name="audit.type" type="pcre2">(?i)^CONFIG_CHANGE$</field>
     <match type="pcre2">(?i)^.*remove_rule.*$</match>
     <description>Audit configuration tampering</description>
@@ -236,7 +236,7 @@
     <info>sigma_id:22220006-2222-4222-8222-222222220006|df_id:L06|src_sha256:9a85d72685f4fe60db88bd65027a3258aefed5453d57888ee667b4fa47bcac2e</info>
   </rule>
   <rule id="110181" level="12">
-    <decoded_as>auditd</decoded_as>
+    <if_sid>80700</if_sid>
     <field name="audit.type" type="pcre2">(?i)^EXECVE$</field>
     <match type="pcre2">(?i)auditctl.*(-D|-e\s*0)</match>
     <description>Audit configuration tampering</description>
@@ -245,7 +245,7 @@
     <info>sigma_id:22220006-2222-4222-8222-222222220006|df_id:L06|src_sha256:9a85d72685f4fe60db88bd65027a3258aefed5453d57888ee667b4fa47bcac2e</info>
   </rule>
   <rule id="110190" level="8">
-    <decoded_as>auditd</decoded_as>
+    <if_sid>80700</if_sid>
     <field name="audit.exe" type="pcre2" negate="yes">(?i)(^.*/dpkg$|^.*/apt$|^.*/apt\-get$|^.*/systemctl$)</field>
     <field name="audit.key" type="pcre2">(?i)^df_systemd$</field>
     <description>Systemd unit created or modified</description>
@@ -254,7 +254,7 @@
     <info>sigma_id:22220007-2222-4222-8222-222222220007|df_id:L07|src_sha256:3db160bbd52cce1f5f3ceac2668985bd399084c8171e49d4cfef1d309d4baf93</info>
   </rule>
   <rule id="110200" level="12">
-    <decoded_as>auditd</decoded_as>
+    <if_sid>80700</if_sid>
     <field name="audit.exe" type="pcre2">(?i)(^.*/dash$|^.*/bash$|^.*/sh$)</field>
     <field name="audit.uid" type="pcre2">(?i)^33$</field>
     <description>Shell executed under the web-service account</description>

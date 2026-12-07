@@ -67,9 +67,14 @@ anchors:
     event_id: from_detection
 
   # ---- Linux: auditd ----
+  # G2: auditd events are grouped under the built-in base rule 80700 (decoded_as
+  # auditd). Our rules sit under it via if_sid so they fire in that tree and win
+  # over the generic built-ins (confirmed on real VM samples: key/exe/execve.a0
+  # all decode correctly). Anchoring by if_sid replaces decoded_as in the emitter.
   "linux|auditd":
     family: auditd
     decoded_as: auditd
+    if_sid: "80700"
     match_fields: {}
     event_id: null
 

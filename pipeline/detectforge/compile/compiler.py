@@ -386,15 +386,18 @@ def emit_rule(cr: CompiledRule) -> str:
     # silent (level 0, logged but not alerted) so only the frequency sibling alerts.
     base_level = 0 if cr.correlation else level
 
-    # Parent anchor (G2): a per-rule if_sid/if_group attaches the rule under the
-    # decoder's base rule so it fires on the real decoded event (instead of a
-    # built-in winning). It replaces <decoded_as> when present.
-    override = cr.anchor_override or {}
+    # Parent anchor (G2): an if_sid/if_group attaches the rule under the decoder's
+    # base rule so it fires on the real decoded event (instead of a built-in winning).
+    # A per-rule `wazuh_anchor` wins; otherwise the logsource anchor may supply one
+    # (e.g. auditd rules sit under 80700). An anchor replaces <decoded_as>.
+    anchor_src = cr.anchor_override or {
+        k: anchor[k] for k in ("if_sid", "if_group") if anchor.get(k)
+    }
     anchor_lines: list[str] = []
-    if "if_sid" in override:
-        anchor_lines.append(f"<if_sid>{_esc(override['if_sid'])}</if_sid>")
-    if "if_group" in override:
-        anchor_lines.append(f"<if_group>{_esc(override['if_group'])}</if_group>")
+    if "if_sid" in anchor_src:
+        anchor_lines.append(f"<if_sid>{_esc(str(anchor_src['if_sid']))}</if_sid>")
+    if "if_group" in anchor_src:
+        anchor_lines.append(f"<if_group>{_esc(str(anchor_src['if_group']))}</if_group>")
 
     blocks: list[str] = []
     for i, term in enumerate(cr.terms):
