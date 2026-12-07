@@ -48,6 +48,9 @@ reports/prune-log.json
 *.log
 !reports/archive-state.log
 
+# --- Vagrant machine state (holds the VM's insecure private key; never commit) ---
+.vagrant/
+
 # --- Python ---
 .venv/
 venv/

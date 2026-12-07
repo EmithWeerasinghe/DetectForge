@@ -4,7 +4,11 @@
 endpoints:
   linux:
     name: df-lin-ep
-    vmx: "${DF_LAB_DIR}/vms/df-lin-ep/df-lin-ep.vmx"
+    # Vagrant's vmware_desktop provider clones the box into a machine-id subfolder
+    # (DF_VM_CLONE_DIR/<uuid>/ubuntu-24.04-amd64.vmx), so the exact folder is only
+    # known after `vagrant up` (HT-04). A glob pins everything but that folder and is
+    # resolved to the single match by load_endpoints() (one Linux endpoint is supported).
+    vmx: "${DF_LAB_DIR}/vms/*/ubuntu-24.04-amd64.vmx"
     agent_name: df-lin-ep
     agent_version: "4.14.11"
     declared_memsize_mb: 1536    # matches Vagrantfile memsize (rev 3.4a); real .vmx read when running

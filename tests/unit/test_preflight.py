@@ -15,7 +15,7 @@ from detectforge.preflight.checks import (  # noqa: E402
     preflight_stack_up,
     preflight_vm_up,
 )
-from detectforge.preflight.config import load_dotenv  # noqa: E402
+from detectforge.preflight.config import _resolve_vmx, load_dotenv  # noqa: E402
 from detectforge.preflight.model import Profiles, SystemState, evaluate_memory  # noqa: E402
 from detectforge.preflight.providers import (  # noqa: E402
     _parse_env_digests,
@@ -218,6 +218,43 @@ class DotenvTests(unittest.TestCase):
             finally:
                 os.environ.pop("DF_TEST_NEWVAR", None)
                 os.environ.pop("DF_TEST_EXISTS", None)
+
+
+class VmxGlobResolveTests(unittest.TestCase):
+    """load_endpoints resolves the Vagrant machine-id clone folder via a glob."""
+
+    def test_plain_path_unchanged(self):
+        self.assertEqual(
+            _resolve_vmx("D:/x/df-win-ep/df-win-ep.vmx"), "D:/x/df-win-ep/df-win-ep.vmx"
+        )
+
+    def test_single_match_resolved(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as td:
+            vm = Path(td) / "cce8-uuid" / "ubuntu-24.04-amd64.vmx"
+            vm.parent.mkdir(parents=True)
+            vm.write_text('memsize = "1536"\n')
+            got = _resolve_vmx(str(Path(td) / "*" / "ubuntu-24.04-amd64.vmx"))
+            self.assertEqual(Path(got), vm)
+
+    def test_zero_matches_returns_pattern(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as td:
+            pat = str(Path(td) / "*" / "ubuntu-24.04-amd64.vmx")
+            self.assertEqual(_resolve_vmx(pat), pat)  # VM not created yet -> not running
+
+    def test_multiple_matches_refused(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as td:
+            for u in ("a", "b"):
+                vm = Path(td) / u / "ubuntu-24.04-amd64.vmx"
+                vm.parent.mkdir(parents=True)
+                vm.write_text("x")
+            with self.assertRaises(ValueError):
+                _resolve_vmx(str(Path(td) / "*" / "ubuntu-24.04-amd64.vmx"))
 
 
 if __name__ == "__main__":

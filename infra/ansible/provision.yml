@@ -142,15 +142,24 @@
         regexp: "<address>[^<]*</address>"
         replace: "<address>{{ manager_ip }}</address>"
 
+    # The agent package ships an EMPTY client.keys, so a `creates:` guard on that path
+    # would skip enrollment forever (the file already "exists"). Guard on emptiness
+    # instead: enrol only when there is no key yet.
+    - name: Check for an existing agent key
+      ansible.builtin.stat:
+        path: /var/ossec/etc/client.keys
+      register: df_client_keys
+
     - name: Enroll the agent with the enrollment password (authd)
       ansible.builtin.command:
         cmd: >-
           /var/ossec/bin/agent-auth -m {{ manager_ip }} -A {{ agent_name }}
           -P {{ authd_pass }}
-      args:
-        creates: /var/ossec/etc/client.keys
-      when: authd_pass | length > 0
+      when:
+        - authd_pass | length > 0
+        - (not df_client_keys.stat.exists) or (df_client_keys.stat.size | int == 0)
       no_log: true
+      notify: restart wazuh-agent
 
     - name: Warn if no enrollment password was provided
       ansible.builtin.debug:
@@ -175,4 +184,11 @@
     - name: restart apache2
       ansible.builtin.service:
         name: apache2
+        state: restarted
+
+    # agentd caches client.keys at start; a key written by agent-auth while it is
+    # running only takes effect after a restart.
+    - name: restart wazuh-agent
+      ansible.builtin.service:
+        name: wazuh-agent
         state: restarted

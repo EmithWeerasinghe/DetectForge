@@ -53,9 +53,37 @@ def _expand(value: str) -> str:
     return re.sub(r"\$\{(\w+)\}", lambda m: os.environ.get(m.group(1), m.group(0)), value)
 
 
+def _resolve_vmx(pattern: str) -> str:
+    """Resolve a .vmx path that may contain a glob.
+
+    The vmware_desktop/Vagrant plugin clones a box into a machine-id subfolder
+    (e.g. .../vms/<uuid>/ubuntu-24.04-amd64.vmx), so the exact path is not known
+    until after `vagrant up` (HT-04). endpoints.yaml therefore holds a glob that
+    pins everything except that generated folder. Resolution rules:
+      * no glob metacharacter -> returned unchanged;
+      * exactly one match      -> that match (reconciles the real path);
+      * zero matches           -> the pattern unchanged (VM not created yet; it
+                                  simply won't match vmrun output, i.e. not running);
+      * more than one match     -> error (ambiguous; refuse rather than guess).
+    """
+    if not any(c in pattern for c in "*?["):
+        return pattern
+    base = Path(pattern).anchor or "/"
+    rel = pattern[len(base) :] if pattern.startswith(base) else pattern
+    matches = sorted(str(m) for m in Path(base).glob(rel))
+    if len(matches) == 1:
+        return matches[0]
+    if len(matches) > 1:
+        raise ValueError(
+            f"endpoints.yaml vmx glob {pattern!r} matched {len(matches)} files: {matches}. "
+            "Exactly one endpoint VM of each OS is supported; remove the extras."
+        )
+    return pattern
+
+
 def load_endpoints(path: Path | None = None) -> dict[str, dict]:
     p = path or (REPO_ROOT / "infra" / "endpoints.yaml")
     d = yaml.safe_load(p.read_text(encoding="utf-8"))["endpoints"]
     for ep in d.values():
-        ep["vmx"] = _expand(ep["vmx"])
+        ep["vmx"] = _resolve_vmx(_expand(ep["vmx"]))
     return d
