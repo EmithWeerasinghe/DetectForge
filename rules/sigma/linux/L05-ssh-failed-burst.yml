@@ -25,4 +25,7 @@ detectforge:
     correlation:
         event_count: 8
         timeframe_s: 120
-        group_by: data.srcip
+        # Wazuh same_field uses the decoded dynamic-field name WITHOUT the JSON `data.`
+        # prefix (the sshd decoder populates `srcip`). Confirmed at G3: built-in 5712
+        # groups on the same field and fires at exactly 8/120s in logtest.
+        group_by: srcip

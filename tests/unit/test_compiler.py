@@ -81,8 +81,9 @@ class SpecificEmissionTests(unittest.TestCase):
         self.assertIn('<rule id="110101" level="8" frequency="8" timeframe="120">', xml)
         self.assertIn("<same_field>win.eventdata.targetUserName</same_field>", xml)
         self.assertIn("<if_matched_sid>110100</if_matched_sid>", xml)
-        # Selection rule is silent so only the frequency sibling alerts.
-        self.assertIn('<rule id="110100" level="0">', xml)
+        # Base selection is level 2: quiet (below the default alert-log threshold 3)
+        # but non-zero so Wazuh still counts it for the frequency sibling (G3 finding).
+        self.assertIn('<rule id="110100" level="2">', xml)
 
     def test_w08_two_sibling_rules(self):
         cr = self._compile("windows/W08-event-log-cleared.yml")

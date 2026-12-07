@@ -131,7 +131,7 @@
     <group>detectforge,W10,</group>
     <info>sigma_id:1111000a-1111-4111-8111-11111111000a|df_id:W10|src_sha256:c2fb942f17e4baba9d4b3d912bd3863bf2920efbe3277bcd5d16f701a917fe43</info>
   </rule>
-  <rule id="110100" level="0">
+  <rule id="110100" level="2">
     <decoded_as>windows_eventchannel</decoded_as>
     <field name="win.system.channel" type="pcre2">(?i)^Security$</field>
     <field name="win.system.eventID" type="pcre2">(?i)^4625$</field>
@@ -210,21 +210,21 @@
     <group>detectforge,L04,</group>
     <info>sigma_id:22220004-2222-4222-8222-222222220004|df_id:L04|src_sha256:ee287757666e7c75a2937a8d325ac9fecc45cdaca9e70c88524e10f07e35d183</info>
   </rule>
-  <rule id="110170" level="0">
+  <rule id="110170" level="2">
     <if_sid>5760</if_sid>
     <match type="pcre2">(?i)^.*Failed\ password.*$</match>
     <description>SSH failed-password burst from one source</description>
     <mitre><id>T1110.001</id></mitre>
     <group>detectforge,L05,</group>
-    <info>sigma_id:22220005-2222-4222-8222-222222220005|df_id:L05|src_sha256:8f503093275c6b1fa8f42968ecefa2c0ae430b626c6e173eab353a6eec6cf7f3</info>
+    <info>sigma_id:22220005-2222-4222-8222-222222220005|df_id:L05|src_sha256:b97d2fa4bb4e855eb24abb13bfa5e627034bb062f374f091fcd489fe32db8b82</info>
   </rule>
   <rule id="110171" level="8" frequency="8" timeframe="120">
     <if_matched_sid>110170</if_matched_sid>
-    <same_field>data.srcip</same_field>
+    <same_source_ip />
     <description>SSH failed-password burst from one source (burst)</description>
     <mitre><id>T1110.001</id></mitre>
     <group>detectforge,L05,</group>
-    <info>sigma_id:22220005-2222-4222-8222-222222220005|df_id:L05|src_sha256:8f503093275c6b1fa8f42968ecefa2c0ae430b626c6e173eab353a6eec6cf7f3</info>
+    <info>sigma_id:22220005-2222-4222-8222-222222220005|df_id:L05|src_sha256:b97d2fa4bb4e855eb24abb13bfa5e627034bb062f374f091fcd489fe32db8b82</info>
   </rule>
   <rule id="110180" level="12">
     <if_sid>80700</if_sid>

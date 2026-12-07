@@ -371,6 +371,20 @@ def _rule_block(
     return f'{indent}<rule id="{rule_id}" level="{level}"{attr_str}>\n{inner}\n{indent}</rule>'
 
 
+# Wazuh provides dedicated "same_*" correlation elements for its common decoded
+# fields; a bare <same_field>srcip</same_field> does NOT group (confirmed at G3:
+# the burst never fired), whereas <same_source_ip/> does. Map known group-by fields
+# to the dedicated element; anything else falls back to <same_field>.
+_SAME_GROUP_ELEMENTS = {
+    "srcip": "<same_source_ip />",
+}
+
+
+def _same_group_line(group_by: str) -> str:
+    dedicated = _SAME_GROUP_ELEMENTS.get(group_by)
+    return dedicated if dedicated else f"<same_field>{_esc(group_by)}</same_field>"
+
+
 def emit_rule(cr: CompiledRule) -> str:
     anchor = _anchors()[cr.anchor_key]
     family = _families()[anchor["family"]]
@@ -382,9 +396,15 @@ def emit_rule(cr: CompiledRule) -> str:
     )
     mitre_line = f"<mitre><id>{cr.scored_technique}</id></mitre>"
 
-    # A correlation rule's selection fires on every matching event; it must be
-    # silent (level 0, logged but not alerted) so only the frequency sibling alerts.
-    base_level = 0 if cr.correlation else level
+    # A correlation rule's selection fires on every matching event. It must stay quiet
+    # so only the frequency sibling alerts, BUT Wazuh does NOT accumulate frequency for
+    # a level-0 rule (confirmed at G3: with the base at level 0 the burst never fired;
+    # at a non-zero level it fired at exactly the threshold). Use level 2: below the
+    # default alert-log threshold (3), so it is not written to alerts.json, yet it is
+    # still counted by if_matched_sid. (Wazuh's own brute-force bases, 5710/5760, are
+    # non-zero too.)
+    CORRELATION_BASE_LEVEL = 2
+    base_level = CORRELATION_BASE_LEVEL if cr.correlation else level
 
     # Parent anchor (G2): an if_sid/if_group attaches the rule under the decoder's
     # base rule so it fires on the real decoded event (instead of a built-in winning).
@@ -419,7 +439,7 @@ def emit_rule(cr: CompiledRule) -> str:
         freq_id = cr.base_id + 1
         body = [
             f"<if_matched_sid>{cr.base_id}</if_matched_sid>",
-            f"<same_field>{_esc(c['group_by'])}</same_field>",
+            _same_group_line(c["group_by"]),
             f"<description>{_esc(cr.title)} (burst)</description>",
             mitre_line,
             group_line,
