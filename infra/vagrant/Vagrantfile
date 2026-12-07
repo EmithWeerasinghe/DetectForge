@@ -11,7 +11,11 @@ ENV["VAGRANT_DEFAULT_PROVIDER"] = "vmware_desktop"
 BOX_NAME    = "bento/ubuntu-24.04"
 BOX_VERSION = "202502.21.0"   # pin: confirm the current published version at HT-04
 HOSTONLY_IP = ENV.fetch("HOSTONLY_IP", "")           # manager address (.env / HT-03)
-VM_IP       = ENV.fetch("DF_LIN_EP_IP", "192.168.56.20")  # host-only address for df-lin-ep
+# df-lin-ep host-only address: MUST be in the VMnet1 subnet so the agent reaches the
+# manager at HOSTONLY_IP. Default aligns with the measured VMnet1 (192.168.72.0/24, HT-03);
+# override via DF_LIN_EP_IP in .env.
+VM_IP       = ENV.fetch("DF_LIN_EP_IP", "192.168.72.20")
+AUTHD_PASS  = ENV.fetch("WAZUH_AUTHD_PASS", "")       # enrollment password (.env / HT-03)
 
 Vagrant.configure("2") do |config|
   config.vm.box         = BOX_NAME
@@ -34,8 +38,10 @@ Vagrant.configure("2") do |config|
     a.extra_vars = {
       manager_ip:   HOSTONLY_IP,
       wazuh_version: "4.14.11",
-      agent_name:   "df-lin-ep"
-      # authd_pass is supplied at provision time via ANSIBLE var (HT-04), never committed.
+      agent_name:   "df-lin-ep",
+      # authd_pass comes from WAZUH_AUTHD_PASS in the environment (loaded from .env by
+      # tasks.ps1 vm-up-linux); never committed. Empty => playbook skips enrollment + warns.
+      authd_pass:   AUTHD_PASS
     }
   end
 

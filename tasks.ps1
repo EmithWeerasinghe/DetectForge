@@ -151,6 +151,14 @@ switch ($Task) {
   }
   "vm-up-linux" {
     Invoke-Step $Py @("-m", "detectforge.preflight", "vm-up-linux")
+    # Vagrantfile reads HOSTONLY_IP / DF_LIN_EP_IP / WAZUH_AUTHD_PASS from the environment.
+    # Export them from .env so the agent enrolls to the right manager with the password.
+    $envMap = Get-DotEnv
+    foreach ($k in @("HOSTONLY_IP", "DF_LIN_EP_IP", "WAZUH_AUTHD_PASS")) {
+      if ($envMap.ContainsKey($k) -and $envMap[$k]) { Set-Item -Path "Env:$k" -Value $envMap[$k] }
+    }
+    if (-not $env:HOSTONLY_IP) { throw "HOSTONLY_IP missing in .env (HT-03); agent cannot reach the manager." }
+    if (-not $env:WAZUH_AUTHD_PASS) { Write-Warning "WAZUH_AUTHD_PASS missing; agent will NOT enrol (manager requires a password)." }
     $vagrantDir = Join-Path $RepoRoot "infra\vagrant"
     Push-Location $vagrantDir
     try {
