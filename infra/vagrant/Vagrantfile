@@ -26,7 +26,14 @@ Vagrant.configure("2") do |config|
   config.vm.network "private_network", ip: VM_IP
 
   config.vm.provider "vmware_desktop" do |v|
-    v.vmx["memsize"]  = "2048"
+    # Keep the VM on D: under the lab dir (off the C: system drive). The plugin creates
+    # a machine subfolder here; the exact .vmx path is reconciled into endpoints.yaml
+    # after `up` (HT-04). Overridable via DF_VM_CLONE_DIR.
+    v.clone_directory = ENV.fetch("DF_VM_CLONE_DIR", "D:/detectforge-lab/vms")
+    # 1536 MB (lean) so the manager + this VM fit together on the 15 GB host within the
+    # permanent 1.5 GB safety margin (rev 3.4a Part 2; was 2048). Ample for an idle Ubuntu
+    # server running auditd + apache2 + the Wazuh agent. Must match profiles.yaml linux.
+    v.vmx["memsize"]  = "1536"
     v.vmx["numvcpus"] = "2"
     v.gui = false
   end

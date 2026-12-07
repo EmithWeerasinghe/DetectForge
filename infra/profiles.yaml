@@ -12,7 +12,7 @@ stack_services_mb:
   indexer: 2000              # 1 GB heap + overhead
   dashboard: 700
 endpoints_mb:
-  linux: 2048
+  linux: 1536                 # lean: fits manager + VM on the 15 GB host (rev 3.4a; .vmx matches)
   windows: 3584
 
 # Safety margin: max(floor, measured p95). Floor is PERMANENT (PLAN §10.2, K7).
