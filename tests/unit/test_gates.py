@@ -67,6 +67,42 @@ class DeleteClassifyTests(unittest.TestCase):
     def test_non_200(self):
         self.assertEqual(classify_delete_response(500, {"error": 0}, "tok1"), CLEANUP_UNVERIFIED)
 
+    # Real Wazuh 4.14.11 DELETE /logtest/sessions/{token} shapes (G3, 2026-12-07).
+    def test_live_active_close_confirmed(self):
+        body = {
+            "error": 0,
+            "data": {
+                "codemsg": 0,
+                "messages": ["INFO: (7206): The session '5cf974ab' was closed successfully"],
+            },
+        }
+        self.assertEqual(classify_delete_response(200, body, "5cf974ab"), CONFIRMED_CLOSED)
+
+    def test_live_already_deleted_is_unverified(self):
+        # codemsg -1 + the token named inside an ERROR message. The old substring
+        # heuristic wrongly confirmed this; the strict classifier must not.
+        body = {
+            "error": 0,
+            "data": {
+                "codemsg": -1,
+                "messages": ["ERROR: (7004): No session found for token '5cf974ab'"],
+            },
+        }
+        self.assertEqual(classify_delete_response(200, body, "5cf974ab"), CLEANUP_UNVERIFIED)
+
+    def test_live_unknown_token_is_unverified(self):
+        body = {
+            "error": 7000,
+            "title": "Bad Request",
+            "detail": "Error trying to get logtest response: (7309): 'deadbeef' is not valid",
+        }
+        self.assertEqual(classify_delete_response(400, body, "deadbeef"), CLEANUP_UNVERIFIED)
+
+    def test_live_codemsg_zero_without_success_message_is_unverified(self):
+        # Fail closed if codemsg claims success but no success message names the token.
+        body = {"error": 0, "data": {"codemsg": 0, "messages": []}}
+        self.assertEqual(classify_delete_response(200, body, "tok1"), CLEANUP_UNVERIFIED)
+
 
 class EvaluateTests(unittest.TestCase):
     def test_sample_pass(self):

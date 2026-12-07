@@ -27,7 +27,17 @@ class MockTransport:
         self.calls = 0
         self.deleted: list[str] = []
         self.mismatch_on = mismatch_on  # call index at which to return a different token
-        self.delete_result = (200, {"error": 0, "data": {"affected_items": [token]}})
+        # Faithful 4.14.11 success shape: codemsg 0 + an INFO message naming the token.
+        self.delete_result = (
+            200,
+            {
+                "error": 0,
+                "data": {
+                    "codemsg": 0,
+                    "messages": [f"INFO: (7206): The session '{token}' was closed successfully"],
+                },
+            },
+        )
 
     def logtest(self, log, log_format, location, token):
         self.calls += 1
@@ -78,7 +88,8 @@ class SessionTests(unittest.TestCase):
     def test_unconfirmed_delete_is_leak(self):
         tr = LeakTracker()
         t = MockTransport(token="tokC")
-        t.delete_result = (200, {"error": 0, "data": {"affected_items": []}})  # no confirmation
+        # codemsg 0 but no success message naming the token -> not confirmed.
+        t.delete_result = (200, {"error": 0, "data": {"codemsg": 0, "messages": []}})
         with LogtestSession(t, tr) as s:
             s.send("e1", "syslog", "/x")
         self.assertEqual(s.cleanup_status, "cleanup_unverified")
@@ -88,7 +99,17 @@ class SessionTests(unittest.TestCase):
     def test_not_found_delete_is_leak(self):
         tr = LeakTracker()
         t = MockTransport(token="tokD")
-        t.delete_result = (200, {"error": 7, "message": "not found"})
+        # Real 4.14.11 already-deleted body: codemsg -1 + the token named in an ERROR message.
+        t.delete_result = (
+            200,
+            {
+                "error": 0,
+                "data": {
+                    "codemsg": -1,
+                    "messages": ["ERROR: (7004): No session found for token 'tokD'"],
+                },
+            },
+        )
         with LogtestSession(t, tr) as s:
             s.send("e1", "syslog", "/x")
         self.assertEqual(s.cleanup_status, "cleanup_unverified")

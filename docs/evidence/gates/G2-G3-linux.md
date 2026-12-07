@@ -41,11 +41,26 @@ from the campaign capture.
   in alerts.json, yet still counted (Wazuh's own 5710/5760 bases are non-zero too).
 - **Scenarios:** C1 (8 same-ip failures) → 110171 on event 8; C2 (7 failures) → no fire;
   C3 (split 4+4 ips) → no fire. PASS.
-- **Session cleanup:** every LogtestSession token is `confirmed_closed` (0 leaks).
-  Observation: the API's `DELETE /logtest/sessions/{token}` returns `error:0` for
-  existing, already-deleted AND unknown tokens alike, so the DELETE body does not by
-  itself distinguish "closed" from "not found". Closure is nonetheless real (a reused
-  token yields a new session). Tracked as a G3 caveat.
+- **Session cleanup:** every LogtestSession token is `confirmed_closed` (0 leaks),
+  and the DELETE body **does** distinguish a real close from a not-found token (strict
+  body check, PLAN §13.1/§13.3). Full `DELETE /logtest/sessions/{token}` bodies on
+  4.14.11, captured live (two passes, deterministic):
+
+  | Case | HTTP | `error` | `data.codemsg` | `data.messages[0]` |
+  |---|---|---|---|---|
+  | active token closed | 200 | 0 | `0` | `INFO: (7206): The session '<token>' was closed successfully` |
+  | already-deleted (same token again) | 200 | 0 | `-1` | `ERROR: (7004): No session found for token '<token>'` |
+  | unknown / malformed token | 400 | 7000 | — | `(7309): '<token>' is not a valid token` |
+
+  The plan's hypothesised `data.affected_items` / `data.total_affected_items` are
+  **absent** on this endpoint. The bodies are **not** identical, so §13.1's escalation
+  (no distinguishing field) does not apply. `classify_delete_response` now requires
+  `codemsg == 0` **and** a success message naming the token, which fixed a latent
+  false-positive (the token also appears in the `No session found for token '<token>'`
+  ERROR body, so a "token in any message" check would have confirmed an already-deleted
+  session). Verified live: active → `confirmed_closed`; already-deleted and unknown →
+  `cleanup_unverified`. Closure is also real empirically (a reused token yields a new
+  session).
 
 G3 verdict: **frequency, same-field grouping and session handling confirmed** for the
 Linux source; C1–C3 pass tier A. C4 (timeframe expiry) is a timing scenario left to

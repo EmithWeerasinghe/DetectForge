@@ -71,10 +71,30 @@ findings changed the emitter (both covered by tests, golden regenerated):
    `<same_source_ip/>` does — the compiler now maps `srcip` to it.
 3. A **level-0** correlation base is **not counted**; the base compiles at level 2
    (quiet, below the alert-log threshold, still counted).
-4. Session cleanup: all tokens `confirmed_closed`, zero leaks. Caveat: the API's DELETE
-   returns `error:0` for existing / already-deleted / unknown tokens alike, so the body
-   alone does not distinguish "closed" from "not found" (closure is real — a reused
-   token yields a new session). C4 (timeframe expiry) remains a tier-B timing scenario.
+4. Session cleanup: all tokens `confirmed_closed`, zero leaks, and the DELETE body
+   **does** distinguish a real close from a not-found token (PLAN §13.1/§13.3,
+   strict body check, 2026-12-07). The full `DELETE /logtest/sessions/{token}`
+   bodies on 4.14.11 are:
+   - **active token closed** — HTTP 200, `error:0`, `data.codemsg:0`,
+     `data.messages:["INFO: (7206): The session '<token>' was closed successfully"]`;
+   - **already-deleted** — HTTP 200, `error:0`, `data.codemsg:-1`,
+     `data.messages:["ERROR: (7004): No session found for token '<token>'"]`;
+   - **unknown/malformed** — HTTP 400, `error:7000`,
+     `"(7309): '<token>' is not a valid token"`.
+
+   The field the plan hypothesised (`data.affected_items` / `data.total_affected_items`)
+   is **absent** on this endpoint — but the bodies are **not** identical, so §13.1's
+   "no distinguishing field → escalate" branch does **not** apply. The distinguishing
+   signal is `data.codemsg` (0 = closed, −1 = not found) plus the INFO-vs-ERROR message.
+   `classify_delete_response` was tightened to require `codemsg == 0` **and** a success
+   message naming the token for `confirmed_closed`; a `-1`/`No session found` body (or
+   the HTTP 400 unknown-token body) is `cleanup_unverified`. This fixed a latent
+   false-positive: the token string also appears inside the "No session found for token
+   '<token>'" ERROR body, so the previous "token in any message" heuristic would have
+   confirmed an already-deleted session. The `affected_items` path is kept only as a
+   forward-compatible fallback for envelopes that omit `codemsg`. Closure is also real
+   empirically (a reused token yields a new session). C4 (timeframe expiry) remains a
+   tier-B timing scenario.
 
 **G1 (Windows) — PENDING** the Windows Server 2025 endpoint (HT-05 / ISO). Until it runs,
 Windows rules stay `replay: unproven` and W11's `same_field win.eventdata.targetUserName`
