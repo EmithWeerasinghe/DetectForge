@@ -17,6 +17,11 @@ detectforge:
         scored: T1110.001
     mapping_confidence: observed
     validation: lab
+    # G2: the sshd decoder's auth-failed rule (5760) wins for a raw "Failed password"
+    # line, so the base selection is a child of it; it then fires per failure and the
+    # frequency sibling counts them. Confirmed against a real VM sample.
+    wazuh_anchor:
+        if_sid: "5760"
     correlation:
         event_count: 8
         timeframe_s: 120

@@ -93,6 +93,10 @@ class CompiledRule:
     anchor_key: str
     terms: list[list[Pred]]  # DNF: each inner list is one sibling rule (AND of preds)
     correlation: dict | None = field(default=None)
+    # Optional per-rule Wazuh anchor (G2): {"if_sid": "5760"} or {"if_group": "sudo"}.
+    # Attaches the rule as a child of the decoder's base rule so it fires on the real
+    # decoded event instead of losing to a built-in. Confirmed against samples at G2.
+    anchor_override: dict | None = field(default=None)
 
 
 # --------------------------------------------------------------------------- #
@@ -271,6 +275,7 @@ def compile_rule(path: Path) -> CompiledRule:
         anchor_key=anchor_key,
         terms=terms,
         correlation=correlation,
+        anchor_override=df_meta.get("wazuh_anchor"),
     )
 
 
@@ -299,6 +304,13 @@ def _validate_metadata(name: str, doc: dict, df_meta: dict) -> None:
         raise MetadataError(f"{name}: mapping_confidence must be observed|inferred")
     if df_meta["validation"] not in ("lab", "lab-safe", "lab-partial", "replay"):
         raise MetadataError(f"{name}: validation label '{df_meta['validation']}' invalid")
+    wa = df_meta.get("wazuh_anchor")
+    if wa is not None:
+        if not isinstance(wa, dict) or set(wa) - {"if_sid", "if_group"}:
+            raise MetadataError(f"{name}: wazuh_anchor must be a dict of if_sid/if_group")
+        for k, v in wa.items():
+            if not isinstance(v, str) or not v.strip():
+                raise MetadataError(f"{name}: wazuh_anchor.{k} must be a non-empty string")
 
 
 # --------------------------------------------------------------------------- #
@@ -374,11 +386,23 @@ def emit_rule(cr: CompiledRule) -> str:
     # silent (level 0, logged but not alerted) so only the frequency sibling alerts.
     base_level = 0 if cr.correlation else level
 
+    # Parent anchor (G2): a per-rule if_sid/if_group attaches the rule under the
+    # decoder's base rule so it fires on the real decoded event (instead of a
+    # built-in winning). It replaces <decoded_as> when present.
+    override = cr.anchor_override or {}
+    anchor_lines: list[str] = []
+    if "if_sid" in override:
+        anchor_lines.append(f"<if_sid>{_esc(override['if_sid'])}</if_sid>")
+    if "if_group" in override:
+        anchor_lines.append(f"<if_group>{_esc(override['if_group'])}</if_group>")
+
     blocks: list[str] = []
     for i, term in enumerate(cr.terms):
         rid = cr.base_id + i
         body: list[str] = []
-        if decoded_as:
+        if anchor_lines:
+            body.extend(anchor_lines)
+        elif decoded_as:
             body.append(f"<decoded_as>{_esc(decoded_as)}</decoded_as>")
         body.extend(_condition_lines(term, anchor, family, cr.df_id))
         body.append(f"<description>{_esc(cr.title)}</description>")

@@ -6,8 +6,12 @@ logsource:
     product: linux
     service: auth
 detection:
+    # Wazuh <match> runs against the POST-predecoder log (timestamp/host/`sudo:`
+    # program stripped), exactly like built-in 5402's regex ` ; USER=root ; COMMAND=`.
+    # So the pattern matches the COMMAND= portion, not a `sudo:` prefix; the sudo
+    # decoder scope comes from wazuh_anchor (if_sid 5400). Confirmed at G2.
     sel:
-        full_log|re: 'sudo:.*COMMAND=(/usr/bin/|/bin/)?(bash|sh|zsh|ksh|dash)(\s|$)'
+        full_log|re: 'COMMAND=(/usr/bin/|/bin/)?(bash|sh|zsh|ksh|dash)(\s|$)'
     condition: sel
 level: low
 detectforge:
@@ -17,3 +21,10 @@ detectforge:
         scored: T1548.003
     mapping_confidence: observed
     validation: lab
+    # G2: anchor on the sudo decoder base rule 5400 (level 0, noalert). Our rule then
+    # sits as a sibling of the built-in sudo rules (5402 level 3, 5403 first-time
+    # level 4, ...) and, matching the COMMAND=shell pattern at level 5, wins the alert.
+    # (Anchoring on 5402 failed: 5403 outranks 5402 among 5400's children, so 5402's
+    # own children are never reached.) Confirmed on a real VM sample.
+    wazuh_anchor:
+        if_sid: "5400"
