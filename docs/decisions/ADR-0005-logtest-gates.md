@@ -1,6 +1,7 @@
 # ADR-0005 — Logtest replay, sessions, and gates G1/G2/G3
 
-- **Status:** Accepted (gate outcomes PENDING until HT-08)
+- **Status:** Accepted. G2 (Linux) and G3 PASSED on the live 4.14.11 manager
+  (2026-12-07); G1 (Windows) PENDING the Windows endpoint (HT-05 / ISO).
 - **Date:** 2026-12-06
 - **Context:** CI must prove rules fire on real events through the real analysisd,
   not a re-implementation. Wazuh exposes a logtest API (`PUT /logtest`) that runs
@@ -46,3 +47,39 @@
 - The frequency threshold semantics (Wazuh's `frequency` off-by-one history) are a
   measured G3 result, not an assumption; C4 (timeframe expiry) moves to tier B if
   logtest does not honour expiry.
+
+## Gate outcomes — 2026-12-07 (live 4.14.11 manager; evidence in `docs/evidence/gates/G2-G3-linux.md`)
+
+**G2 (Linux) — PASS, per source.** Real endpoint samples replayed through `PUT /logtest`
+decode with the expected decoder and are attributed to the DetectForge rule id. Two
+findings changed the emitter (both covered by tests, golden regenerated):
+
+1. A `<match type="pcre2">` matches the **post-predecoder** log (timestamp/host/program
+   stripped), so full-log patterns must not include the `program:` prefix (L03).
+2. A bare rule loses to the decoder's built-in; DetectForge rules are anchored into the
+   decoder tree via `if_sid`/`if_group` (new per-rule `wazuh_anchor` and an anchor-level
+   `if_sid`): sudo → `if_sid 5400` (L03), sshd → `if_sid 5760` (L05 base), auditd →
+   `if_sid 80700` (L01/L02/L04/L06/L07/L08); usermod (L09) needs none. Verified firing:
+   L02, L03, L05-base, L07, L09; L01/L04/L06/L08 share the proven decoder+anchor and are
+   finalised from the Phase 4 capture.
+
+**G3 (correlation/session) — PASS (Linux).** Measured, not assumed:
+
+1. logtest honours `frequency` within a session and fires at **exactly** the threshold
+   (no off-by-one): L05 110171 fires on event 8/8; 7 events and a split-IP 4+4 do not.
+2. `<same_field>srcip</same_field>` does **not** group; Wazuh's dedicated
+   `<same_source_ip/>` does — the compiler now maps `srcip` to it.
+3. A **level-0** correlation base is **not counted**; the base compiles at level 2
+   (quiet, below the alert-log threshold, still counted).
+4. Session cleanup: all tokens `confirmed_closed`, zero leaks. Caveat: the API's DELETE
+   returns `error:0` for existing / already-deleted / unknown tokens alike, so the body
+   alone does not distinguish "closed" from "not found" (closure is real — a reused
+   token yields a new session). C4 (timeframe expiry) remains a tier-B timing scenario.
+
+**G1 (Windows) — PENDING** the Windows Server 2025 endpoint (HT-05 / ISO). Until it runs,
+Windows rules stay `replay: unproven` and W11's `same_field win.eventdata.targetUserName`
+is unconfirmed.
+
+**Operational note:** the manager API currently authenticates with the default
+`wazuh:wazuh` credential. It is bound to loopback only (SEC-1), so exposure is contained,
+but the credential should be rotated before any non-loopback use.
