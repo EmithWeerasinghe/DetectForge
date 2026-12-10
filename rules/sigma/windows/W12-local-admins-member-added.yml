@@ -18,3 +18,7 @@ detectforge:
         scored: T1098.007
     mapping_confidence: observed
     validation: lab
+    # HT-11: anchor under the built-in 4732 rule (60154, group added-to-group). W12 keeps
+    # its high level (12) to match 60154's level and win the alert as the child.
+    wazuh_anchor:
+        if_sid: "60154"

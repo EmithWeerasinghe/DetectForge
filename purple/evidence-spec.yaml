@@ -135,7 +135,10 @@ rules:
     required_fields: [win.system.eventID, win.system.providerName]
     marker_location: none
     association: window_attributes
-    attributes: {win.system.channel: "DetectForgeTest", win.system.eventID: "104"}
+    # The System 104 "log cleared" event carries no eventdata; the cleared log name
+    # (DetectForgeTest) is only in the message. Associate on channel System + EventID 104;
+    # run spacing + the detection window keep it unique to this run's clear.
+    attributes: {win.system.channel: "System", win.system.eventID: "104"}
     ingestion_window_s: 60
     detection_window_s: 120
     replayable: false

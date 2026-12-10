@@ -21,3 +21,10 @@ detectforge:
         scored: T1543.003
     mapping_confidence: observed
     validation: lab
+    # HT-11: per-channel anchors. The sc.exe EID1 sibling rides the Sysmon process group
+    # (sysmon_event1, proven by W01); the System 7045 service-install sibling sits under
+    # built-in 61138. W13 level medium (8) out-levels 61138 (lvl 5).
+    wazuh_anchors:
+        by_event_id:
+            1: {if_group: "sysmon_event1"}
+            7045: {if_sid: "61138"}

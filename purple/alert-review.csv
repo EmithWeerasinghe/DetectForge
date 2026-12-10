@@ -1,1 +1,10 @@
 alert_id,rule_id,run_id,df_id,behaviour,behaviour_source,relevance,relevance_source,reviewer,rationale
+1796891186.19833204,110000,20261210135622-1759728849,W01,matches_definition,marker_association,adversary_simulated,signed_off_scenario_class,auto,marker-associated to E=success threat_simulation run
+1796891198.19937067,110020,20261210135629-1105276310,W03,matches_definition,marker_association,adversary_simulated,signed_off_scenario_class,auto,marker-associated to E=success threat_simulation run
+1796891211.20010417,110050,20261210135647-81335717,W06,matches_definition,marker_association,adversary_simulated,signed_off_scenario_class,auto,marker-associated to E=success threat_simulation run
+1796891217.20055620,110060,20261210135653-1940681232,W07,matches_definition,marker_association,adversary_simulated,signed_off_scenario_class,auto,marker-associated to E=success threat_simulation run
+1796891223.20121167,110071,20261210135700-342288002,W08,,,validation_variant,signed_off_scenario_class,,window_attributes association; behaviour pending HT-13 human review
+1796891232.20176996,110080,20261210135707-1361431496,W09,matches_definition,marker_association,adversary_simulated,signed_off_scenario_class,auto,marker-associated to E=success threat_simulation run
+1796891245.20278335,110101,20261210135721-1127882468,W11,,,adversary_simulated,signed_off_scenario_class,,window_attributes association; behaviour pending HT-13 human review
+1796891252.20356040,110110,20261210135728-8476624,W12,,,adversary_simulated,signed_off_scenario_class,,window_attributes association; behaviour pending HT-13 human review
+1796891258.20475035,110120,20261210135734-1891845055,W13,matches_definition,marker_association,validation_variant,signed_off_scenario_class,auto,marker-associated to E=success benign_safe_variant run

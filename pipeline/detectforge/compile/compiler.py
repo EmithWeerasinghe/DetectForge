@@ -97,6 +97,11 @@ class CompiledRule:
     # Attaches the rule as a child of the decoder's base rule so it fires on the real
     # decoded event instead of losing to a built-in. Confirmed against samples at G2.
     anchor_override: dict | None = field(default=None)
+    # Optional per-term anchors keyed by the term's EventID (HT-11): a multi-channel
+    # sibling rule (W08, W13) has each provider sibling anchor under a DIFFERENT built-in
+    # (e.g. W08: System 104 under if_sid 63104, Security 1102 under if_sid 60117). Keyed
+    # by EventID so it is independent of condition/term ordering.
+    anchor_by_eid: dict[int, dict] | None = field(default=None)
     # Optional per-rule level override (G1): Wazuh emits one alert per event, so a rule
     # anchored under a decoder group (if_group/if_sid) must OUT-LEVEL the competing
     # built-in detection to win. `wazuh_level` sets the emitted level directly, above the
@@ -281,8 +286,16 @@ def compile_rule(path: Path) -> CompiledRule:
         terms=terms,
         correlation=correlation,
         anchor_override=df_meta.get("wazuh_anchor"),
+        anchor_by_eid=_parse_anchor_by_eid(df_meta.get("wazuh_anchors")),
         level_override=df_meta.get("wazuh_level"),
     )
+
+
+def _parse_anchor_by_eid(wazuh_anchors: dict | None) -> dict[int, dict] | None:
+    """Parse `wazuh_anchors: {by_event_id: {<eid>: {if_sid|if_group: ...}}}` to {int: dict}."""
+    if wazuh_anchors is None:
+        return None
+    return {int(eid): a for eid, a in wazuh_anchors["by_event_id"].items()}
 
 
 def _anchor_key(logsource: dict) -> str:
@@ -311,12 +324,29 @@ def _validate_metadata(name: str, doc: dict, df_meta: dict) -> None:
     if df_meta["validation"] not in ("lab", "lab-safe", "lab-partial", "replay"):
         raise MetadataError(f"{name}: validation label '{df_meta['validation']}' invalid")
     wa = df_meta.get("wazuh_anchor")
-    if wa is not None:
-        if not isinstance(wa, dict) or set(wa) - {"if_sid", "if_group"}:
-            raise MetadataError(f"{name}: wazuh_anchor must be a dict of if_sid/if_group")
-        for k, v in wa.items():
+    was = df_meta.get("wazuh_anchors")
+    if wa is not None and was is not None:
+        raise MetadataError(f"{name}: use wazuh_anchor OR wazuh_anchors, not both")
+
+    def _check_anchor_dict(a: object, label: str) -> None:
+        if not isinstance(a, dict) or set(a) - {"if_sid", "if_group"} or not a:
+            raise MetadataError(f"{name}: {label} must be a dict of if_sid/if_group")
+        for k, v in a.items():
             if not isinstance(v, str) or not v.strip():
-                raise MetadataError(f"{name}: wazuh_anchor.{k} must be a non-empty string")
+                raise MetadataError(f"{name}: {label}.{k} must be a non-empty string")
+
+    if wa is not None:
+        _check_anchor_dict(wa, "wazuh_anchor")
+    if was is not None:
+        if not isinstance(was, dict) or set(was) != {"by_event_id"}:
+            raise MetadataError(f"{name}: wazuh_anchors must be a dict with key 'by_event_id'")
+        by_eid = was["by_event_id"]
+        if not isinstance(by_eid, dict) or not by_eid:
+            raise MetadataError(f"{name}: wazuh_anchors.by_event_id must be a non-empty dict")
+        for eid, a in by_eid.items():
+            if not re.fullmatch(r"[0-9]+", str(eid)):
+                raise MetadataError(f"{name}: wazuh_anchors.by_event_id key '{eid}' not numeric")
+            _check_anchor_dict(a, f"wazuh_anchors.by_event_id.{eid}")
     wl = df_meta.get("wazuh_level")
     if wl is not None and (not isinstance(wl, int) or isinstance(wl, bool) or not 1 <= wl <= 15):
         raise MetadataError(f"{name}: wazuh_level must be an integer 1..15")
@@ -334,16 +364,33 @@ def _literal_regex(value: str) -> str:
 
 
 def _win_backslash(regex: str) -> str:
-    r"""Emit a literal backslash as \x5c instead of \\ for the windows_eventchannel family.
+    r"""Emit a literal backslash as \x5c+ (one or more) for the windows_eventchannel family.
 
     G1 (2026-12-10): under a child anchor (if_group/if_sid), a <field
     name="win.eventdata.image"> whose pcre2 contains a \\ escape makes analysisd reject
     the tag ((5107) Syntax error on tag), while \x5c (same literal backslash) loads clean.
-    \\ on other win.eventdata fields (e.g. commandLine) is fine, but applying \x5c to the
-    whole family is semantically identical and keeps the emission uniform. Only the
-    two-character \\ sequence is rewritten; \s, \., \d etc. (single backslash) are untouched.
+
+    HT-11 (2026-12-10): the Windows eventchannel decoder stores backslashes DOUBLED in
+    field values (e.g. targetObject `HKU\\...\\CurrentVersion\\Run\\X`, image
+    `C:\\...\\powershell.exe`). A single \x5c only matched where the token is end-anchored
+    (`.*\x5cpowershell\.exe$` — the greedy `.*` absorbs the extra backslash), but a
+    mid-string path match (`\x5cCurrentVersion\x5cRun\x5c` for W06) failed against the
+    doubled separators. Emitting \x5c+ (one or more literal backslashes) matches both the
+    doubled path separators and any single backslash, so it is correct end-anchored AND
+    mid-string. Only the two-character \\ sequence is rewritten; \s, \., \d etc. (single
+    backslash) are untouched.
     """
-    return regex.replace("\\\\", "\\x5c")
+    return regex.replace("\\\\", "\\x5c+")
+
+
+def _term_event_id(term: list[Pred]) -> int | None:
+    """The literal EventID a term matches, if any (for per-term anchor resolution)."""
+    for p in term:
+        if p.sigma_field == "EventID":
+            m = re.fullmatch(r"\(\?i\)\^([0-9]+)\$", p.regex)
+            if m:
+                return int(m.group(1))
+    return None
 
 
 def _condition_lines(
@@ -442,19 +489,32 @@ def emit_rule(cr: CompiledRule) -> str:
     # base rule so it fires on the real decoded event (instead of a built-in winning).
     # A per-rule `wazuh_anchor` wins; otherwise the logsource anchor may supply one
     # (e.g. auditd rules sit under 80700). An anchor replaces <decoded_as>.
-    anchor_src = cr.anchor_override or {
-        k: anchor[k] for k in ("if_sid", "if_group") if anchor.get(k)
-    }
-    anchor_lines: list[str] = []
-    if "if_sid" in anchor_src:
-        anchor_lines.append(f"<if_sid>{_esc(str(anchor_src['if_sid']))}</if_sid>")
-    if "if_group" in anchor_src:
-        anchor_lines.append(f"<if_group>{_esc(str(anchor_src['if_group']))}</if_group>")
+    logsource_anchor = {k: anchor[k] for k in ("if_sid", "if_group") if anchor.get(k)}
+
+    def anchor_lines_for(term: list[Pred]) -> list[str]:
+        # Per-term anchor (W08/W13: each provider sibling under its own built-in) wins;
+        # then a whole-rule override; then the logsource anchor.
+        if cr.anchor_by_eid is not None:
+            eid = _term_event_id(term)
+            src = cr.anchor_by_eid.get(eid) if eid is not None else None
+            if src is None:
+                raise MetadataError(
+                    f"{cr.df_id}: wazuh_anchors has no entry for this term's EventID ({eid})"
+                )
+        else:
+            src = cr.anchor_override or logsource_anchor
+        out: list[str] = []
+        if "if_sid" in src:
+            out.append(f"<if_sid>{_esc(str(src['if_sid']))}</if_sid>")
+        if "if_group" in src:
+            out.append(f"<if_group>{_esc(str(src['if_group']))}</if_group>")
+        return out
 
     blocks: list[str] = []
     for i, term in enumerate(cr.terms):
         rid = cr.base_id + i
         body: list[str] = []
+        anchor_lines = anchor_lines_for(term)
         if anchor_lines:
             body.extend(anchor_lines)
         elif decoded_as:

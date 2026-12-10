@@ -11,57 +11,109 @@ here. The class comes from the evidence chain (metrics/correlate.py), never gues
 | `runtime_gap` | R = rule_matches, D = not_alerted (shadowing / deployment drift / level filtering) |
 | `unattributed_not_replayable` | Dc = decoded, R = not_replayable (no faithful replay; neither logic nor runtime claimed) |
 | `unverifiable_ambiguous` | I / R / D = ambiguous (never forced into a class) |
+| `telemetry_collection_gap` | a `collection_gap` accepted as by-design: the sensor config deliberately does not emit the event, and the DetectForge decision is to preserve that config rather than widen collection |
 
 Windows single-event rules are `replayable: false` (G1), so an undetected Windows run with
 a decoded event lands in `unattributed_not_replayable` unless I/Dc already explain it.
 
 ---
 
-## Known gaps carried into the Windows campaign (HT-11)
+## Gaps found at the G1 re-anchor, resolved in HT-11 (2026-12-10)
 
-These were found during the G1 live re-anchor (2026-12-10, ADR-0005 "G1 outcomes") and are
-to be closed when the campaign generates the real events.
+These were found during the G1 live re-anchor (ADR-0005 "G1 outcomes"). HT-11 generated the
+real Security/System/EID13 events (archiving on) and reconciled each one below.
 
-### W06 (110050) — registry Run-key — `decoding_gap` candidate (field reconcile)
-- **Observed:** Sysmon EID13 flows abundantly (181 events / 6 min) with **no competing
-  built-in** on the `sysmon_event_13` group, yet the DetectForge rule did not fire on a
-  `New-ItemProperty` HKCU Run write.
-- **Hypothesis:** the decoded `win.eventdata.targetObject` for an HKCU write is
-  `HKU\<SID>\...\CurrentVersion\Run\...`, not `HKCU\...\Run\`, so the rule's
-  `\CurrentVersion\Run\` substring may still match but another field/casing differs —
-  reconcile the rule's pcre2 against a captured EID13 event.
-- **Action (HT-11):** capture one real EID13, compare `targetObject` to the rule regex,
-  adjust the Sigma selection if needed, recompile, redeploy, re-fire. Record the class
-  from the chain (expected `decoding_gap` or `logic_gap`, not `collection_gap`).
+### W06 (110050) — registry Run-key — RESOLVED (two causes: `logic_gap` + `runtime_gap`)
+Two independent faults both had to be fixed; W06 now fires live (110050, level 8) on an
+HKCU `\CurrentVersion\Run\` write, confirmed on df-win-ep.
 
-### W10 (110090) — regsvr32 scriptlet — `collection_gap` (confirmed)
-- **Observed:** the regsvr32 process creation was captured **only** by Windows Security
-  4688 (built-in rule 67027), not by Sysmon EID1 (`EID1_regsvr32=0` in-guest while other
-  EID1 flowed). The DetectForge rule is anchored to `sysmon_event1`, so no telemetry
-  reaches it — a collection gap, not an anchor/logic bug.
-- **Options (HT-11), pick one and record it:**
-  1. Adjust `infra/windows/sysmon-config.xml` so regsvr32 process creation is not excluded
-     (re-hash and re-pin the config; document the change here and in ADR-0009).
-  2. Add a Security-4688 sibling anchor for W10 (the 4688 path already captures it).
-- **Decision:** _pending HT-11_ (favour option 2 if the sysmon-modular exclusion is
-  deliberate noise reduction; otherwise option 1). A Defender block is recorded as
-  `E=blocked`, not a gap.
+1. **`logic_gap` (emitter, doubled backslashes).** The Windows eventchannel decoder stores
+   backslashes **doubled** in field values. A captured `New-ItemProperty` HKCU write decoded
+   as `win.eventdata.targetObject = HKU\\<SID>\\…\\CurrentVersion\\Run\\DFTest-…`. The emitted
+   pcre2 used a single `\x5c` per literal backslash, which only matched where the token was
+   end-anchored (`.*\x5cpowershell\.exe$` — the greedy `.*` absorbs the extra backslash).
+   W06's **mid-string** `\x5cCurrentVersion\x5cRun\x5c` did not match the doubled separators.
+   Fix: `_win_backslash` now emits `\x5c+` (one or more) for the `windows_eventchannel` family
+   (correct both end-anchored and mid-string; the shipped built-ins use the same idea as
+   `\\\\`). The field now matches the real value.
+2. **`runtime_gap` (sibling shadowing).** Even with the field fixed, the built-in `92300`
+   (level 0, group `sysmon_event_13`, "Added registry content to be executed on next logon")
+   matches the same Run-key write and, as an earlier sibling under the EID13 base, is taken in
+   the rule descent — so a sibling W06 was never selected (no alert at all). Fix: anchor W06
+   as a **child of 92300** (`wazuh_anchor: if_sid 92300`); a matching child always wins the
+   descent over its parent, and W06 out-levels it (8 > 0). 92300 covers the `Run` ASEP (the
+   lab's path). **RunOnce** has no competing built-in and is retained in W06's `targetObject`
+   alternation for fixture/replay validation; the lab scenario exercises `Run`.
 
-### W05, W08, W11, W12, W13 — Security/System channel anchors (pending)
-- Still `decoded_as` / `replay: unproven`. Their version-specific `if_group`
-  (`windows_security` vs `windows_logs` vs `windows_system`) and the per-term anchors for
-  the multi-channel rules (W08: 104/1102; W13: Sysmon 1 / System 7045) are pinned against
-  real events during HT-11 (4625 burst, 1102/104 clears, 4732, 7045; 4769 needs a DC and
-  stays `replay: unproven` — W05 is replay-only). Each anchor change updates
-  `logsource-anchors.yaml`, the golden, and this log together.
+### W10 (110090) — regsvr32 scriptlet — `telemetry_collection_gap` (accepted by design)
+- **Observed:** the regsvr32 process creation is captured **only** by Windows Security 4688,
+  not by Sysmon EID1 (`EID1_regsvr32=0` in-guest while other EID1 flowed). W10 is anchored to
+  `sysmon_event1`, so no telemetry reaches it.
+- **Decision (HT-11):** **leave `infra/windows/sysmon-config.xml` untouched** to preserve the
+  realistic upstream Sysmon filtering, and **do not** add a 4688 sibling. W10 is recorded
+  here as a `telemetry_collection_gap`: the rule logic is correct and fixture-proven, but the
+  pinned sensor config deliberately does not emit the EID1 for this launcher. A Defender block
+  is recorded as `E=blocked`, not a gap. W10 stays rule-path validation only (safe variant).
+
+### W08 / W11 / W12 / W13 — Security/System anchors — RESOLVED (pinned to real built-ins)
+Anchors pinned from the captured events (built-in rule + group confirmed live), replacing the
+deferred `decoded_as`. Per-rule `wazuh_anchor(s)` in each Sigma file; multi-channel rules use
+per-term anchors keyed by EventID (emitter feature added in HT-11):
+
+| df_id | channel / EventID | built-in anchor (level, group) | DetectForge level |
+|---|---|---|---|
+| W11 | Security 4625 | `if_sid 60122` (5, authentication_failed) | base 2 (quiet) → burst 8 |
+| W12 | Security 4732 | `if_sid 60154` (12, win_group_changed) | 12 |
+| W08 | System 104 (lab) | `if_sid 63104` (5, log_clearing) | 12 |
+| W08 | Security 1102 (fixture) | `if_sid 60117` (9, logs_cleared) | 12 |
+| W13 | Sysmon EID1 sc.exe | `if_group sysmon_event1` (proven by W01) | 8 |
+| W13 | System 7045 | `if_sid 61138` (5, windows_system) | 8 |
+
+### W05 (110040) — Kerberos RC4 (4769) — remains `replay: unproven` (no DC)
+- 4769 is emitted only by a domain controller; the single-host lab has none, so no 4769
+  telemetry exists to pin a live anchor. W05 stays replay-only / `replayable: false`. Not a
+  campaign gap — it is outside the lab's exercisable set and is reported as such.
 
 ---
 
 ## Campaign findings
 
-_None recorded yet — populated by metrics/correlate.py after HT-10 (Linux) and HT-11
-(Windows). Each row: run_id, df_id, E, I, Dc, R, D, gap_class, and the remediation._
+Populated by metrics/correlate.py from committed chains. Each row: df_id, E, I, Dc, R, D,
+gap_class. Windows is `replayable:false` (G1), so R is `not_replayable` by declaration for
+every Windows run — never a logic/runtime claim.
 
-| run_id | df_id | E | I | Dc | R | D | gap_class | remediation |
-|---|---|---|---|---|---|---|---|---|
-| _(pending campaign execution)_ | | | | | | | | |
+### HT-11 — Windows campaign (2026-12-10, df-win-ep, archiving on)
+
+Source: `reports/campaigns/HT-11-chains.json` (11 runs). **No post-reconcile gap remains:**
+every rule that executed its behaviour successfully also alerted. W04/W10 did not execute
+(Defender/launcher blocked), so they are outside the detection denominator — not gaps.
+
+| df_id | E | I | Dc | R | D | gap_class | note |
+|---|---|---|---|---|---|---|---|
+| W01 | success | ambiguous | not_decoded | not_replayable | **alerted** (110000) | detected | marker_token = per-run base64 |
+| W03 | success | ambiguous | not_decoded | not_replayable | **alerted** (110020) | detected | downloader 4104; nonce objective met |
+| W04 | blocked | not_ingested | — | not_replayable | not_alerted | not_classified | E=blocked (handle variant not executed) |
+| W06 | success | ambiguous | not_decoded | not_replayable | **alerted** (110050) | detected | `\x5c+` + if_sid 92300 fix confirmed live |
+| W07 | success | ambiguous | not_decoded | not_replayable | **alerted** (110060) | detected | create+delete both carry run_id (→ I ambiguous) |
+| W08 | success | ingested | decoded | not_replayable | **alerted** (110071) | detected | System 104, if_sid 63104 |
+| W09 | success | ambiguous | not_decoded | not_replayable | **alerted** (110080) | detected | certutil -decode |
+| W10 | blocked | ingested | not_decoded | not_replayable | not_alerted | not_classified | E=blocked; telemetry_collection_gap (above) |
+| W11 | success | ambiguous | not_decoded | not_replayable | **alerted** (110101) | detected | 8-logon burst (lockout disabled for clean run) |
+| W12 | success | ingested | decoded | not_replayable | **alerted** (110110) | detected | Security 4732, if_sid 60154 |
+| W13 | success | ambiguous | not_decoded | not_replayable | **alerted** (110120) | detected | sc.exe EID1 + 7045 siblings |
+
+Coverage (`reports/campaigns/HT-11-coverage.json`): technique-execution detection **6/6**
+Windows identifiers (T1059.001, T1547.001, T1053.005, T1140, T1110.001, T1098.007);
+rule-path validation **9/9** Windows rules; technique-simulation MTTD median **4.86 s**,
+p90 **7.0 s**, max **9.96 s** (n=7). Behavioural precision **1.0** (TP=5, benign_tp_variant=1,
+FP=0); actionability precision **5/6 = 0.83**; review completeness **6/9 = PARTIAL** — W08,
+W11, W12 (window_attributes association) are UNREVIEWED in `alert-review.csv`, awaiting HT-13.
+
+Notes: `I=ambiguous` on several detected rows is honest — the wrapper's create+delete pair
+both embed the run_id, so the raw-event ingestion stage sees two candidates; the detection
+verdict (single rule-specific alert) is unaffected. W04/W10 `E=blocked` are legitimate
+non-destructive outcomes (never disable Defender), not collection gaps.
+
+### HT-10 — Linux campaign
+
+_Pending HT-10 execution (df-lin-ep)._

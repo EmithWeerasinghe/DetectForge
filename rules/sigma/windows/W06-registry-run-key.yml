@@ -23,3 +23,11 @@ detectforge:
         scored: T1547.001
     mapping_confidence: observed
     validation: lab
+    # HT-11: the built-in 92300 (level 0, group sysmon_event_13) matches the
+    # \CurrentVersion\Run\ ASEP and, as an earlier sibling, is taken in the descent so a
+    # sibling W06 is never selected. Anchor W06 as a CHILD of 92300: a matching child
+    # always wins the descent over its parent, so W06 fires and out-levels it (8 > 0).
+    # (92300 covers the Run ASEP — the lab's path; RunOnce has no built-in and stays
+    # fixture-validated. See purple/gap-log.md.)
+    wazuh_anchor:
+        if_sid: "92300"

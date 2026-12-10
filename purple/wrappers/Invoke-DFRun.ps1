@@ -20,6 +20,9 @@ $runId = (Get-Date -Format "yyyyMMddHHmmss") + "-" + (Get-Random)
 $marker = "DF-$runId"
 $startUtc = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
 $E = "unknown"; $objDeclared = $false; $objVerified = $false; $cleanup = "n/a"; $sc = "threat_simulation"
+# Optional telemetry token: the exact string this run leaves in the event, when the plain
+# run_id is not literally present (W01: the base64 payload). Null -> correlate uses run_id.
+$markerToken = $null
 
 # isolation check (read-only): no default route (PLAN §8.1)
 $isoOk = -not (Get-NetRoute -DestinationPrefix "0.0.0.0/0" -ErrorAction SilentlyContinue)
@@ -31,6 +34,7 @@ function Save-Run {
     technique_objective_declared = [bool]$objDeclared
     technique_objective_verified = [bool]$objVerified
     cleanup = $cleanup; isolation_ok = [bool]$isoOk; clock_offset_s = 0
+    marker_token = $markerToken
   }
   ($rec | ConvertTo-Json -Compress) | Out-File -FilePath $RunsPath -Append -Encoding utf8
   Write-Output "$DfId run ${runId}: E=$E objective_verified=$objVerified isolation_ok=$isoOk"
@@ -42,36 +46,46 @@ try {
       # encoded PowerShell (threat): decoded command prints the marker
       $objDeclared = $true
       $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes("Write-Output '$marker'"))
+      # The base64 is the only per-run token in the Sysmon-1 command line (the plaintext
+      # marker is absent by design); correlate associates W01 on it.
+      $markerToken = $enc
       $out = & powershell.exe -NoProfile -EncodedCommand $enc 2>$null
       if ($LASTEXITCODE -eq 0) { $E = "success" }
       if ($out -match [regex]::Escape($marker)) { $objVerified = $true }
       $cleanup = "none"
     }
     "W03" {
-      # download cradle (threat): fetch+run /df-<id>.ps1 from a loopback listener
+      # download cradle (threat): fetch+run /df-<id>.ps1 from a loopback listener.
+      # Objective (PLAN §16.4 W03): the served body carries a per-run nonce absent from
+      # the command line; verified = the cradle's stdout equals that nonce line (proving
+      # the retrieved content ran). The listener runs in a background job serving one GET.
       $objDeclared = $true
-      $nonce = -join ((1..32) | ForEach-Object { "{0:x}" -f (Get-Random -Max 16) })
+      $port = 8899
+      $nonce = -join ((1..32) | ForEach-Object { "{0:x}" -f (Get-Random -Maximum 16) })
       $body = "Write-Output '$marker-$nonce'"
-      $sha = (Get-FileHash -InputStream ([IO.MemoryStream]::new([Text.Encoding]::ASCII.GetBytes($body))) -Algorithm SHA256).Hash
-      $listener = [System.Net.HttpListener]::new(); $listener.Prefixes.Add("http://127.0.0.1:8899/")
-      $gets = 0; $servedOk = $false
-      try {
-        $listener.Start()
-        $job = Start-Job { param($l) } # placeholder; serve inline below
-        $cradle = "IEX (New-Object Net.WebClient).DownloadString('http://127.0.0.1:8899/df-$using:runId.ps1')"
-        $psi = Start-Process powershell.exe -ArgumentList "-NoProfile", "-Command", $cradle -PassThru -NoNewWindow -RedirectStandardOutput "$env:TEMP\df-$runId.out"
-        $ctx = $listener.GetContext(); $gets++
-        $buf = [Text.Encoding]::ASCII.GetBytes($body)
-        $ctx.Response.ContentLength64 = $buf.Length; $ctx.Response.OutputStream.Write($buf, 0, $buf.Length)
-        $ctx.Response.StatusCode = 200; $ctx.Response.Close(); $servedOk = $true
-        $psi.WaitForExit(10000) | Out-Null
-        $E = "success"
-        $capt = Get-Content "$env:TEMP\df-$runId.out" -Raw -ErrorAction SilentlyContinue
-        if ($gets -eq 1 -and $servedOk -and $capt -match [regex]::Escape("$marker-$nonce")) { $objVerified = $true }
-      } finally {
-        $listener.Stop(); Remove-Item "$env:TEMP\df-$runId.out" -ErrorAction SilentlyContinue
+      $sha = [BitConverter]::ToString(
+        [Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::ASCII.GetBytes($body))
+      ).Replace("-", "")
+      $srv = Start-Job -ArgumentList $port, $body {
+        param($port, $body)
+        $l = [System.Net.HttpListener]::new(); $l.Prefixes.Add("http://127.0.0.1:$port/")
+        $l.Start()
+        try {
+          $ctx = $l.GetContext()
+          $buf = [Text.Encoding]::ASCII.GetBytes($body)
+          $ctx.Response.ContentLength64 = $buf.Length
+          $ctx.Response.OutputStream.Write($buf, 0, $buf.Length)
+          $ctx.Response.StatusCode = 200; $ctx.Response.Close()
+          "served"
+        } finally { $l.Stop() }
       }
-      $cleanup = "listener stopped; served sha256 $($sha.Substring(0,12))"
+      Start-Sleep -Seconds 1
+      $cradle = "IEX (New-Object Net.WebClient).DownloadString('http://127.0.0.1:$port/df-$runId.ps1')"
+      $out = & powershell.exe -NoProfile -Command $cradle 2>$null
+      if ($LASTEXITCODE -eq 0) { $E = "success" }
+      Receive-Job $srv -Wait -AutoRemoveJob -ErrorAction SilentlyContinue | Out-Null
+      if ($out -match [regex]::Escape("$marker-$nonce")) { $objVerified = $true }
+      $cleanup = "listener served one GET; body sha256 $($sha.Substring(0, 12))"
     }
     "W04" {
       # LSASS handle (safe variant; live deferred -- Defender/ASR). Registration-style only.
@@ -116,16 +130,23 @@ try {
     "W10" {
       # regsvr32 scriptlet from a loopback URL (safe variant): 404, nothing loads
       $sc = "benign_safe_variant"
-      Start-Process regsvr32.exe -ArgumentList "/s", "/n", "/u", "/i:http://127.0.0.1:9/df-$runId.sct", "scrobj.dll" -WindowStyle Hidden
-      Start-Sleep 2; $E = "success"; $cleanup = "none (nothing executed)"
+      try {
+        $p = Start-Process regsvr32.exe -ArgumentList "/s", "/n", "/u", "/i:http://127.0.0.1:9/df-$runId.sct", "scrobj.dll" -WindowStyle Hidden -PassThru
+        Start-Sleep 2
+        if ($p) { $E = "success" }
+      } catch { $E = "blocked" }
+      $cleanup = "none (nothing executed; loopback 404)"
     }
     "W11" {
       # failed-logon burst (threat; correlation >=8/120s for dftest)
+      # Each bad-password logon attempt generates a Security 4625 even though
+      # Start-Process throws; catch per attempt and count the attempts made.
       $objDeclared = $true; $n = 0
       for ($i = 0; $i -lt 8; $i++) {
         $sec = ConvertTo-SecureString "wrong-$runId" -AsPlainText -Force
         $cred = [PSCredential]::new("dftest", $sec)
-        Start-Process cmd.exe -Credential $cred -ArgumentList "/c", "exit" -ErrorAction SilentlyContinue
+        try { Start-Process cmd.exe -Credential $cred -ArgumentList "/c", "exit" -ErrorAction Stop }
+        catch { }  # expected: bad password -> logon fails (4625 emitted), count it
         $n++
       }
       $E = "success"; if ($n -ge 8) { $objVerified = $true }; $cleanup = "none"

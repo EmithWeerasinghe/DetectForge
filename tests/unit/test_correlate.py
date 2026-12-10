@@ -228,6 +228,30 @@ class EvidenceChainTests(unittest.TestCase):
     def test_ts_parser_handles_wazuh_offset(self):
         self.assertIsNotNone(C._parse_ts("2026-12-10T09:38:18.728+0530"))
 
+    def test_window_excludes_out_of_window_event(self):
+        # A matching event 10 min after the run start is not this run's (HT-11 windowing).
+        spec = dict(W01_SPEC, ingestion_window_s=60, detection_window_s=120)
+        arch = [dict(sysmon_event("DF-R1 enc"), timestamp="2026-12-10T09:48:30Z")]
+        res = C.evidence_chain(self._run(), arch, [], spec)
+        self.assertEqual(res.I, "not_ingested")
+
+    def test_window_includes_in_window_event(self):
+        spec = dict(W01_SPEC, ingestion_window_s=60)
+        arch = [dict(sysmon_event("DF-R1 enc"), timestamp="2026-12-10T09:38:40Z")]
+        res = C.evidence_chain(self._run(), arch, [], spec)
+        self.assertEqual(res.I, "ingested")
+
+    def test_marker_token_overrides_run_id(self):
+        # W01: the plaintext run_id is absent from telemetry; the base64 marker_token is
+        # the only per-run token on the command line, so correlate must search for it.
+        arch = [sysmon_event("ZgBvAG8AYgBhAHIA==")]
+        run = self._run(run_id="R1", marker_token="ZgBvAG8AYgBhAHIA==")
+        res = C.evidence_chain(run, arch, [], W01_SPEC)
+        self.assertEqual(res.I, "ingested")
+        # Without the token, the bare run_id "R1" is not in the base64 -> not ingested.
+        res2 = C.evidence_chain(self._run(run_id="R1"), arch, [], W01_SPEC)
+        self.assertEqual(res2.I, "not_ingested")
+
 
 if __name__ == "__main__":
     unittest.main()

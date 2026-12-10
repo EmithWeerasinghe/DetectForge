@@ -3,7 +3,7 @@
   <rule id="110000" level="13">
     <if_group>sysmon_event1</if_group>
     <field name="win.eventdata.commandLine" type="pcre2">(?i)\s-e(nc(odedcommand)?|c)?\s</field>
-    <field name="win.eventdata.image" type="pcre2">(?i)(^.*\x5cpowershell\.exe$|^.*\x5cpwsh\.exe$)</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)(^.*\x5c+powershell\.exe$|^.*\x5c+pwsh\.exe$)</field>
     <description>Encoded PowerShell command line</description>
     <mitre><id>T1059.001</id></mitre>
     <group>detectforge,W01,</group>
@@ -11,8 +11,8 @@
   </rule>
   <rule id="110010" level="8">
     <if_group>sysmon_event1</if_group>
-    <field name="win.eventdata.image" type="pcre2">(?i)(^.*\x5ccmd\.exe$|^.*\x5cpowershell\.exe$|^.*\x5cwscript\.exe$|^.*\x5ccscript\.exe$|^.*\x5cmshta\.exe$)</field>
-    <field name="win.eventdata.parentImage" type="pcre2">(?i)(^.*\x5cwinword\.exe$|^.*\x5cexcel\.exe$|^.*\x5cpowerpnt\.exe$|^.*\x5coutlook\.exe$)</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)(^.*\x5c+cmd\.exe$|^.*\x5c+powershell\.exe$|^.*\x5c+wscript\.exe$|^.*\x5c+cscript\.exe$|^.*\x5c+mshta\.exe$)</field>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)(^.*\x5c+winword\.exe$|^.*\x5c+excel\.exe$|^.*\x5c+powerpnt\.exe$|^.*\x5c+outlook\.exe$)</field>
     <description>Office application spawned a command interpreter</description>
     <mitre><id>T1059</id></mitre>
     <group>detectforge,W02,</group>
@@ -31,8 +31,8 @@
   <rule id="110030" level="12">
     <if_group>sysmon_event_10</if_group>
     <field name="win.eventdata.grantedAccess" type="pcre2">(?i)(^0x1010$|^0x1410$|^0x1438$|^0x143a$|^0x1fffff$)</field>
-    <field name="win.eventdata.sourceImage" type="pcre2" negate="yes">(?i)(^.*\x5cwmiprvse\.exe$|^.*\x5cMsMpEng\.exe$|^.*\x5cMpCopyAccelerator\.exe$|^.*\x5ctaskmgr\.exe$)</field>
-    <field name="win.eventdata.targetImage" type="pcre2">(?i)^.*\x5clsass\.exe$</field>
+    <field name="win.eventdata.sourceImage" type="pcre2" negate="yes">(?i)(^.*\x5c+wmiprvse\.exe$|^.*\x5c+MsMpEng\.exe$|^.*\x5c+MpCopyAccelerator\.exe$|^.*\x5c+taskmgr\.exe$)</field>
+    <field name="win.eventdata.targetImage" type="pcre2">(?i)^.*\x5c+lsass\.exe$</field>
     <description>LSASS handle opened with memory-read rights</description>
     <mitre><id>T1003.001</id></mitre>
     <group>detectforge,W04,</group>
@@ -51,44 +51,44 @@
     <info>sigma_id:11110005-1111-4111-8111-111111110005|df_id:W05|src_sha256:6b036cb8d8bdccd911d08d106bf344bf26f9f12ec8e05d9f1f07b76238415c2b</info>
   </rule>
   <rule id="110050" level="8">
-    <if_group>sysmon_event_13</if_group>
-    <field name="win.eventdata.image" type="pcre2" negate="yes">(?i)(^.*\x5cmsiexec\.exe$|^.*\x5cTrustedInstaller\.exe$)</field>
-    <field name="win.eventdata.targetObject" type="pcre2">(?i)(^.*\x5cCurrentVersion\x5cRun\x5c.*$|^.*\x5cCurrentVersion\x5cRunOnce\x5c.*$)</field>
+    <if_sid>92300</if_sid>
+    <field name="win.eventdata.image" type="pcre2" negate="yes">(?i)(^.*\x5c+msiexec\.exe$|^.*\x5c+TrustedInstaller\.exe$)</field>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)(^.*\x5c+CurrentVersion\x5c+Run\x5c+.*$|^.*\x5c+CurrentVersion\x5c+RunOnce\x5c+.*$)</field>
     <description>Registry Run key value set</description>
     <mitre><id>T1547.001</id></mitre>
     <group>detectforge,W06,</group>
-    <info>sigma_id:11110006-1111-4111-8111-111111110006|df_id:W06|src_sha256:6817d00e0912f92a118679b2d851b0d93b25e66e8dd2735670b9b3079e0893a9</info>
+    <info>sigma_id:11110006-1111-4111-8111-111111110006|df_id:W06|src_sha256:6ef588ca347e47c92ba770ca2264af719fd35f9e47af4385c24197cfd33b39fc</info>
   </rule>
   <rule id="110060" level="8">
     <if_group>sysmon_event1</if_group>
     <field name="win.eventdata.commandLine" type="pcre2">(?i)^.*/create.*$</field>
-    <field name="win.eventdata.image" type="pcre2">(?i)^.*\x5cschtasks\.exe$</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)^.*\x5c+schtasks\.exe$</field>
     <description>Scheduled task created via schtasks</description>
     <mitre><id>T1053.005</id></mitre>
     <group>detectforge,W07,</group>
     <info>sigma_id:11110007-1111-4111-8111-111111110007|df_id:W07|src_sha256:ae7a564f148392641bc630404f15f2013b4afd42c5d372ef7da13477e01f1894</info>
   </rule>
   <rule id="110070" level="12">
-    <decoded_as>windows_eventchannel</decoded_as>
+    <if_sid>60117</if_sid>
     <field name="win.system.eventID" type="pcre2">(?i)^1102$</field>
     <description>Windows event log cleared</description>
     <mitre><id>T1070.001</id></mitre>
     <group>detectforge,W08,</group>
-    <info>sigma_id:11110008-1111-4111-8111-111111110008|df_id:W08|src_sha256:bcbea77fcfd0415c0ddac43970a954edda0e63b90286eb9f8720617ca538e7ed</info>
+    <info>sigma_id:11110008-1111-4111-8111-111111110008|df_id:W08|src_sha256:56e248a4ece74e76f4474431d971ea5dce48d5963f09d3db10f1b2f156d757ea</info>
   </rule>
   <rule id="110071" level="12">
-    <decoded_as>windows_eventchannel</decoded_as>
+    <if_sid>63104</if_sid>
     <field name="win.system.eventID" type="pcre2">(?i)^104$</field>
     <field name="win.system.providerName" type="pcre2">(?i)^Microsoft\-Windows\-Eventlog$</field>
     <description>Windows event log cleared</description>
     <mitre><id>T1070.001</id></mitre>
     <group>detectforge,W08,</group>
-    <info>sigma_id:11110008-1111-4111-8111-111111110008|df_id:W08|src_sha256:bcbea77fcfd0415c0ddac43970a954edda0e63b90286eb9f8720617ca538e7ed</info>
+    <info>sigma_id:11110008-1111-4111-8111-111111110008|df_id:W08|src_sha256:56e248a4ece74e76f4474431d971ea5dce48d5963f09d3db10f1b2f156d757ea</info>
   </rule>
   <rule id="110080" level="12">
     <if_group>sysmon_event1</if_group>
     <field name="win.eventdata.commandLine" type="pcre2">(?i)^.*\-decode.*$</field>
-    <field name="win.eventdata.image" type="pcre2">(?i)^.*\x5ccertutil\.exe$</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)^.*\x5c+certutil\.exe$</field>
     <description>Certutil decode or download</description>
     <mitre><id>T1140</id></mitre>
     <group>detectforge,W09,</group>
@@ -98,7 +98,7 @@
     <if_group>sysmon_event1</if_group>
     <field name="win.eventdata.commandLine" type="pcre2">(?i)^.*\-f.*$</field>
     <field name="win.eventdata.commandLine" type="pcre2">(?i)^.*\-urlcache.*$</field>
-    <field name="win.eventdata.image" type="pcre2">(?i)^.*\x5ccertutil\.exe$</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)^.*\x5c+certutil\.exe$</field>
     <description>Certutil decode or download</description>
     <mitre><id>T1140</id></mitre>
     <group>detectforge,W09,</group>
@@ -108,20 +108,20 @@
     <if_group>sysmon_event1</if_group>
     <field name="win.eventdata.commandLine" type="pcre2">(?i)^.*/i:http.*$</field>
     <field name="win.eventdata.commandLine" type="pcre2">(?i)^.*scrobj.*$</field>
-    <field name="win.eventdata.image" type="pcre2">(?i)^.*\x5cregsvr32\.exe$</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)^.*\x5c+regsvr32\.exe$</field>
     <description>Regsvr32 scriptlet loaded from URL</description>
     <mitre><id>T1218.010</id></mitre>
     <group>detectforge,W10,</group>
     <info>sigma_id:1111000a-1111-4111-8111-11111111000a|df_id:W10|src_sha256:c2fb942f17e4baba9d4b3d912bd3863bf2920efbe3277bcd5d16f701a917fe43</info>
   </rule>
   <rule id="110100" level="2">
-    <decoded_as>windows_eventchannel</decoded_as>
+    <if_sid>60122</if_sid>
     <field name="win.system.channel" type="pcre2">(?i)^Security$</field>
     <field name="win.system.eventID" type="pcre2">(?i)^4625$</field>
     <description>Failed logon burst for one account</description>
     <mitre><id>T1110.001</id></mitre>
     <group>detectforge,W11,</group>
-    <info>sigma_id:1111000b-1111-4111-8111-11111111000b|df_id:W11|src_sha256:7614f44c9abbe645a3aeed67f95d3ec88d37d61e3e74f679c59ada2680ead103</info>
+    <info>sigma_id:1111000b-1111-4111-8111-11111111000b|df_id:W11|src_sha256:512dd394f84e275d5b43eb2f6b2481069227b679066c169f1bbf6479a17e62c9</info>
   </rule>
   <rule id="110101" level="8" frequency="8" timeframe="120">
     <if_matched_sid>110100</if_matched_sid>
@@ -129,35 +129,35 @@
     <description>Failed logon burst for one account (burst)</description>
     <mitre><id>T1110.001</id></mitre>
     <group>detectforge,W11,</group>
-    <info>sigma_id:1111000b-1111-4111-8111-11111111000b|df_id:W11|src_sha256:7614f44c9abbe645a3aeed67f95d3ec88d37d61e3e74f679c59ada2680ead103</info>
+    <info>sigma_id:1111000b-1111-4111-8111-11111111000b|df_id:W11|src_sha256:512dd394f84e275d5b43eb2f6b2481069227b679066c169f1bbf6479a17e62c9</info>
   </rule>
   <rule id="110110" level="12">
-    <decoded_as>windows_eventchannel</decoded_as>
+    <if_sid>60154</if_sid>
     <field name="win.eventdata.targetSid" type="pcre2">(?i)^S\-1\-5\-32\-544$</field>
     <field name="win.system.channel" type="pcre2">(?i)^Security$</field>
     <field name="win.system.eventID" type="pcre2">(?i)^4732$</field>
     <description>Member added to local Administrators group</description>
     <mitre><id>T1098.007</id></mitre>
     <group>detectforge,W12,</group>
-    <info>sigma_id:1111000c-1111-4111-8111-11111111000c|df_id:W12|src_sha256:b7ce8237f3f5d2f23cb8f5c313f98ad65f86a89bab28b7371fd6968d15f807a0</info>
+    <info>sigma_id:1111000c-1111-4111-8111-11111111000c|df_id:W12|src_sha256:3f309013111f71c30feb1fafee591efb144cd6dc31f349572c0d12a9db4a075c</info>
   </rule>
   <rule id="110120" level="8">
-    <decoded_as>windows_eventchannel</decoded_as>
+    <if_group>sysmon_event1</if_group>
     <field name="win.eventdata.commandLine" type="pcre2">(?i)^.*create.*$</field>
-    <field name="win.eventdata.image" type="pcre2">(?i)^.*\x5csc\.exe$</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)^.*\x5c+sc\.exe$</field>
     <field name="win.system.eventID" type="pcre2">(?i)^1$</field>
     <description>Windows service created via sc.exe</description>
     <mitre><id>T1543.003</id></mitre>
     <group>detectforge,W13,</group>
-    <info>sigma_id:1111000d-1111-4111-8111-11111111000d|df_id:W13|src_sha256:62fe1b1bc6f24d185fd90ee8a76df4c4a488aaad9c99424ae65f05fe97e7e6b9</info>
+    <info>sigma_id:1111000d-1111-4111-8111-11111111000d|df_id:W13|src_sha256:5891cf3665c342042fb6a87c1efb4bb33f3e7807711cbab2667bc6865a8e892d</info>
   </rule>
   <rule id="110121" level="8">
-    <decoded_as>windows_eventchannel</decoded_as>
+    <if_sid>61138</if_sid>
     <field name="win.system.eventID" type="pcre2">(?i)^7045$</field>
     <description>Windows service created via sc.exe</description>
     <mitre><id>T1543.003</id></mitre>
     <group>detectforge,W13,</group>
-    <info>sigma_id:1111000d-1111-4111-8111-11111111000d|df_id:W13|src_sha256:62fe1b1bc6f24d185fd90ee8a76df4c4a488aaad9c99424ae65f05fe97e7e6b9</info>
+    <info>sigma_id:1111000d-1111-4111-8111-11111111000d|df_id:W13|src_sha256:5891cf3665c342042fb6a87c1efb4bb33f3e7807711cbab2667bc6865a8e892d</info>
   </rule>
   <rule id="110130" level="8">
     <if_sid>80700</if_sid>

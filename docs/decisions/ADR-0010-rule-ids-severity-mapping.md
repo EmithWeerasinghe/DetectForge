@@ -47,10 +47,30 @@
 
    Rules whose natural level already wins need no override: W03 (12), W07 (8), W09 (12)
    were verified firing live at their severity-map levels (no higher built-in matched the
-   same event). W02 (Replay-only, no Office), W04 (lab-safe LSASS, Defender risk), and the
-   Security/System-channel rules (W05, W08, W11, W12, W13) are not yet anchored/level-tuned
-   — their anchor and any level bump are pinned against real events during the Phase 4
-   Windows campaign (HT-11), per ADR-0005 "G1 outcomes".
+   same event). W02 (Replay-only, no Office) and W04 (lab-safe LSASS, Defender risk) remain
+   fixture/replay only.
+
+6. **Security/System-channel anchors pinned in HT-11 (2026-12-10).** The Phase 4 Windows
+   campaign generated the real events (archiving on) and each remaining rule was anchored
+   under the exact Wazuh 4.14.11 built-in it rides. Multi-channel rules (W08, W13) use a new
+   emitter feature, `wazuh_anchors.by_event_id`, giving each provider sibling its own anchor,
+   keyed by EventID (ordering-independent). **No new `wazuh_level` bump was required:** a
+   matching child rule (anchored via `if_sid`/`if_group`) is deeper in the rule tree than its
+   built-in parent and therefore wins the single alert slot regardless of level, and the
+   DetectForge defaults already met or exceeded the competing built-ins.
+
+   | df_id | channel / EventID | anchor | built-in level | DF level | note |
+   |---|---|---|---|---|---|
+   | W11 | Security 4625 | `if_sid 60122` | 5 | base **2** (quiet) → burst **8** | base deliberately below alert threshold; counted for the frequency sibling (110101) |
+   | W12 | Security 4732 | `if_sid 60154` | 12 | **12** | child wins the slot at equal level |
+   | W08 | System 104 | `if_sid 63104` | 5 | **12** | lab-exercised sibling |
+   | W08 | Security 1102 | `if_sid 60117` | 9 | **12** | fixture-only sibling |
+   | W13 | Sysmon EID1 (sc.exe) | `if_group sysmon_event1` | — | **8** | same group proven by W01 |
+   | W13 | System 7045 | `if_sid 61138` | 5 | **8** | service-install sibling |
+   | W06 | Sysmon EID13 Run key | `if_sid 92300` | 0 | **8** | child of the built-in Run-key rule 92300, which otherwise shadowed W06 as a sibling (see gap-log); also needed the `\x5c+` backslash fix to match the doubled path separators |
+
+   W05 (Kerberos 4769) cannot be anchored live — 4769 is DC-only and the single-host lab has
+   no DC — so it remains `replay: unproven` / `replayable: false` (ADR-0005 G1, gap-log).
 
 ## Consequences
 

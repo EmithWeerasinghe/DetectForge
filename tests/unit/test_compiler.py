@@ -79,8 +79,10 @@ class SpecificEmissionTests(unittest.TestCase):
         self.assertIn('<rule id="110000" level="13">', xml)
         self.assertIn("<if_group>sysmon_event1</if_group>", xml)
         self.assertIn('name="win.eventdata.image"', xml)
-        self.assertIn(r"\x5cpowershell\.exe", xml)
-        self.assertNotIn(r"\\powershell", xml)  # backslash escaped as \x5c, not \\
+        # HT-11: literal backslash -> \x5c+ (one or more), matching the eventchannel
+        # decoder's DOUBLED backslashes mid-string as well as end-anchored.
+        self.assertIn(r"\x5c+powershell\.exe", xml)
+        self.assertNotIn(r"\\powershell", xml)  # backslash escaped as \x5c+, not \\
         self.assertNotIn('name="win.system.eventID"', xml)  # guaranteed by the base group
 
     def test_w11_correlation_sibling(self):
@@ -100,6 +102,48 @@ class SpecificEmissionTests(unittest.TestCase):
         xml = emit_rule(cr)
         self.assertIn('<rule id="110070"', xml)
         self.assertIn('<rule id="110071"', xml)
+
+    def test_w08_per_term_anchors_by_eventid(self):
+        # HT-11: each provider sibling anchors under its own built-in, keyed by EventID.
+        xml = emit_rule(self._compile("windows/W08-event-log-cleared.yml"))
+        # 1102 (Security log clear) -> 60117; 104 (System log clear) -> 63104.
+        sec = xml[xml.index('id="110070"') : xml.index('id="110071"')]
+        sysm = xml[xml.index('id="110071"') :]
+        self.assertIn("<if_sid>60117</if_sid>", sec)
+        self.assertIn(r"(?i)^1102$", sec)
+        self.assertIn("<if_sid>63104</if_sid>", sysm)
+        self.assertIn(r"(?i)^104$", sysm)
+
+    def test_w13_per_term_anchors_mixed_group_and_sid(self):
+        # HT-11: EID1 (sc.exe) rides sysmon_event1; 7045 sits under if_sid 61138.
+        xml = emit_rule(self._compile("windows/W13-service-created-sc.yml"))
+        sc = xml[xml.index('id="110120"') : xml.index('id="110121"')]
+        svc = xml[xml.index('id="110121"') :]
+        self.assertIn("<if_group>sysmon_event1</if_group>", sc)
+        self.assertIn("<if_sid>61138</if_sid>", svc)
+
+    def test_wazuh_anchor_and_anchors_mutually_exclusive(self):
+        from detectforge.compile.compiler import MetadataError, _validate_metadata
+
+        meta = {
+            "df_id": "W99",
+            "wazuh_rule_id": 110999,
+            "attack": {"scored": "T1070.001"},
+            "validation": "lab",
+            "mapping_confidence": "observed",
+            "wazuh_anchor": {"if_sid": "100"},
+            "wazuh_anchors": {"by_event_id": {"104": {"if_sid": "63104"}}},
+        }
+        doc = {
+            "title": "x",
+            "id": "1",
+            "status": "test",
+            "level": "high",
+            "logsource": {},
+            "detection": {},
+        }
+        with self.assertRaises(MetadataError):
+            _validate_metadata("W99", doc, meta)
 
     def test_l04_fulllog_pcre2(self):
         xml = emit_rule(self._compile("linux/L04-reverse-shell-pattern.yml"))

@@ -17,6 +17,10 @@ detectforge:
         scored: T1110.001
     mapping_confidence: observed
     validation: lab
+    # HT-11: anchor the quiet base under the built-in 4625 rule (60122) so each failed
+    # logon for the account is counted; the frequency sibling alerts at the threshold.
+    wazuh_anchor:
+        if_sid: "60122"
     correlation:
         event_count: 8
         timeframe_s: 120

@@ -78,7 +78,14 @@ def _alert_rule_id(alert: dict) -> str | None:
 
 
 def _marker_candidates(events: list[dict], spec: dict, marker: str) -> list[dict]:
-    """Events whose marker_location field contains the run marker."""
+    """Events whose marker_location field contains the run marker.
+
+    The marker passed in is the bare run_id (e.g. 20261210134530-906660440), not the
+    display form DF-<run_id>: the wrappers embed the run_id inside scenario-specific names
+    (DFTest-<run_id> Run value / task, DFTestSvc-<run_id> service, DF-<run_id>.b64 file),
+    all of which contain the run_id, so matching the run_id unifies them. W01's marker is
+    only inside its base64 payload and is intentionally not literally present (documented).
+    """
     loc = spec.get("marker_location")
     if not loc or loc == "none":
         return []
@@ -86,6 +93,21 @@ def _marker_candidates(events: list[dict], spec: dict, marker: str) -> list[dict
     for ev in events:
         val = _get(ev, loc)
         if isinstance(val, str) and marker in val:
+            out.append(ev)
+    return out
+
+
+def _within_window(events: list[dict], start_epoch: float | None, window_s) -> list[dict]:
+    """Keep events whose timestamp is within [start, start+window_s]. If the run start or
+    the window is unknown, or an event has no parseable timestamp, the event is kept
+    (fail-open) so a missing timestamp never silently drops a real association."""
+    if start_epoch is None or not window_s:
+        return events
+    hi = start_epoch + float(window_s)
+    out = []
+    for ev in events:
+        ts = _parse_ts(_get(ev, "timestamp"))
+        if ts is None or (start_epoch - 2.0) <= ts <= hi:
             out.append(ev)
     return out
 
@@ -125,8 +147,11 @@ def associate(events: list[dict], spec: dict, marker: str) -> tuple[dict | None,
 # --------------------------------------------------------------- stages
 
 
-def ingestion_stage(archives: list[dict], spec: dict, marker: str) -> tuple[str, dict | None]:
-    cand, ambiguous = associate(archives, spec, marker)
+def ingestion_stage(
+    archives: list[dict], spec: dict, marker: str, start_epoch: float | None = None
+) -> tuple[str, dict | None]:
+    win = _within_window(archives, start_epoch, spec.get("ingestion_window_s"))
+    cand, ambiguous = associate(win, spec, marker)
     if ambiguous:
         return "ambiguous", None
     if cand is None:
@@ -145,10 +170,13 @@ def decoding_stage(archived_event: dict | None, spec: dict) -> str:
     return "decoded"
 
 
-def detection_stage(alerts: list[dict], spec: dict, marker: str) -> tuple[str, dict | None]:
+def detection_stage(
+    alerts: list[dict], spec: dict, marker: str, start_epoch: float | None = None
+) -> tuple[str, dict | None]:
     rule_ids = {str(r) for r in spec.get("rule_ids", [])}
-    # restrict to this rule's alerts, then associate within them
+    # restrict to this rule's alerts, within the detection window, then associate
     mine = [a for a in alerts if _alert_rule_id(a) in rule_ids]
+    mine = _within_window(mine, start_epoch, spec.get("detection_window_s"))
     cand, ambiguous = associate(mine, spec, marker)
     if ambiguous:
         return "ambiguous", None
@@ -223,13 +251,22 @@ def evidence_chain(
 ) -> ChainResult:
     """Compute the full chain for one run. `replay_r` is R from metrics/replay_runs.py;
     if the rule is declared non-replayable, R = not_replayable regardless."""
-    marker = run.get("marker") or f"DF-{run.get('run_id', '')}"
+    # Search token is the string the run leaves IN the telemetry. Default: the bare run_id,
+    # embedded in every scenario artifact (DFTest-/DFTestSvc-/DF-…). A run may override with
+    # `marker_token` where the run_id is not literally present — e.g. W01, whose only marker
+    # is the per-run base64 payload on the command line (plaintext run_id absent by design).
+    token = (
+        str(run.get("marker_token") or "").strip()
+        or str(run.get("run_id") or "").strip()
+        or (run.get("marker") or "")
+    )
+    start_epoch = _parse_ts(run.get("start_utc"))
     e = run.get("E", "unknown")
     declared = bool(run.get("technique_objective_declared"))
     verified = bool(run.get("technique_objective_verified"))
     objective_achieved = declared and verified
 
-    i, arch_ev = ingestion_stage(archives, spec, marker)
+    i, arch_ev = ingestion_stage(archives, spec, token, start_epoch)
     dc = decoding_stage(arch_ev, spec)
     if not spec.get("replayable", False):
         r = "not_replayable"
@@ -237,7 +274,7 @@ def evidence_chain(
         r = replay_r
     else:
         r = "not_replayable"
-    d, d_alert = detection_stage(alerts, spec, marker)
+    d, d_alert = detection_stage(alerts, spec, token, start_epoch)
     gap = classify(e, i, dc, r, d)
 
     res = ChainResult(

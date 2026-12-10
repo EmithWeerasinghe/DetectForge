@@ -20,3 +20,10 @@ detectforge:
         scored: T1070.001
     mapping_confidence: observed
     validation: lab-partial
+    # HT-11: per-channel anchors. System 104 (log cleared) sits under built-in 63104;
+    # Security 1102 (audit log cleared) under built-in 60117. W08 level high (12) out-levels
+    # both (104 lvl 5, 1102 lvl 9). Only the 104 path is lab-exercised; 1102 is fixture-only.
+    wazuh_anchors:
+        by_event_id:
+            1102: {if_sid: "60117"}
+            104: {if_sid: "63104"}
