@@ -51,6 +51,21 @@ def _tok(key: bytes, s: str) -> str:
     return hmac.new(key, s.encode("utf-8"), hashlib.sha256).hexdigest()
 
 
+def _norm_rule_ids(v) -> list[int]:
+    """Coerce a run's expected_rule_ids to a list of ints.
+
+    Drivers vary: positives emit a JSON array, while some negatives emit the string
+    "none". Iterating the string "none" would wrongly yield ['n','o','n','e'], so
+    normalise every shape here to a clean int list ([] for no-expectation).
+    """
+    if isinstance(v, list):
+        return [int(x) for x in v if str(x).strip().isdigit()]
+    s = str(v or "").strip().lower()
+    if s in ("", "none", "[]"):
+        return []
+    return [int(x) for x in re.split(r"[;,\s]+", s) if x.isdigit()]
+
+
 def _sha256(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as fh:
@@ -116,7 +131,7 @@ def cmd_manifest(args) -> int:
             "ev_id": r.get("ev_id"),
             "df_id": r.get("df_id"),
             "kind": r.get("kind"),
-            "expected_rule_ids": r.get("expected_rule_ids") or [],
+            "expected_rule_ids": _norm_rule_ids(r.get("expected_rule_ids")),
             "scenario_class": r.get("scenario_class"),
             "E": r.get("E"),
             "objective_verified": r.get("objective_verified"),
