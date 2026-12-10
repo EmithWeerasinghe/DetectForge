@@ -1,0 +1,364 @@
+# DetectForge held-out evaluation — PRE-REGISTRATION (PLAN.md §17, step 2).
+#
+# This file is committed BEFORE any held-out capture; its commit hash is the
+# pre-registration timestamp. The operator signs it off at HT-14. metrics/eval.py
+# verifies `ruleset_tag` + `ruleset_sha256` against the frozen compiled ruleset and
+# fails closed on any drift. NO held-out campaign has been run against this file yet.
+#
+# Separation (PLAN §17): run IDs here are the EV-* scheme and never reuse a Phase 4
+# run ID (Phase 4 used timestamp-nonce IDs). Raw captures go only to the sealed
+# directory outside the repo; a manifest (file SHA-256 + per-event HMAC tokens) is
+# generated and committed AFTER this pre-registration. Outcomes are not inspected
+# before the single evaluation run.
+
+schema_version: 1
+campaign_id: HT-15
+title: DetectForge held-out detection-quality evaluation (post-freeze)
+status: signed_off              # HT-14 recorded below; the commit of this edit pre-registers
+
+signoff:                        # HT-14; this commit's hash is the pre-registration timestamp
+  decision: signed_off
+  operator: Emith Weerasinghe
+  utc: 2026-12-10T20:03:24Z
+  note: "HT-14 approved as-is; rules-v1.0 frozen (0f5c3530...a5c4b2)"
+
+# --- Freeze binding (verified by `python metrics/eval.py verify`) ---
+ruleset_tag: rules-v1.0
+ruleset_sha256: 0f5c35302c54012c43997e4ee035d03aef8ae822e58ccffb9243f39eb8a5c4b2
+ruleset_commit: 227cc4b0f414c320408722efb35ec0793acf6fa1
+attack_version: v16.1
+
+# --- Analysis provenance (the "analysis script version", PLAN §17 step 2) ---
+analysis:
+  eval_script: metrics/eval.py
+  eval_script_sha256: d7758fee029f9fc58e168e309ee09daf39d8a6128db5e46f314a2df8598a7635
+  supporting_scripts:
+    - metrics/correlate.py
+    - metrics/coverage.py
+    - metrics/replay_runs.py
+  python: "3.13.9"
+  lockfile: requirements.lock
+  reporting_rule: >-
+    Per-rule precision/recall are reported only when P_r >= 5 AND N_r >= 5 (PLAN §17);
+    otherwise the per-rule result is INSUFFICIENT DATA (P_r=.., N_r=..). Aggregate
+    micro-averaged metrics are reported with total n and the number of contributing
+    rules. Results are split by data_class and never merged with synthetic.
+
+# --- Separation guarantees (PLAN §17, enforced locally + in CI) ---
+separation:
+  run_id_scheme: "EV-* (held-out); Phase 4 used timestamp-nonce IDs — zero overlap by construction"
+  phase4_run_ids_excluded: true
+  raw_capture_location: "%DF_LAB_DIR%\\eval-sealed\\HT-15\\ (outside the repo; never committed)"
+  manifest: eval/manifests/HT-15.json         # generated + committed AFTER this file
+  separation_report: eval/results/HT-15-separation.json
+  hmac_keyed_event_ids: true
+  no_outcome_inspection_before_eval: true
+
+# --- Endpoints (same isolated single-host lab; frozen ruleset) ---
+endpoints:
+  - {agent_id: "004", host: df-win-ep, os: windows}
+  - {agent_id: "001", host: df-lin-ep, os: linux}
+
+# --- Reporting targets ---
+corpus_targets:
+  minimum_events: 50                # PLAN §17: ~2 per rule; most per-rule INSUFFICIENT DATA at this size
+  stretch_events_per_rule_in_scope: 10
+  planned_events_approx: 256        # 32 scenarios x 8 repetitions (realised n governs reporting)
+
+# --- Scenarios ---
+# expected_rule_ids: the DetectForge rule(s) the scenario is constructed to fire, or
+# 'none' for benign / near-miss-admin negatives. objective_declared mirrors PLAN §16.4
+# (true only for threat_simulation). repetitions: planned runs; the realised, manifest-
+# counted n is authoritative. All scenarios are held-out lab captures (data_class).
+# Constructions are descriptive only — no raw values, no telemetry quoted (PLAN §17.1).
+scenarios:
+  # ---- Windows positives (threat_simulation) ----
+  - id: EV-W01
+    endpoint: "004"
+    scenario_class: threat_simulation
+    objective_declared: true
+    expected_rule_ids: [110000]
+    repetitions: 8
+    data_class: lab_held_out
+    construction: "encoded PowerShell (-EncodedCommand) of a fresh benign EV marker string"
+  - id: EV-W03
+    endpoint: "004"
+    scenario_class: threat_simulation
+    objective_declared: true
+    expected_rule_ids: [110020]
+    repetitions: 8
+    data_class: lab_held_out
+    construction: "download cradle fetches a fresh EV path from a loopback listener; body prints an EV nonce"
+  - id: EV-W04
+    endpoint: "004"
+    scenario_class: threat_simulation
+    objective_declared: true
+    expected_rule_ids: [110030]
+    repetitions: 8
+    data_class: lab_held_out
+    construction: "open an LSASS handle with limited access then close it (no read/dump)"
+    known_limitation: "Phase 4 deferred live (Defender/ASR); E may be blocked — reported as E=blocked, not re-scored"
+  - id: EV-W06
+    endpoint: "004"
+    scenario_class: threat_simulation
+    objective_declared: true
+    expected_rule_ids: [110050]
+    repetitions: 8
+    data_class: lab_held_out
+    construction: "set a fresh HKCU Run value to a benign command, then remove it"
+  - id: EV-W07
+    endpoint: "004"
+    scenario_class: threat_simulation
+    objective_declared: true
+    expected_rule_ids: [110060]
+    repetitions: 8
+    data_class: lab_held_out
+    construction: "create a fresh far-future scheduled task via schtasks, then remove it"
+  - id: EV-W08
+    endpoint: "004"
+    scenario_class: threat_simulation
+    objective_declared: true
+    expected_rule_ids: [110070, 110071]
+    repetitions: 8
+    data_class: lab_held_out
+    construction: "clear the custom DetectForgeTest event channel (System 104); never the Security log"
+  - id: EV-W09
+    endpoint: "004"
+    scenario_class: threat_simulation
+    objective_declared: true
+    expected_rule_ids: [110080]
+    repetitions: 8
+    data_class: lab_held_out
+    construction: "certutil -decode of a fresh benign EV blob"
+  - id: EV-W10
+    endpoint: "004"
+    scenario_class: threat_simulation
+    objective_declared: true
+    expected_rule_ids: [110090]
+    repetitions: 8
+    data_class: lab_held_out
+    construction: "regsvr32 scriptlet from a loopback URL (404; nothing loads)"
+    known_limitation: "telemetry_collection_gap: sysmon-config excludes regsvr32 EID1; may record 0, reported as such"
+  - id: EV-W11
+    endpoint: "004"
+    scenario_class: threat_simulation
+    objective_declared: true
+    expected_rule_ids: [110100, 110101]
+    repetitions: 8
+    data_class: lab_held_out
+    construction: "scripted failed local logons for a fresh test account, burst >= threshold (lockout checked first)"
+  - id: EV-W12
+    endpoint: "004"
+    scenario_class: threat_simulation
+    objective_declared: true
+    expected_rule_ids: [110110]
+    repetitions: 8
+    data_class: lab_held_out
+    construction: "add then remove a fresh test account in the local Administrators group"
+  - id: EV-W13
+    endpoint: "004"
+    scenario_class: threat_simulation
+    objective_declared: true
+    expected_rule_ids: [110120]
+    repetitions: 8
+    data_class: lab_held_out
+    construction: "create a fresh never-started service via sc.exe, then delete it"
+  # ---- Linux positives (threat_simulation) ----
+  - id: EV-L01
+    endpoint: "001"
+    scenario_class: threat_simulation
+    objective_declared: true
+    expected_rule_ids: [110130]
+    repetitions: 8
+    data_class: lab_held_out
+    construction: "modify a cron entry at a distinct path"
+  - id: EV-L02
+    endpoint: "001"
+    scenario_class: threat_simulation
+    objective_declared: true
+    expected_rule_ids: [110140]
+    repetitions: 8
+    data_class: lab_held_out
+    construction: "set the setuid bit via chmod on a distinct benign binary copy"
+  - id: EV-L03
+    endpoint: "001"
+    scenario_class: threat_simulation
+    objective_declared: true
+    expected_rule_ids: [110150]
+    repetitions: 8
+    data_class: lab_held_out
+    construction: "open an interactive root shell via sudo as the scenario (distinct from any harness launch)"
+  - id: EV-L04
+    endpoint: "001"
+    scenario_class: threat_simulation
+    objective_declared: true
+    expected_rule_ids: [110160]
+    repetitions: 8
+    data_class: lab_held_out
+    construction: "reverse-shell command-line pattern against a loopback listener (safe)"
+    known_limitation: "collection_gap: bash builtin /dev/tcp emits no execve here; may record 0, reported as such"
+  - id: EV-L05
+    endpoint: "001"
+    scenario_class: threat_simulation
+    objective_declared: true
+    expected_rule_ids: [110170, 110171]
+    repetitions: 8
+    data_class: lab_held_out
+    construction: "ssh failed-password burst against a distinct account over the host-only link"
+  - id: EV-L06
+    endpoint: "001"
+    scenario_class: threat_simulation
+    objective_declared: true
+    expected_rule_ids: [110180]
+    repetitions: 8
+    data_class: lab_held_out
+    construction: "tamper with an auditd configuration key (distinct key)"
+  - id: EV-L07
+    endpoint: "001"
+    scenario_class: threat_simulation
+    objective_declared: true
+    expected_rule_ids: [110190]
+    repetitions: 8
+    data_class: lab_held_out
+    construction: "create or modify a distinct systemd unit"
+  - id: EV-L08
+    endpoint: "001"
+    scenario_class: threat_simulation
+    objective_declared: true
+    expected_rule_ids: [110200]
+    repetitions: 8
+    data_class: lab_held_out
+    construction: "run a shell under the web-service account (distinct command)"
+  - id: EV-L09
+    endpoint: "001"
+    scenario_class: threat_simulation
+    objective_declared: true
+    expected_rule_ids: [110210]
+    repetitions: 8
+    data_class: lab_held_out
+    construction: "add a fresh account to a privileged group"
+  # ---- Windows negatives (benign / near-miss admin; expected none) ----
+  - id: EV-NW01
+    endpoint: "004"
+    scenario_class: benign_admin_activity
+    objective_declared: false
+    expected_rule_ids: none
+    repetitions: 8
+    data_class: lab_held_out
+    scope_rule: 110000
+    construction: "run an ordinary (non-encoded) PowerShell command"
+  - id: EV-NW06
+    endpoint: "004"
+    scenario_class: benign_admin_activity
+    objective_declared: false
+    expected_rule_ids: none
+    repetitions: 8
+    data_class: lab_held_out
+    scope_rule: 110050
+    construction: "read an HKCU Run key (reg query), no write"
+  - id: EV-NW07
+    endpoint: "004"
+    scenario_class: benign_admin_activity
+    objective_declared: false
+    expected_rule_ids: none
+    repetitions: 8
+    data_class: lab_held_out
+    scope_rule: 110060
+    construction: "list scheduled tasks (schtasks /query)"
+  - id: EV-NW11
+    endpoint: "004"
+    scenario_class: benign_admin_activity
+    objective_declared: false
+    expected_rule_ids: none
+    repetitions: 8
+    data_class: lab_held_out
+    scope_rule: 110100
+    construction: "a single successful interactive logon for the test account"
+  - id: EV-NW12
+    endpoint: "004"
+    scenario_class: benign_admin_activity
+    objective_declared: false
+    expected_rule_ids: none
+    repetitions: 8
+    data_class: lab_held_out
+    scope_rule: 110110
+    construction: "add the test account to a non-privileged local group (Users)"
+  - id: EV-NW13
+    endpoint: "004"
+    scenario_class: benign_admin_activity
+    objective_declared: false
+    expected_rule_ids: none
+    repetitions: 8
+    data_class: lab_held_out
+    scope_rule: 110120
+    construction: "query a service (sc.exe query)"
+  # ---- Linux negatives (benign / near-miss admin; expected none) ----
+  - id: EV-NL01
+    endpoint: "001"
+    scenario_class: benign_admin_activity
+    objective_declared: false
+    expected_rule_ids: none
+    repetitions: 8
+    data_class: lab_held_out
+    scope_rule: 110130
+    construction: "read the crontab (crontab -l)"
+  - id: EV-NL02
+    endpoint: "001"
+    scenario_class: benign_admin_activity
+    objective_declared: false
+    expected_rule_ids: none
+    repetitions: 8
+    data_class: lab_held_out
+    scope_rule: 110140
+    construction: "chmod a file to 0644 (no setuid bit)"
+  - id: EV-NL03
+    endpoint: "001"
+    scenario_class: benign_admin_activity
+    objective_declared: false
+    expected_rule_ids: none
+    repetitions: 8
+    data_class: lab_held_out
+    scope_rule: 110150
+    construction: "run a single non-interactive command via sudo (e.g. a service status read)"
+  - id: EV-NL05
+    endpoint: "001"
+    scenario_class: benign_admin_activity
+    objective_declared: false
+    expected_rule_ids: none
+    repetitions: 8
+    data_class: lab_held_out
+    scope_rule: 110170
+    construction: "a single successful ssh login over the host-only link"
+  - id: EV-NL07
+    endpoint: "001"
+    scenario_class: benign_admin_activity
+    objective_declared: false
+    expected_rule_ids: none
+    repetitions: 8
+    data_class: lab_held_out
+    scope_rule: 110190
+    construction: "read a systemd unit status (systemctl status)"
+  - id: EV-NL09
+    endpoint: "001"
+    scenario_class: benign_admin_activity
+    objective_declared: false
+    expected_rule_ids: none
+    repetitions: 8
+    data_class: lab_held_out
+    scope_rule: 110210
+    construction: "add the test account to a non-privileged group"
+
+# Rules with no lab scenario (replay-only; out of the held-out lab scope by design):
+#   W02 (110010) no Office in lab; W05 (110040) Kerberos RC4 needs a domain controller.
+# These are reported as "not lab-exercisable", never as held-out misses.
+excluded_replay_only: [W02, W05]
+
+notes:
+  - "Each rule has one constructed positive; many rules will not reach N_r >= 5 in-scope
+    negatives, so per-rule precision/recall are expected to be INSUFFICIENT DATA for most
+    rules at this corpus size (PLAN §17). This is reported, not hidden."
+  - "Known-limitation scenarios (EV-W04, EV-W10, EV-L04) are pre-registered so the eval
+    exercises them honestly and records E=blocked or a collection_gap zero where that is
+    the real outcome, rather than omitting the rule."
+  - "A separate synthetic (author-aware) slice (eval/corpus/synthetic/) is reported
+    independently and is never described as held-out evidence."
