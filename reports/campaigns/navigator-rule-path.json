@@ -1,0 +1,146 @@
+{
+  "name": "DetectForge \u2014 rule-path validation (rule-level)",
+  "versions": {
+    "layer": "4.5",
+    "navigator": "4.9.1",
+    "attack": "16.1"
+  },
+  "domain": "enterprise-attack",
+  "description": "Per identifier, the fraction of its lab-exercisable rules that are rule-path validated. NOT ATT&CK technique coverage. PLAN \u00a716.3.",
+  "techniques": [
+    {
+      "techniqueID": "T1003.001",
+      "score": 0,
+      "color": "#eeeeee",
+      "comment": "W04: not validated",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1053.003",
+      "score": 100,
+      "color": "#2e7d32",
+      "comment": "L01: rule-path validated",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1053.005",
+      "score": 100,
+      "color": "#2e7d32",
+      "comment": "W07: rule-path validated",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1059",
+      "score": 0,
+      "color": "#eeeeee",
+      "comment": "W02: not validated",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1059.001",
+      "score": 100,
+      "color": "#2e7d32",
+      "comment": "W01: rule-path validated; W03: rule-path validated",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1059.004",
+      "score": 50,
+      "color": "#2e7d32",
+      "comment": "L04: not validated; L08: rule-path validated",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1070.001",
+      "score": 100,
+      "color": "#2e7d32",
+      "comment": "W08: rule-path validated",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1098.007",
+      "score": 100,
+      "color": "#2e7d32",
+      "comment": "L09: rule-path validated; W12: rule-path validated",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1110.001",
+      "score": 100,
+      "color": "#2e7d32",
+      "comment": "L05: rule-path validated; W11: rule-path validated",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1140",
+      "score": 100,
+      "color": "#2e7d32",
+      "comment": "W09: rule-path validated",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1218.010",
+      "score": 0,
+      "color": "#eeeeee",
+      "comment": "W10: not validated",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1543.002",
+      "score": 100,
+      "color": "#2e7d32",
+      "comment": "L07: rule-path validated",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1543.003",
+      "score": 100,
+      "color": "#2e7d32",
+      "comment": "W13: rule-path validated",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1547.001",
+      "score": 100,
+      "color": "#2e7d32",
+      "comment": "W06: rule-path validated",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1548.001",
+      "score": 100,
+      "color": "#2e7d32",
+      "comment": "L02: rule-path validated",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1548.003",
+      "score": 100,
+      "color": "#2e7d32",
+      "comment": "L03: rule-path validated",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1558.003",
+      "score": 0,
+      "color": "#eeeeee",
+      "comment": "W05: not validated",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1562.012",
+      "score": 100,
+      "color": "#2e7d32",
+      "comment": "L06: rule-path validated",
+      "enabled": true
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#eeeeee",
+      "#2e7d32"
+    ],
+    "minValue": 0,
+    "maxValue": 100
+  }
+}

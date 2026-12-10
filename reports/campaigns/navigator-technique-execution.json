@@ -1,0 +1,83 @@
+{
+  "name": "DetectForge \u2014 technique-execution (headline)",
+  "versions": {
+    "layer": "4.5",
+    "navigator": "4.9.1",
+    "attack": "16.1"
+  },
+  "domain": "enterprise-attack",
+  "description": "Scored identifiers coloured by measured technique-execution detection outcome (objective-achieved runs only). PLAN \u00a716.3.",
+  "techniques": [
+    {
+      "techniqueID": "T1053.003",
+      "score": 100,
+      "color": "#2e7d32",
+      "comment": "technique-execution: detected",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1053.005",
+      "score": 100,
+      "color": "#2e7d32",
+      "comment": "technique-execution: detected",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1059.001",
+      "score": 100,
+      "color": "#2e7d32",
+      "comment": "technique-execution: detected",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1059.004",
+      "score": 100,
+      "color": "#2e7d32",
+      "comment": "technique-execution: detected",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1098.007",
+      "score": 100,
+      "color": "#2e7d32",
+      "comment": "technique-execution: detected",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1110.001",
+      "score": 100,
+      "color": "#2e7d32",
+      "comment": "technique-execution: detected",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1140",
+      "score": 100,
+      "color": "#2e7d32",
+      "comment": "technique-execution: detected",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1543.002",
+      "score": 100,
+      "color": "#2e7d32",
+      "comment": "technique-execution: detected",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1547.001",
+      "score": 100,
+      "color": "#2e7d32",
+      "comment": "technique-execution: detected",
+      "enabled": true
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#eeeeee",
+      "#2e7d32"
+    ],
+    "minValue": 0,
+    "maxValue": 100
+  }
+}

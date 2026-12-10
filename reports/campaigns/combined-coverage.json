@@ -1,0 +1,98 @@
+{
+  "status": "measured",
+  "technique_execution": {
+    "label": "technique_execution_detection_coverage",
+    "numerator": 9,
+    "denominator": 9,
+    "expected_total": 9,
+    "detected_identifiers": [
+      "T1053.003",
+      "T1053.005",
+      "T1059.001",
+      "T1059.004",
+      "T1098.007",
+      "T1110.001",
+      "T1140",
+      "T1543.002",
+      "T1547.001"
+    ],
+    "executed_not_detected": []
+  },
+  "rule_path": {
+    "label": "rule_path_validation_coverage",
+    "numerator": 17,
+    "denominator": 18,
+    "expected_total": 20,
+    "rule_path_validated": [
+      "L01",
+      "L02",
+      "L03",
+      "L05",
+      "L06",
+      "L07",
+      "L08",
+      "L09",
+      "W01",
+      "W03",
+      "W06",
+      "W07",
+      "W08",
+      "W09",
+      "W11",
+      "W12",
+      "W13"
+    ],
+    "rule_path_ambiguous": [],
+    "rule_path_not_alerted": [
+      "L04"
+    ]
+  },
+  "mttd": {
+    "technique_simulation_mttd": {
+      "n": 12,
+      "median": 4.716,
+      "p90": 9.471,
+      "max": 25.592
+    },
+    "rule_path_latency_benign_safe_variant": {
+      "n": 4,
+      "median": 2.785,
+      "p90": 4.531,
+      "max": 4.761
+    },
+    "rule_path_latency_benign_admin_activity": {
+      "n": 1,
+      "median": 2.649,
+      "p90": 2.649,
+      "max": 2.649
+    },
+    "rule_path_latency_objective_unverified": {
+      "n": 0,
+      "median": null,
+      "p90": null,
+      "max": null
+    },
+    "clock_excluded_runs": 0
+  },
+  "precision": {
+    "counts": {
+      "TP": 8,
+      "benign_tp": 3,
+      "benign_tp_admin": 0,
+      "benign_tp_variant": 3,
+      "U": 0,
+      "FP": 0,
+      "fp_adversary_coincident": 0,
+      "unreviewed": 6,
+      "reviewed_total": 11,
+      "alerts_total": 17
+    },
+    "behavioural_precision": 1.0,
+    "actionability_precision_lower": 0.7273,
+    "actionability_precision_upper": 0.7273,
+    "relevance_share_of_correct_lower": 0.7273,
+    "relevance_share_of_correct_upper": 0.7273,
+    "review_completeness": 0.6471,
+    "partial": true
+  }
+}
