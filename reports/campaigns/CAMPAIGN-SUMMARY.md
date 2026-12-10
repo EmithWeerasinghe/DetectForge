@@ -14,6 +14,10 @@ Raw evidence (archives/alerts/runs) is kept local and un-committed under
 `D:\detectforge-lab\evidence-raw\HT-11\` and `…\HT-10\` (`archives.json`, `alerts.json`,
 `runs.jsonl`).
 
+A follow-on benign baseline (**HT-12**, §8) then ran 4 isolated benign-activity hours per
+endpoint for false-positive validation; its raw window exports are likewise kept local and
+un-committed under `…\HT-12-win\` and `…\HT-12-lin\`.
+
 ---
 
 ## 1. Headline coverage (combined)
@@ -194,7 +198,35 @@ Full reconcile narrative: `purple/gap-log.md`. Net state after reconcile:
 
 ---
 
-## 8. Committed artifacts
+## 8. Benign baseline (HT-12) — false-positive validation
+
+Source: `combined-coverage.json` → `baseline`. Two 4-hour benign-activity runs on the
+isolated endpoints (archiving on), one per endpoint, driving only read-mostly admin
+telemetry — no adversary behaviour. This is a **false-positive check**, kept separate from
+the campaign precision in §6 (the two are never merged).
+
+| run | endpoint (agent) | window (UTC) | cycles | archived events (agent) | DetectForge alerts (110000–110210) | workload FP |
+|---|---|---|---|---|---|---|
+| **HT-12-win** | df-win-ep (004) | 10:05:58 → 14:05:58 | 240 | 2667 | **0** | **0** |
+| **HT-12-lin** | df-lin-ep (001) | 15:32:23 → 19:32:23 | 240 | 3558 | 1 (see below) | **0** |
+
+- Drivers are deterministic and SHA-256-pinned: `Invoke-DFBaseline.ps1`
+  `F34FAA81…DF7721C6` (Windows, SYSTEM scheduled task `DF-Baseline`); `df-baseline.sh`
+  `F9E4BEF5…D94F1B5` (Linux, detached root — eth0/NAT down, only `lo` + host-only `eth1`,
+  no default route).
+- **HT-12-lin's single alert is `110150` (L03, level 5) at 15:32:23.925Z** — it fired on the
+  `sudo` (`vagrant → root`) used to **launch the harness itself** (`COMMAND=/bin/bash
+  /home/vagrant/lin-setup.sh`), not on the benign workload. That is a correct detection of a
+  benign admin action (`benign_tp_admin`), so the **workload false-positive count is 0** on
+  both endpoints. HT-12-win launched via a SYSTEM scheduled task, which emits no such event.
+- **Baseline workload false-positive rate = 0** over 8 isolated benign hours and 6225
+  archived agent events. Raw window exports (`archives.json`, `alerts.json`,
+  `df-baseline-activity.log`) are kept local and un-committed under
+  `D:\detectforge-lab\evidence-raw\HT-12-win\` and `…\HT-12-lin\`.
+
+---
+
+## 9. Committed artifacts
 
 ```
 reports/campaigns/
@@ -206,6 +238,15 @@ reports/campaigns/
   combined-coverage.json       consolidated coverage (drives the Navigator layers)
   navigator-technique-execution.json   headline ATT&CK layer (v16.1)
   navigator-rule-path.json              rule-path ATT&CK layer (v16.1)
-  CAMPAIGN-SUMMARY.md          this report
+  CAMPAIGN-SUMMARY.md          this report (incl. §8 HT-12 baseline)
 evidence/HT-10/replay-results.json      Linux replay verdicts
+purple/baseline/
+  Set-BaselineMarker.ps1       archiving-window marker (true-UTC, >=4.5 h floor, fail-closed)
+  Invoke-DFBaseline.ps1        Windows benign baseline driver (HT-12-win)
+  df-baseline.sh               Linux benign baseline driver (HT-12-lin)
+  README.md                    per-endpoint HT-12 procedure
 ```
+
+`combined-coverage.json` now carries a `baseline` block (HT-12 run metadata, driver SHA-256s,
+archived-event volumes and the FP = 0 result). HT-12 raw window exports stay local and
+un-committed (privacy-guard).

@@ -297,3 +297,54 @@ against the live manager and a GitHub remote; the baseline is `PENDING MEASUREME
   / `replay: unproven` — their version-specific `if_group` and the W08/W13 per-term anchors
   are pinned during the Phase 4 Windows campaign (HT-11). `tests/correlation/tiers.yaml`:
   W11 scenarios resolved to tier B (C5 → NA) since G1 native replay is not faithful.
+
+---
+
+## Phase 4 — Purple-team validation
+
+### 2026-12-10 — HT-11 + HT-10 campaigns, HT-13 review, consolidated report
+
+- **HT-11 (Windows, df-win-ep id 004) + HT-10 (Linux, df-lin-ep id 001)** ran live against the
+  isolated single-host lab with archiving on (11 + 9 = 20 runs). Consolidated report
+  `reports/campaigns/CAMPAIGN-SUMMARY.md`; metrics `combined-coverage.json` (scored vs ATT&CK
+  v16.1). Headline: **technique-execution 9/9** distinct identifiers (DoD ≥ 7/9), **rule-path
+  17/18** lab-exercisable rules (L04 the one documented `collection_gap`). Two Navigator layers
+  emitted. No post-reconcile detection gap remains.
+- **HT-13 (precision review, signed off 2026-12-10).** The 6 `window_attributes` alerts
+  (W08, W11, W12, L03, L05, L09) were human-reviewed → `behaviour = matches_definition`. Final
+  precision over all 17 campaign alerts: **behavioural 1.0** (TP 12, benign_tp 5, U 0, **FP 0**),
+  **actionability 12/17 = 0.71**, **review completeness 17/17 = 1.0**.
+
+### 2026-12-10 — HT-12 benign baseline (false-positive validation)
+
+- Two 4-hour benign-activity runs, one per endpoint, archiving on, no adversary behaviour;
+  deterministic SHA-256-pinned drivers in `purple/baseline/`. Marker set with true-UTC
+  `Set-BaselineMarker.ps1` (≥ 4.5 h floor, fail-closed); torn down each time with the marker
+  retired (`mv`) and `logall_json=no`.
+  - **HT-12-win** df-win-ep (004), SYSTEM task `DF-Baseline`, 10:05:58 → 14:05:58Z, 240 cycles,
+    **2667** archived agent events, driver `Invoke-DFBaseline.ps1` `F34FAA81…DF7721C6` —
+    **0** DetectForge alerts.
+  - **HT-12-lin** df-lin-ep (001), detached root (eth0/NAT down; only `lo` + host-only `eth1`,
+    no default route), 15:32:23 → 19:32:23Z, 240 cycles, **3558** archived agent events, driver
+    `df-baseline.sh` `F9E4BEF5…D94F1B5` — **1** DetectForge alert: `110150` (L03, L5) at
+    15:32:23.925Z, which fired on the launch-time `sudo` (vagrant→root) that started the harness
+    (`COMMAND=/bin/bash /home/vagrant/lin-setup.sh`) — a correct `benign_tp_admin` detection,
+    **not** a workload false positive.
+  - **Baseline workload FP rate = 0** over 8 isolated benign hours / 6225 archived agent events.
+    Recorded in `combined-coverage.json` → `baseline` and CAMPAIGN-SUMMARY §8. Raw window exports
+    kept local under `evidence-raw\HT-12-{win,lin}\` (privacy-guard; never committed).
+- **Operational note.** A mid-run host power event interrupted the first HT-12-lin attempt and
+  stopped Docker Desktop; the manager was restarted (auto-recovered healthy) and HT-12-lin was
+  relaunched clean from the `provisioned` snapshot. Only the second, complete run was scored —
+  the window was filtered strictly to agent 001 within 15:32:23–19:32:23Z, excluding the
+  interrupted attempt.
+
+### 2026-12-10 — Phase 4 complete; ruleset frozen for Phase 5
+
+- Phase 4 acceptance met (PLAN §19): coverage DoD passed, every run carries a full
+  E→(I→Dc→R)→D chain, privacy-guard clean, metrics regenerate from committed evidence. The
+  ruleset is unchanged since the campaign and is frozen for Phase 5: compiled ruleset SHA-256
+  `0f5c35302c54012c43997e4ee035d03aef8ae822e58ccffb9243f39eb8a5c4b2`
+  (`tests/golden/detectforge_rules.xml` == `build/wazuh/detectforge_rules.xml`), tagged
+  **`rules-v1.0`** on the Phase 4 completion commit. Phase 5 pre-registration and HT-14 sign-off
+  follow next; no held-out campaign has been run.

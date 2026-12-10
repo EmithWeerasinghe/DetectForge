@@ -94,5 +94,65 @@
     "relevance_share_of_correct_upper": 0.7059,
     "review_completeness": 1.0,
     "partial": false
+  },
+  "baseline": {
+    "label": "benign_baseline_false_positive_check",
+    "plan_ref": "PLAN §16.4",
+    "note": "8 isolated benign-activity hours across both endpoints (HT-12). Separate from the campaign precision above; never merged into it.",
+    "runs": [
+      {
+        "campaign_id": "HT-12-win",
+        "endpoint": "df-win-ep",
+        "os": "win",
+        "agent_id": "004",
+        "driver": "purple/baseline/Invoke-DFBaseline.ps1",
+        "driver_sha256": "F34FAA81F792064381F1B07C5C99EA5BC2F67475DAF51B26238927B1DF7721C6",
+        "launch": "SYSTEM scheduled task DF-Baseline",
+        "start_utc": "2026-12-10T10:05:58Z",
+        "end_utc": "2026-12-10T14:05:58Z",
+        "duration_hours": 4,
+        "cycles": 240,
+        "interval_seconds": 60,
+        "archived_events_agent": 2667,
+        "archived_events_window_total": 2727,
+        "detectforge_alerts": 0,
+        "false_positives": 0
+      },
+      {
+        "campaign_id": "HT-12-lin",
+        "endpoint": "df-lin-ep",
+        "os": "lin",
+        "agent_id": "001",
+        "driver": "purple/baseline/df-baseline.sh",
+        "driver_sha256": "F9E4BEF5A00F272EE00D20E06A89D1AF953D4026DB0BD8C7FB0AAB716D94F1B5",
+        "launch": "detached root process (setsid nohup); eth0/NAT down, lo + host-only eth1 only",
+        "start_utc": "2026-12-10T15:32:23Z",
+        "end_utc": "2026-12-10T19:32:23Z",
+        "duration_hours": 4,
+        "cycles": 240,
+        "interval_seconds": 60,
+        "archived_events_agent": 3558,
+        "detectforge_alerts": 1,
+        "detectforge_alerts_detail": [
+          {
+            "rule_id": "110150",
+            "level": 5,
+            "ts_utc": "2026-12-10T15:32:23.925Z",
+            "cause": "launch-time sudo (vagrant->root) invoking the baseline harness; not the benign workload",
+            "classification": "benign_tp_admin"
+          }
+        ],
+        "false_positives": 0
+      }
+    ],
+    "totals": {
+      "benign_hours": 8,
+      "archived_events_agent": 6225,
+      "detectforge_alerts": 1,
+      "benign_tp_admin": 1,
+      "false_positives": 0
+    },
+    "false_positive_rate": 0.0,
+    "interpretation": "Zero DetectForge rules (110000-110210) fired on the benign workload across both endpoints. The single Linux alert (110150) correctly detected the sudo used to launch the harness itself (benign admin), not a workload false positive."
   }
 }
