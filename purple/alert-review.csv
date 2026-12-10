@@ -3,16 +3,16 @@ alert_id,rule_id,run_id,df_id,behaviour,behaviour_source,relevance,relevance_sou
 1796891198.19937067,110020,20261210135629-1105276310,W03,matches_definition,marker_association,adversary_simulated,signed_off_scenario_class,auto,marker-associated to E=success threat_simulation run
 1796891211.20010417,110050,20261210135647-81335717,W06,matches_definition,marker_association,adversary_simulated,signed_off_scenario_class,auto,marker-associated to E=success threat_simulation run
 1796891217.20055620,110060,20261210135653-1940681232,W07,matches_definition,marker_association,adversary_simulated,signed_off_scenario_class,auto,marker-associated to E=success threat_simulation run
-1796891223.20121167,110071,20261210135700-342288002,W08,,,validation_variant,signed_off_scenario_class,,window_attributes association; behaviour pending HT-13 human review
+1796891223.20121167,110071,20261210135700-342288002,W08,matches_definition,human_review,validation_variant,signed_off_scenario_class,operator,HT-13 signoff; System EID104 DetectForgeTest channel cleared not Security; matches definition
 1796891232.20176996,110080,20261210135707-1361431496,W09,matches_definition,marker_association,adversary_simulated,signed_off_scenario_class,auto,marker-associated to E=success threat_simulation run
-1796891245.20278335,110101,20261210135721-1127882468,W11,,,adversary_simulated,signed_off_scenario_class,,window_attributes association; behaviour pending HT-13 human review
-1796891252.20356040,110110,20261210135728-8476624,W12,,,adversary_simulated,signed_off_scenario_class,,window_attributes association; behaviour pending HT-13 human review
+1796891245.20278335,110101,20261210135721-1127882468,W11,matches_definition,human_review,adversary_simulated,signed_off_scenario_class,operator,HT-13 signoff; 4625 failed-logon burst targetUser=dftest logonType2 src ::1; matches definition
+1796891252.20356040,110110,20261210135728-8476624,W12,matches_definition,human_review,adversary_simulated,signed_off_scenario_class,operator,HT-13 signoff; 4732 member added to Administrators S-1-5-32-544; matches definition
 1796891258.20475035,110120,20261210135734-1891845055,W13,matches_definition,marker_association,validation_variant,signed_off_scenario_class,auto,marker-associated to E=success benign_safe_variant run
 1796892868.20743158,110130,20261210085427-8367,L01,matches_definition,marker_association,adversary_simulated,signed_off_scenario_class,auto,marker-associated to E=success threat_simulation run
 1796892906.20747648,110140,20261210085505-19592,L02,matches_definition,marker_association,validation_variant,signed_off_scenario_class,auto,marker-associated to E=success benign_safe_variant run
-1796892910.20749640,110150,20261210085508-21192,L03,,,benign,signed_off_scenario_class,,window_attributes association; behaviour pending HT-13 human review
-1796892940.20756971,110171,20261210085515-12582,L05,,,adversary_simulated,signed_off_scenario_class,,window_attributes association; behaviour pending HT-13 human review
+1796892910.20749640,110150,20261210085508-21192,L03,matches_definition,human_review,benign,signed_off_scenario_class,operator,HT-13 signoff; sudo root to dftest COMMAND=/bin/bash --login -c true; matches definition
+1796892940.20756971,110171,20261210085515-12582,L05,matches_definition,human_review,adversary_simulated,signed_off_scenario_class,operator,HT-13 signoff; sshd failed-password burst dftest from 127.0.0.1; matches definition
 1796892946.20757973,110180,20261210085545-32251,L06,matches_definition,marker_association,validation_variant,signed_off_scenario_class,auto,marker-associated to E=success benign_safe_variant run
 1796892948.20760926,110190,20261210085548-8957,L07,matches_definition,marker_association,adversary_simulated,signed_off_scenario_class,auto,marker-associated to E=success threat_simulation run
 1796892952.20764813,110200,20261210085552-12175,L08,matches_definition,marker_association,adversary_simulated,signed_off_scenario_class,auto,marker-associated to E=success threat_simulation run
-1796892956.20767249,110210,20261210085555-30492,L09,,,adversary_simulated,signed_off_scenario_class,,window_attributes association; behaviour pending HT-13 human review
+1796892956.20767249,110210,20261210085555-30492,L09,matches_definition,human_review,adversary_simulated,signed_off_scenario_class,operator,HT-13 signoff; usermod add dftest to group sudo; matches definition

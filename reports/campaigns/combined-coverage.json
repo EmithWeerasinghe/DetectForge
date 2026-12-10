@@ -76,23 +76,23 @@
   },
   "precision": {
     "counts": {
-      "TP": 8,
-      "benign_tp": 3,
-      "benign_tp_admin": 0,
-      "benign_tp_variant": 3,
+      "TP": 12,
+      "benign_tp": 5,
+      "benign_tp_admin": 1,
+      "benign_tp_variant": 4,
       "U": 0,
       "FP": 0,
       "fp_adversary_coincident": 0,
-      "unreviewed": 6,
-      "reviewed_total": 11,
+      "unreviewed": 0,
+      "reviewed_total": 17,
       "alerts_total": 17
     },
     "behavioural_precision": 1.0,
-    "actionability_precision_lower": 0.7273,
-    "actionability_precision_upper": 0.7273,
-    "relevance_share_of_correct_lower": 0.7273,
-    "relevance_share_of_correct_upper": 0.7273,
-    "review_completeness": 0.6471,
-    "partial": true
+    "actionability_precision_lower": 0.7059,
+    "actionability_precision_upper": 0.7059,
+    "relevance_share_of_correct_lower": 0.7059,
+    "relevance_share_of_correct_upper": 0.7059,
+    "review_completeness": 1.0,
+    "partial": false
   }
 }

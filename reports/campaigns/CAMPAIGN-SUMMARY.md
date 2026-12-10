@@ -145,25 +145,29 @@ accumulation) and the L01 cron→journal path. A blended combined technique-simu
 
 ---
 
-## 6. Precision (combined, over all 17 alerts)
+## 6. Precision (combined, over all 17 alerts) — HT-13 complete
 
 Source: `combined-coverage.json` → `precision` (measured over the full
 `purple/alert-review.csv`). Behavioural and actionability precision are kept distinct
 (PLAN §16.4); FP is in every denominator; undetermined (U) is reported as bounds.
+**HT-13 signed off 2026-12-10** — the 6 `window_attributes` alerts were human-reviewed and
+all set `behaviour = matches_definition`, so review completeness is now **100 %**.
 
 | figure | value |
 |---|---|
-| behavioural precision | **1.0** (TP 8, benign_tp 3, U 0, **FP 0**) |
-| actionability precision | **8 / 11 = 0.73** (U 0 → lower = upper) |
-| relevance share of correct | 0.73 |
-| review completeness | **11 / 17 = 0.65 → PARTIAL** |
+| behavioural precision | **1.0** (TP 12, benign_tp 5, U 0, **FP 0**) |
+| actionability precision | **12 / 17 = 0.71** (U 0 → lower = upper) |
+| relevance share of correct | 0.71 |
+| review completeness | **17 / 17 = 1.0 → COMPLETE** |
 
-- TP = 8 (W01, W03, W06, W07, W09, L01, L07, L08).
-- benign_tp = 3, all `validation_variant` (W13, L02, L06).
-- **FP = 0** across both campaigns.
-- **6 UNREVIEWED** alerts (all `window_attributes` association) awaiting HT-13 human
-  sign-off: **W08, W11, W12, L03, L05, L09**. Their ground-truth `behaviour` labels are the
-  only thing holding review completeness below 1.0 — see §7 below / the HT-13 hand-off.
+- TP = 12 (W01, W03, W06, W07, W09, W11, W12, L01, L05, L07, L08, L09).
+- benign_tp = 5: `validation_variant` (W13, L02, L06, W08) + `benign_admin_activity` (L03).
+- **FP = 0** across both campaigns; **U = 0**; **0 UNREVIEWED**.
+- HT-13 sign-off (human review, 2026-12-10): **W08, W11, W12, L03, L05, L09** →
+  `behaviour = matches_definition`, each confirmed against the decoded event (System 104 on
+  the DetectForgeTest channel; 4625 burst for dftest; 4732 add to Administrators; sudo
+  root→dftest; sshd failed-password burst; usermod add dftest to sudo). Relevance was already
+  fixed by the signed-off scenario class (PLAN §16.4).
 
 ---
 
