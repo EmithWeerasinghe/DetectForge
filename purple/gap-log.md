@@ -80,7 +80,14 @@ per-term anchors keyed by EventID (emitter feature added in HT-11):
 
 Populated by metrics/correlate.py from committed chains. Each row: df_id, E, I, Dc, R, D,
 gap_class. Windows is `replayable:false` (G1), so R is `not_replayable` by declaration for
-every Windows run — never a logic/runtime claim.
+every Windows run — never a logic/runtime claim. Linux is `replayable:true` (G2): R comes
+from metrics/replay_runs.py replaying the captured event through the live logtest API.
+
+Association (HT-10/HT-11 refinement): the per-run marker is **globally unique**, so every
+record carrying it belongs to that run. Multiple records of one action (auditd emits several
+per event; a create+delete pair both carry the id) are one logical hit — `ingested`, not
+`ambiguous`. `ambiguous` is reserved for the **weak** `window_attributes` method (non-unique
+attributes, so >=2 in-window candidates are genuinely ambiguous).
 
 ### HT-11 — Windows campaign (2026-12-10, df-win-ep, archiving on)
 
@@ -90,17 +97,17 @@ every rule that executed its behaviour successfully also alerted. W04/W10 did no
 
 | df_id | E | I | Dc | R | D | gap_class | note |
 |---|---|---|---|---|---|---|---|
-| W01 | success | ambiguous | not_decoded | not_replayable | **alerted** (110000) | detected | marker_token = per-run base64 |
-| W03 | success | ambiguous | not_decoded | not_replayable | **alerted** (110020) | detected | downloader 4104; nonce objective met |
+| W01 | success | ingested | not_decoded | not_replayable | **alerted** (110000) | detected | marker_token = per-run base64 |
+| W03 | success | ingested | not_decoded | not_replayable | **alerted** (110020) | detected | downloader 4104; nonce objective met |
 | W04 | blocked | not_ingested | — | not_replayable | not_alerted | not_classified | E=blocked (handle variant not executed) |
-| W06 | success | ambiguous | not_decoded | not_replayable | **alerted** (110050) | detected | `\x5c+` + if_sid 92300 fix confirmed live |
-| W07 | success | ambiguous | not_decoded | not_replayable | **alerted** (110060) | detected | create+delete both carry run_id (→ I ambiguous) |
+| W06 | success | ingested | not_decoded | not_replayable | **alerted** (110050) | detected | `\x5c+` + if_sid 92300 fix confirmed live |
+| W07 | success | ingested | not_decoded | not_replayable | **alerted** (110060) | detected | schtasks create |
 | W08 | success | ingested | decoded | not_replayable | **alerted** (110071) | detected | System 104, if_sid 63104 |
-| W09 | success | ambiguous | not_decoded | not_replayable | **alerted** (110080) | detected | certutil -decode |
+| W09 | success | ingested | not_decoded | not_replayable | **alerted** (110080) | detected | certutil -decode |
 | W10 | blocked | ingested | not_decoded | not_replayable | not_alerted | not_classified | E=blocked; telemetry_collection_gap (above) |
-| W11 | success | ambiguous | not_decoded | not_replayable | **alerted** (110101) | detected | 8-logon burst (lockout disabled for clean run) |
+| W11 | success | ambiguous | not_decoded | not_replayable | **alerted** (110101) | detected | 8-logon burst (window_attributes, non-unique) |
 | W12 | success | ingested | decoded | not_replayable | **alerted** (110110) | detected | Security 4732, if_sid 60154 |
-| W13 | success | ambiguous | not_decoded | not_replayable | **alerted** (110120) | detected | sc.exe EID1 + 7045 siblings |
+| W13 | success | ingested | not_decoded | not_replayable | **alerted** (110120) | detected | sc.exe EID1 + 7045 siblings |
 
 Coverage (`reports/campaigns/HT-11-coverage.json`): technique-execution detection **6/6**
 Windows identifiers (T1059.001, T1547.001, T1053.005, T1140, T1110.001, T1098.007);
@@ -109,11 +116,47 @@ p90 **7.0 s**, max **9.96 s** (n=7). Behavioural precision **1.0** (TP=5, benign
 FP=0); actionability precision **5/6 = 0.83**; review completeness **6/9 = PARTIAL** — W08,
 W11, W12 (window_attributes association) are UNREVIEWED in `alert-review.csv`, awaiting HT-13.
 
-Notes: `I=ambiguous` on several detected rows is honest — the wrapper's create+delete pair
-both embed the run_id, so the raw-event ingestion stage sees two candidates; the detection
-verdict (single rule-specific alert) is unaffected. W04/W10 `E=blocked` are legitimate
-non-destructive outcomes (never disable Defender), not collection gaps.
+W11 `I=ambiguous` is honest: the 4625 burst is associated by `window_attributes`
+(targetUserName=dftest), which sees many in-window candidates. The detection verdict (the
+110101 frequency alert) is unaffected. W04/W10 `E=blocked` are legitimate non-destructive
+outcomes (never disable Defender), not collection gaps.
 
-### HT-10 — Linux campaign
+### HT-10 — Linux campaign (2026-12-10, df-lin-ep, isolated, archiving on)
 
-_Pending HT-10 execution (df-lin-ep)._
+Source: `reports/campaigns/HT-10-chains.json` (9 runs). df-lin-ep booted via vmrun and the NAT
+NIC brought down in-guest (no default route; only lo + host-only eth1 up; agent active).
+**8/9 detected**; L04 is the one documented lab-partial gap.
+
+| df_id | E | I | Dc | R | D | gap_class | note |
+|---|---|---|---|---|---|---|---|
+| L01 | success | ingested | decoded | **rule_matches** | **alerted** (110130) | detected | cron logger exec; replay-confirmed |
+| L02 | success | ingested | decoded | **rule_matches** | **alerted** (110140) | detected | setuid safe variant; replay-confirmed |
+| L03 | success | ambiguous | not_decoded | not_replayable | **alerted** (110150) | detected | sudo (window_attributes dstuser=dftest) |
+| L04 | success | not_ingested | — | not_replayable | not_alerted | **collection_gap** | `bash -c 'echo>/dev/tcp'` is a bash builtin → NO execve emitted (documented L04 lab-partial); rule is fixture/replay-validated |
+| L05 | success | ambiguous | not_decoded | not_replayable | **alerted** (110171) | detected | sshd burst (frequency; window_attributes srcip) |
+| L06 | success | ingested | decoded | rule_no_match | **alerted** (110180) | detected | audit tamper; single-event replay hit built-in 80700 in isolation, but fires 110180 live |
+| L07 | success | ingested | decoded | **rule_matches** | **alerted** (110190) | detected | systemd unit enable; replay-confirmed |
+| L08 | success | ingested | not_decoded | not_replayable | **alerted** (110200) | detected | CGI www-data; marker also in web-accesslog (replay decoder mismatch) |
+| L09 | success | ambiguous | not_decoded | not_replayable | **alerted** (110210) | detected | usermod (window_attributes dstuser=dftest) |
+
+Coverage (`reports/campaigns/HT-10-coverage.json`): technique-execution detection **5/5**
+Linux identifiers (T1053.003, T1543.002, T1059.004, T1110.001, T1098.007); rule-path validation
+**8/9** Linux rules (L04 = collection_gap); technique-simulation MTTD median **1.63 s**, p90
+**16.0 s**, max **25.6 s** (n=5; L01's cron/journal path dominates the tail). Linux replay
+independently confirmed **R=rule_matches** for L01, L02, L07.
+
+**Combined (HT-11 + HT-10): technique-execution detection 9/9** distinct technique-executable
+identifiers (exceeds the ≥7/9 DoD target); rule-path validation 17/18 lab-exercisable rules
+with an E=success run (L04 the sole non-alert); 18/20 lab-exercisable rules reached E=success
+(W04/W10 Defender/launcher-blocked). 6 UNREVIEWED window_attributes alerts (W08/W11/W12/L03/
+L05/L09) await HT-13.
+
+### L04 — reverse-shell pattern — `collection_gap` (documented lab-partial)
+`bash -c 'echo DF-<id> > /dev/tcp/127.0.0.1/4444'`: the `/dev/tcp` redirection and `echo` are
+bash **builtins**, so no `execve` is emitted for the technique — only the `nc -l` listener
+execve appears (correctly unmatched, not a reverse shell). The rule logic is validated by
+fixtures/replay; the live safe variant cannot produce the matching execve on this sensor. This
+is the plan's declared L04 limitation ("no execve when used inside a running shell"), not a
+logic defect. A test-harness note: an earlier `python3` emit() call leaked the marker into
+audited argv and false-associated L04; emit() was rewritten in pure bash so no marker reaches
+any audited execve.

@@ -50,9 +50,25 @@ class AssociationTests(unittest.TestCase):
         self.assertIsNone(cand)
         self.assertFalse(amb)
 
-    def test_marker_ambiguous(self):
-        evs = [sysmon_event("DF-R1 a"), sysmon_event("DF-R1 b")]
+    def test_marker_multiple_same_run_is_not_ambiguous(self):
+        # The per-run marker is globally unique, so multiple records carrying it (auditd
+        # emits several per action) are ONE logical hit, not ambiguous. Earliest wins.
+        evs = [
+            dict(sysmon_event("DF-R1 a"), timestamp="2026-12-10T09:00:05Z"),
+            dict(sysmon_event("DF-R1 b"), timestamp="2026-12-10T09:00:02Z"),
+        ]
         cand, amb = C.associate(evs, W01_SPEC, "DF-R1")
+        self.assertFalse(amb)
+        self.assertEqual(C._get(cand, "win.eventdata.commandLine"), "DF-R1 b")  # earliest
+
+    def test_window_attributes_ambiguous(self):
+        # Weak association: non-unique attributes with >=2 candidates IS ambiguous.
+        a = {
+            "data": {
+                "win": {"system": {"eventID": "4625"}, "eventdata": {"targetUserName": "dftest"}}
+            }
+        }
+        cand, amb = C.associate([a, dict(a)], W11_SPEC, "DF-R9")
         self.assertIsNone(cand)
         self.assertTrue(amb)
 

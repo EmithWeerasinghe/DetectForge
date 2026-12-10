@@ -339,10 +339,12 @@ rules:
   L03:
     rule_ids: [110150]
     expected_decoder: sudo
-    required_fields: [data.srcuser]
+    required_fields: [data.dstuser]
     marker_location: none
     association: window_attributes
-    attributes: {data.srcuser: "dftest"}
+    # The wrapper runs `sudo -u dftest -i` from root, so the sudo record is
+    # srcuser=root, dstuser=dftest; associate on the target user (dstuser).
+    attributes: {data.dstuser: "dftest"}
     ingestion_window_s: 60
     detection_window_s: 120
     replayable: true

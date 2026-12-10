@@ -8,3 +8,11 @@ alert_id,rule_id,run_id,df_id,behaviour,behaviour_source,relevance,relevance_sou
 1796891245.20278335,110101,20261210135721-1127882468,W11,,,adversary_simulated,signed_off_scenario_class,,window_attributes association; behaviour pending HT-13 human review
 1796891252.20356040,110110,20261210135728-8476624,W12,,,adversary_simulated,signed_off_scenario_class,,window_attributes association; behaviour pending HT-13 human review
 1796891258.20475035,110120,20261210135734-1891845055,W13,matches_definition,marker_association,validation_variant,signed_off_scenario_class,auto,marker-associated to E=success benign_safe_variant run
+1796892868.20743158,110130,20261210085427-8367,L01,matches_definition,marker_association,adversary_simulated,signed_off_scenario_class,auto,marker-associated to E=success threat_simulation run
+1796892906.20747648,110140,20261210085505-19592,L02,matches_definition,marker_association,validation_variant,signed_off_scenario_class,auto,marker-associated to E=success benign_safe_variant run
+1796892910.20749640,110150,20261210085508-21192,L03,,,benign,signed_off_scenario_class,,window_attributes association; behaviour pending HT-13 human review
+1796892940.20756971,110171,20261210085515-12582,L05,,,adversary_simulated,signed_off_scenario_class,,window_attributes association; behaviour pending HT-13 human review
+1796892946.20757973,110180,20261210085545-32251,L06,matches_definition,marker_association,validation_variant,signed_off_scenario_class,auto,marker-associated to E=success benign_safe_variant run
+1796892948.20760926,110190,20261210085548-8957,L07,matches_definition,marker_association,adversary_simulated,signed_off_scenario_class,auto,marker-associated to E=success threat_simulation run
+1796892952.20764813,110200,20261210085552-12175,L08,matches_definition,marker_association,adversary_simulated,signed_off_scenario_class,auto,marker-associated to E=success threat_simulation run
+1796892956.20767249,110210,20261210085555-30492,L09,,,adversary_simulated,signed_off_scenario_class,,window_attributes association; behaviour pending HT-13 human review

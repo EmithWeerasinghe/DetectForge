@@ -128,15 +128,23 @@ def _attr_candidates(events: list[dict], spec: dict) -> list[dict]:
 
 
 def associate(events: list[dict], spec: dict, marker: str) -> tuple[dict | None, bool]:
-    """Return (candidate, ambiguous). Exactly one candidate is required; 0 -> None,
-    >=2 -> ambiguous (PLAN §16.2). window_attributes association is only valid under
-    enforced run spacing (the scheduler guarantees it; not re-checked here)."""
+    """Return (candidate, ambiguous). (PLAN §16.2)
+
+    marker (strong): the per-run marker is globally unique, so EVERY matching record
+    belongs to this run. Multiple records of one run (auditd emits several per action;
+    a wrapper's create+delete both carry the id) are one logical hit, never ambiguous —
+    we return the earliest by timestamp as the representative (so MTTD is time-to-first).
+
+    window_attributes (weak): attributes are not run-unique, so a single candidate is
+    required and >=2 is genuinely ambiguous (valid only under the scheduler's run spacing)."""
     method = spec.get("association", "marker")
-    cands = (
-        _marker_candidates(events, spec, marker)
-        if method == "marker"
-        else _attr_candidates(events, spec)
-    )
+    if method == "marker":
+        cands = _marker_candidates(events, spec, marker)
+        if not cands:
+            return None, False
+        earliest = min(cands, key=lambda e: (_parse_ts(_get(e, "timestamp")) or float("inf")))
+        return earliest, False
+    cands = _attr_candidates(events, spec)
     if len(cands) == 1:
         return cands[0], False
     if len(cands) >= 2:
@@ -359,6 +367,11 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="DetectForge evidence-chain correlation (PLAN §16.1)")
     ap.add_argument("campaign", help="campaign id under %DF_LAB_DIR%/evidence-raw/")
     ap.add_argument("--out", help="write sanitised chain results JSON here", default=None)
+    ap.add_argument(
+        "--replay",
+        help="merge R from a replay_runs.py results JSON (evidence/<campaign>/replay-results.json)",
+        default=None,
+    )
     args = ap.parse_args(argv)
     lab_dir = os.environ.get("DF_LAB_DIR")
     if not lab_dir:
@@ -368,7 +381,11 @@ def main(argv: list[str] | None = None) -> int:
     if not campaign_dir.exists():
         print(f"campaign dir not found: {campaign_dir}", file=sys.stderr)
         return 2
-    results = correlate_campaign(campaign_dir, load_spec())
+    replay_by_run = None
+    if args.replay:
+        rp = json.loads(Path(args.replay).read_text(encoding="utf-8"))
+        replay_by_run = {str(r.get("run_id")): r.get("R") for r in rp.get("runs", []) if r.get("R")}
+    results = correlate_campaign(campaign_dir, load_spec(), replay_by_run)
     payload = {"campaign": args.campaign, "runs": [asdict(r) for r in results]}
     if args.out:
         Path(args.out).write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")

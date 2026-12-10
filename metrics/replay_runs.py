@@ -26,6 +26,9 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import correlate as _C  # noqa: E402  (shared, tested association + windowing)
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE_SPEC = REPO_ROOT / "purple" / "evidence-spec.yaml"
 
@@ -157,19 +160,26 @@ def main(argv: list[str] | None = None) -> int:
         spec = spec_rules.get(str(run.get("df_id", "")))
         if spec is None or not spec.get("replayable", False):
             continue  # Windows / non-lab rules: not_replayable by declaration
-        marker = run.get("marker") or f"DF-{run.get('run_id', '')}"
-        loc = spec.get("marker_location")
-        cands = [a for a in archives if loc and loc != "none" and marker in str(_get(a, loc) or "")]
-        if len(cands) != 1:
+        # Associate the raw event with the SAME tested logic correlate uses: a unique
+        # marker matches this run however many records carry it (auditd emits several per
+        # action); window_attributes needs a single in-window candidate. Windowed first.
+        marker = (
+            str(run.get("marker_token") or "").strip()
+            or str(run.get("run_id") or "").strip()
+            or (run.get("marker") or "")
+        )
+        start_epoch = _C._parse_ts(run.get("start_utc"))
+        win = _C._within_window(archives, start_epoch, spec.get("ingestion_window_s"))
+        arch_ev, ambiguous = _C.associate(win, spec, marker)
+        if arch_ev is None:
             results.append(
                 {
                     "run_id": run.get("run_id"),
                     "R": "not_replayable",
-                    "reason": f"association not unique ({len(cands)} candidates)",
+                    "reason": "ambiguous association" if ambiguous else "no candidate event",
                 }
             )
             continue
-        arch_ev = cands[0]
         logs = reconstruct(arch_ev, archives, spec)
         if not logs:
             results.append(

@@ -21,8 +21,6 @@ RUNS="${DF_RUNS:-./runs.jsonl}"
 START_UTC="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 E="unknown"; OBJ_DECLARED="false"; OBJ_VERIFIED="false"; CLEANUP="n/a"; SC="threat_simulation"
 
-json_escape() { printf '%s' "$1" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))'; }
-
 # --- isolation check (read-only; PLAN §8.1): refuse if a default route exists ---
 ISO_OK="true"
 if ip route show default 2>/dev/null | grep -q .; then ISO_OK="false"; fi
@@ -30,22 +28,20 @@ if ip route show default 2>/dev/null | grep -q .; then ISO_OK="false"; fi
 # --- clock offset vs manager (best-effort; 0 if unavailable) ---
 CLOCK_OFF="0"
 
+# emit() writes the run JSONL in pure bash (printf), with NO python3/argv.
+# Rationale (HT-10): a python3 emit call passed $MARKER as argv, which auditd's
+# EXECVE rule captured on the audited host — leaking the per-run marker into
+# telemetry and false-associating runs (e.g. L04, whose real event emits no
+# execve). All record fields are controlled (no quotes/backslashes), so a bash
+# JSON line is safe and leaves no marker in any audited argv.
 emit() {
-  python3 - "$RUNS" "$RUN_ID" "$DF_ID" "$MARKER" "$START_UTC" "$E" "$OBJ_DECLARED" \
-    "$OBJ_VERIFIED" "$SC" "$CLEANUP" "$ISO_OK" "$CLOCK_OFF" <<'PY'
-import json, sys
-(runs, rid, df, marker, start, e, decl, ver, sc, cleanup, iso, clk) = sys.argv[1:13]
-rec = {
-    "run_id": rid, "df_id": df, "marker": marker, "start_utc": start,
-    "E": e, "scenario_class": sc,
-    "technique_objective_declared": decl == "true",
-    "technique_objective_verified": ver == "true",
-    "cleanup": cleanup, "isolation_ok": iso == "true", "clock_offset_s": float(clk),
-}
-with open(runs, "a", encoding="utf-8") as fh:
-    fh.write(json.dumps(rec) + "\n")
-print(f"{df} run {rid}: E={e} objective_verified={ver} isolation_ok={iso}")
-PY
+  local decl ver iso
+  [ "$OBJ_DECLARED" = "true" ] && decl=true || decl=false
+  [ "$OBJ_VERIFIED" = "true" ] && ver=true || ver=false
+  [ "$ISO_OK" = "true" ] && iso=true || iso=false
+  printf '{"run_id":"%s","df_id":"%s","marker":"%s","start_utc":"%s","E":"%s","scenario_class":"%s","technique_objective_declared":%s,"technique_objective_verified":%s,"cleanup":"%s","isolation_ok":%s,"clock_offset_s":%s}\n' \
+    "$RUN_ID" "$DF_ID" "$MARKER" "$START_UTC" "$E" "$SC" "$decl" "$ver" "$CLEANUP" "$iso" "$CLOCK_OFF" >> "$RUNS"
+  echo "$DF_ID run $RUN_ID: E=$E objective_verified=$OBJ_VERIFIED isolation_ok=$ISO_OK"
 }
 trap emit EXIT
 
