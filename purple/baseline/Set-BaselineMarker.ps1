@@ -46,7 +46,11 @@ if (Test-Path $envMain)   { $composeArgs += @("--env-file", $envMain) }
 $composeArgs += @("--env-file", $envImages, "-f", $composeFile)
 
 if (-not $CampaignId) { $CampaignId = "HT-12-$Os-" + (Get-Date -Format "yyyyMMdd") }
-$now    = [int][double]::Parse((Get-Date -UFormat %s))
+# Use a true UTC epoch. NOTE: `Get-Date -UFormat %s` is broken on Windows PowerShell 5.1
+# (it returns local-time-as-epoch, so in a non-UTC zone the marker expiry is skewed by the
+# UTC offset). DateTimeOffset.UtcNow.ToUnixTimeSeconds() is correct and matches the manager
+# container's `date -u +%s` clock, which is what df-archive-guard compares against.
+$now    = [int][DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
 $expiry = $now + $WindowSeconds
 $expiryUtc = [DateTimeOffset]::FromUnixTimeSeconds($expiry).UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ")
 
