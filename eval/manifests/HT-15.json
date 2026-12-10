@@ -1,0 +1,3708 @@
+{
+  "campaign_id": "HT-15",
+  "prereg_commit": "20b735cd7c7e588e39d4a09420a187458a1e7a75",
+  "ruleset_tag": "rules-v1.0",
+  "generated_utc": "2026-12-11T01:36:01+05:30",
+  "files": [
+    {
+      "name": "HT-15-lin/alerts.json",
+      "size": 314049,
+      "sha256": "afa6934d465de1716bf282dc6ba998021dfaf1d32bab3b0ff5b2c908a0515f01"
+    },
+    {
+      "name": "HT-15-lin/archives.json",
+      "size": 7391280,
+      "sha256": "ba415ae33045604587a41909a1d5be859414d37ffbd7879a91f1fa76b0dba919"
+    },
+    {
+      "name": "HT-15-win/alerts.json",
+      "size": 2263109,
+      "sha256": "7bca06068de623be12178b71353161fe9139612870b3b3de7b005ab7bb1a5896"
+    },
+    {
+      "name": "HT-15-win/archives.json",
+      "size": 32467310,
+      "sha256": "e54fd823f579448b4d126548ce14ab6c87c13491a51a37cdbfcb5d02d19b0a3c"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "628491b629f03a9b59735b5def94aaa3b8da69e3375bfa0ca53252612006842c",
+      "run_id": "EV-W01-r1-015640-212028410",
+      "ev_id": "EV-W01",
+      "df_id": "W01",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110000
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "token",
+      "os": null
+    },
+    {
+      "event_id": "473fe4953858e0c5ceb30cce6c77c5007fc28c9a2c935791f85d5798eadc73e9",
+      "run_id": "EV-W01-r2-015643-818166761",
+      "ev_id": "EV-W01",
+      "df_id": "W01",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110000
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "token",
+      "os": null
+    },
+    {
+      "event_id": "d19c5e516000e2056ffd570ddef48d082a9af5f2159556b0e92f7742b09aa5c7",
+      "run_id": "EV-W01-r3-015645-1566198453",
+      "ev_id": "EV-W01",
+      "df_id": "W01",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110000
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "token",
+      "os": null
+    },
+    {
+      "event_id": "7ec090f55e11a8e30d99f92c8373eacc7c7f494651f882c6187743ed6b01fbd8",
+      "run_id": "EV-W01-r4-015647-555443141",
+      "ev_id": "EV-W01",
+      "df_id": "W01",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110000
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "token",
+      "os": null
+    },
+    {
+      "event_id": "c4db3888ef1d9626caf9047e518a96965920ea7553110433f7b0b036b1a6104e",
+      "run_id": "EV-W01-r5-015650-1059909412",
+      "ev_id": "EV-W01",
+      "df_id": "W01",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110000
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "token",
+      "os": null
+    },
+    {
+      "event_id": "bce50e7022a23367aaa8cf6008904bbeecc78b0cdda1952d70251e652011859b",
+      "run_id": "EV-W01-r6-015652-1146487375",
+      "ev_id": "EV-W01",
+      "df_id": "W01",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110000
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "token",
+      "os": null
+    },
+    {
+      "event_id": "6f2192c346cff6bda6500a1bc6d23075459c69d31a72269f7213af757e2e741e",
+      "run_id": "EV-W01-r7-015654-1791533397",
+      "ev_id": "EV-W01",
+      "df_id": "W01",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110000
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "token",
+      "os": null
+    },
+    {
+      "event_id": "60ec1b9ecf35a99a7a9205fadb755d20f3341e1c7d65692bfe1f831215f4b5e8",
+      "run_id": "EV-W01-r8-015657-204685968",
+      "ev_id": "EV-W01",
+      "df_id": "W01",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110000
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "token",
+      "os": null
+    },
+    {
+      "event_id": "ca95d4c5f75114b5468ff58648cf497ce51b16e37724741d189abf54f528ac98",
+      "run_id": "EV-W03-r1-015659-774377942",
+      "ev_id": "EV-W03",
+      "df_id": "W03",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110020
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "3651501592e0787dd8357db14821085c6814c6c7584c58a4683e4a66ffb9f946",
+      "run_id": "EV-W03-r2-015709-525271255",
+      "ev_id": "EV-W03",
+      "df_id": "W03",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110020
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "55aaefc8c7732f8ffdbe3a11e60ae59ac145fc689ed5bce66f053de602b18792",
+      "run_id": "EV-W03-r3-015714-668532495",
+      "ev_id": "EV-W03",
+      "df_id": "W03",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110020
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "4306e0d43a58911775394d3f3cfecc2d3c98119cf5ce314ce7dbb7d8d7acade7",
+      "run_id": "EV-W03-r4-015720-994622581",
+      "ev_id": "EV-W03",
+      "df_id": "W03",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110020
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "6bad66a862ae0af37329325ff3234705e8f944ae7d41e347d31a657602752f90",
+      "run_id": "EV-W03-r5-015725-321779096",
+      "ev_id": "EV-W03",
+      "df_id": "W03",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110020
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "a7617d1b9891375b789554137e04c4f3ca56c9ef3be98205e5c42748788788dc",
+      "run_id": "EV-W03-r6-015730-921313417",
+      "ev_id": "EV-W03",
+      "df_id": "W03",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110020
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "5a5680042b2e2d7f7c60d0f70c5c0716a6967227ffd365c677327e0adad31c81",
+      "run_id": "EV-W03-r7-015735-1033768262",
+      "ev_id": "EV-W03",
+      "df_id": "W03",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110020
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "03a7f7f34782774cff287fb02fb5043b5f16f302649bbe65a95e2bd1a93e295b",
+      "run_id": "EV-W03-r8-015746-1101961576",
+      "ev_id": "EV-W03",
+      "df_id": "W03",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110020
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "02800f9ef942be79f5535236b229b31d7e80f730f1c246c67abbf9e820d684ab",
+      "run_id": "EV-W04-r1-015751-991958842",
+      "ev_id": "EV-W04",
+      "df_id": "W04",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110030
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "blocked",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "d2754c01d72c628f68d26f5641307de79a776d7ea4b481d8e5753337b207edd4",
+      "run_id": "EV-W04-r2-015752-138339345",
+      "ev_id": "EV-W04",
+      "df_id": "W04",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110030
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "blocked",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "80fadf26dcf148aced5123f6bd3caf17d7ced40b51171374213ec08379085fac",
+      "run_id": "EV-W04-r3-015753-1010849681",
+      "ev_id": "EV-W04",
+      "df_id": "W04",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110030
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "blocked",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "0cc45abe024804630523e2e6fbe18366650fb60345ff001f04764391ff22fb26",
+      "run_id": "EV-W04-r4-015754-761407836",
+      "ev_id": "EV-W04",
+      "df_id": "W04",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110030
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "blocked",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "cd3079e2de0c551dd9d101ef9138ed7cb32e564d805ca2f45277a945693b27f3",
+      "run_id": "EV-W04-r5-015754-1287511958",
+      "ev_id": "EV-W04",
+      "df_id": "W04",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110030
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "blocked",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "ed6d29ad705f307e4735406a9192dcc19a29a292cfa85a335a010fb96c10f207",
+      "run_id": "EV-W04-r6-015755-1344625728",
+      "ev_id": "EV-W04",
+      "df_id": "W04",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110030
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "blocked",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "8294e87d4e10fa21dbff85962f7bcbbb640712bcc3dc17af98964589bc827f72",
+      "run_id": "EV-W04-r7-015756-86067647",
+      "ev_id": "EV-W04",
+      "df_id": "W04",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110030
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "blocked",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "6f2b248dea6dcc18583e493d7f85ed00baef06c3a7755d78a560f6ef81c7e3db",
+      "run_id": "EV-W04-r8-015757-1417843827",
+      "ev_id": "EV-W04",
+      "df_id": "W04",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110030
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "blocked",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "469269a0fa2f445c9e5f0431716c29b2cc41ffa4c17227e985bdf772d8f93cb8",
+      "run_id": "EV-W06-r1-015758-1053874508",
+      "ev_id": "EV-W06",
+      "df_id": "W06",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110050
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "bfba5153f57ca96ac78177642b648383603dd0b4e13de7bfa8abfe060a876a5b",
+      "run_id": "EV-W06-r2-015759-594515096",
+      "ev_id": "EV-W06",
+      "df_id": "W06",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110050
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "0015b7f7f42c62aa521efc929b2a02644c5499674d320cfb069c0de7c8848d6b",
+      "run_id": "EV-W06-r3-015800-1812022526",
+      "ev_id": "EV-W06",
+      "df_id": "W06",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110050
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "55c6a03118b12008a7b56e7cd751e444947aa9e92693393efe6003dcbf89298e",
+      "run_id": "EV-W06-r4-015800-144378968",
+      "ev_id": "EV-W06",
+      "df_id": "W06",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110050
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "aaa464fe318fbfb08b92ed7c7e82ea670ca906759cb29e30de6f2f8fc3db8db5",
+      "run_id": "EV-W06-r5-015801-1448840172",
+      "ev_id": "EV-W06",
+      "df_id": "W06",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110050
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "7881062e76d8d2a06408e2cce06c8159ef6d86c1e5ce41f1a3c05d32cb268c32",
+      "run_id": "EV-W06-r6-015802-1081684180",
+      "ev_id": "EV-W06",
+      "df_id": "W06",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110050
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "aac08fdd6f6aeadee072f26a8e7cdae33dd46c5d119000cafb77e2a9d0d70d55",
+      "run_id": "EV-W06-r7-015803-676821733",
+      "ev_id": "EV-W06",
+      "df_id": "W06",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110050
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "bbd3a66a8cc4e213d4a3d49346eac19dfa1293047e57f1d6164a9445fdc3233b",
+      "run_id": "EV-W06-r8-015804-1584370060",
+      "ev_id": "EV-W06",
+      "df_id": "W06",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110050
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "5a5db8978e87ae057518acd6aba42f7603203f01c2276b6bc2efd35cea78190a",
+      "run_id": "EV-W07-r1-015805-1601103174",
+      "ev_id": "EV-W07",
+      "df_id": "W07",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110060
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "22d61aaafdc8cdedb9b97a0ca09f0550e827af9b1278ab3bb004084a72a261df",
+      "run_id": "EV-W07-r2-015807-241287443",
+      "ev_id": "EV-W07",
+      "df_id": "W07",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110060
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "40941750ea5f228f44121075eec52cc33c0a5f6eab97e0ab4879e6eb61d76428",
+      "run_id": "EV-W07-r3-015809-925897271",
+      "ev_id": "EV-W07",
+      "df_id": "W07",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110060
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "4ec0cd4e9091b162e78d8dded0d75bff42bae67ad9824af56a231eb24df7efd6",
+      "run_id": "EV-W07-r4-015811-64727864",
+      "ev_id": "EV-W07",
+      "df_id": "W07",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110060
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "905810f693e10454c59e6c1593d9a80e70fb77dc9baa9c8c2f7bb7bc3774f719",
+      "run_id": "EV-W07-r5-015813-121652620",
+      "ev_id": "EV-W07",
+      "df_id": "W07",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110060
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "c28bba650d37a648bc04e74185e7ecec4b2310c258ff840d8e47c72436dba50e",
+      "run_id": "EV-W07-r6-015815-479994306",
+      "ev_id": "EV-W07",
+      "df_id": "W07",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110060
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "c176f4f0ded7341ce806e146fe5b212709b2e78cb419049b1250f2da69d072e5",
+      "run_id": "EV-W07-r7-015817-1221800580",
+      "ev_id": "EV-W07",
+      "df_id": "W07",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110060
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "78caa1822197ed384b0db421fcf6995c7eb3d38b22f64ba0f8adc149ded84123",
+      "run_id": "EV-W07-r8-015819-207043871",
+      "ev_id": "EV-W07",
+      "df_id": "W07",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110060
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "f349e77145029142ad5e78f85f4f3516c7ac3cad8faa956ca21761cad199740a",
+      "run_id": "EV-W08-r1-015820-2003140466",
+      "ev_id": "EV-W08",
+      "df_id": "W08",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110070,
+        110071
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "70481d311f4d6a83f33b47b05890b702d174533b7cc6232991e05a55c204d009",
+      "run_id": "EV-W08-r2-015821-262915598",
+      "ev_id": "EV-W08",
+      "df_id": "W08",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110070,
+        110071
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "a729f397c9a8c0d046870a66b6761a64ff00f13860cad6f9608d5a5f0b9e2971",
+      "run_id": "EV-W08-r3-015822-1922586632",
+      "ev_id": "EV-W08",
+      "df_id": "W08",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110070,
+        110071
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "0c92d82134d4aa839342d4afa7bb5be738780ef05a7c8f3c02380c4a3366f1a7",
+      "run_id": "EV-W08-r4-015823-141718746",
+      "ev_id": "EV-W08",
+      "df_id": "W08",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110070,
+        110071
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "bea34bbed075e2bf1f1aa671a7c940c237cae09e00846caf8b3c8fc332d0befb",
+      "run_id": "EV-W08-r5-015824-1417427560",
+      "ev_id": "EV-W08",
+      "df_id": "W08",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110070,
+        110071
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "ce5c4e09629d98c7c50e5ebced734ebc1bdcf415ff2968f604f017343284128a",
+      "run_id": "EV-W08-r6-015825-654569060",
+      "ev_id": "EV-W08",
+      "df_id": "W08",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110070,
+        110071
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "a10bc600dfa1d2ada25d0becaeb44cd7c537d90b403e35f3601f50917363ca57",
+      "run_id": "EV-W08-r7-015826-907552895",
+      "ev_id": "EV-W08",
+      "df_id": "W08",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110070,
+        110071
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "3b40e03a9ca4a297279de67f8a46daec777709965763cbcfd03b9e5d8a40a3f0",
+      "run_id": "EV-W08-r8-015827-1178527183",
+      "ev_id": "EV-W08",
+      "df_id": "W08",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110070,
+        110071
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "bfc730f867ee9ccd7a694860d763deef68701eb00df88e6cf1fe358d40ef630e",
+      "run_id": "EV-W09-r1-015828-618975080",
+      "ev_id": "EV-W09",
+      "df_id": "W09",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110080
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "1a21da5ee3f8906ae3f167830240185ba0ce9e43ddeaea8d1476fedd825d0ac2",
+      "run_id": "EV-W09-r2-015830-414274120",
+      "ev_id": "EV-W09",
+      "df_id": "W09",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110080
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "11806d5128dbffd263f886bf0338d3482f56648a285fe14135fee595c92c8b61",
+      "run_id": "EV-W09-r3-015831-1222054687",
+      "ev_id": "EV-W09",
+      "df_id": "W09",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110080
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "5d1912b225459a5aa7377e516e83c72a8a00a3b95327883adfcd96c768dfeb5a",
+      "run_id": "EV-W09-r4-015832-719513756",
+      "ev_id": "EV-W09",
+      "df_id": "W09",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110080
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "5779f87d4e294f990327f14f553d6f431f7884a0838eb75adf6e8b7bd6019d69",
+      "run_id": "EV-W09-r5-015833-1930281202",
+      "ev_id": "EV-W09",
+      "df_id": "W09",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110080
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "33375c69f78db21b0fba5d4eb612cceb232522fa716f2a71ea55063edb72d084",
+      "run_id": "EV-W09-r6-015834-1157118158",
+      "ev_id": "EV-W09",
+      "df_id": "W09",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110080
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "af8718a507b98af3f21ef24688536e8989e9787a7c9f6450f4478758bb114f40",
+      "run_id": "EV-W09-r7-015835-108560840",
+      "ev_id": "EV-W09",
+      "df_id": "W09",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110080
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "6a55de6d9db34ea61f1aeef5de7ab930f4316048039eeaec3983ab846cb285eb",
+      "run_id": "EV-W09-r8-015836-802721096",
+      "ev_id": "EV-W09",
+      "df_id": "W09",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110080
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "d203aa5bbb68318b9fdd8bd58d59977bb68da3a011f21ab44736f68c92a9a30d",
+      "run_id": "EV-W10-r1-015837-341921353",
+      "ev_id": "EV-W10",
+      "df_id": "W10",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110090
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "20f007f3d67a86ccaf6c5a48182eeaccd260cc14831d2aa9e794b378b5e4af84",
+      "run_id": "EV-W10-r2-015839-1158464892",
+      "ev_id": "EV-W10",
+      "df_id": "W10",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110090
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "577ba6eb427dcf9831804dd59688b61b31ac4dac327f81ed7eb740ecbfa5031c",
+      "run_id": "EV-W10-r3-015840-172289394",
+      "ev_id": "EV-W10",
+      "df_id": "W10",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110090
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "0618e5ac01dba7fffa5ef289b8dc76060dc0d05bbd74abb8edc08e7e24c20aa0",
+      "run_id": "EV-W10-r4-015841-1421284550",
+      "ev_id": "EV-W10",
+      "df_id": "W10",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110090
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "5d97bb2776a978c514de5dd328529b160e3d76f77e43c062f346f01dbf8d6bfb",
+      "run_id": "EV-W10-r5-015842-1696348583",
+      "ev_id": "EV-W10",
+      "df_id": "W10",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110090
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "b8ed3b1324966453bcc4954722f6f294b252406bda7c481cee1244887642d077",
+      "run_id": "EV-W10-r6-015843-342496444",
+      "ev_id": "EV-W10",
+      "df_id": "W10",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110090
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "0ffd62e63868397ae4b5fa4e450dd6aa61af58516475b2cb6b0558cb894776dd",
+      "run_id": "EV-W10-r7-015844-1908690776",
+      "ev_id": "EV-W10",
+      "df_id": "W10",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110090
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "4187d67667e4a314952bacc99500ad2f313f428c112150e2007fae2a286e9d69",
+      "run_id": "EV-W10-r8-015845-213151296",
+      "ev_id": "EV-W10",
+      "df_id": "W10",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110090
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "44ca951b5c0d7292b839189025307ab7c80706a414a3e994c0fc6565912fb12f",
+      "run_id": "EV-W11-r1-015845-1310198189",
+      "ev_id": "EV-W11",
+      "df_id": "W11",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110100,
+        110101
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "aa25a8f54f57500716643dc41aba1a7db22a1e6081643951887c08cfa430c5be",
+      "run_id": "EV-W11-r2-015846-1069035672",
+      "ev_id": "EV-W11",
+      "df_id": "W11",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110100,
+        110101
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "28ea271ec79b7f39d3f83a7f3836ceff1b02b0f8a608228b8737d6eece41d435",
+      "run_id": "EV-W11-r3-015847-32920896",
+      "ev_id": "EV-W11",
+      "df_id": "W11",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110100,
+        110101
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "fd9ec158ad24f883bbdacef1000c7688c31d1c661547ccc6ed3d2a20a4ce4b98",
+      "run_id": "EV-W11-r4-015848-913087679",
+      "ev_id": "EV-W11",
+      "df_id": "W11",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110100,
+        110101
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "746049ef27ac36003c880ff8e2b2de873064594e2300f29bded3afa7651f4cab",
+      "run_id": "EV-W11-r5-015849-472038189",
+      "ev_id": "EV-W11",
+      "df_id": "W11",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110100,
+        110101
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "f6be11ff6d8b12c874f03b42a00a2e43b70c5832aa59ed539f073e83fcce2758",
+      "run_id": "EV-W11-r6-015850-649970918",
+      "ev_id": "EV-W11",
+      "df_id": "W11",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110100,
+        110101
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "f6af1b596688adb0cbb6d56d2af1ab3a159f02dc284b5e6cc42938aa747a6f3a",
+      "run_id": "EV-W11-r7-015851-1150955619",
+      "ev_id": "EV-W11",
+      "df_id": "W11",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110100,
+        110101
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "584129d0cfb58750775907ced77cc4a673ffa067fbc1de62dd664f72446ddf94",
+      "run_id": "EV-W11-r8-015852-311213305",
+      "ev_id": "EV-W11",
+      "df_id": "W11",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110100,
+        110101
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "3fcaca783450e1617edd31189f9e43ae2e27f5e536bcb77ee6d935a39bfb87c3",
+      "run_id": "EV-W12-r1-015858-1455401673",
+      "ev_id": "EV-W12",
+      "df_id": "W12",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110110
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "a08a2ff3e7f42f5f21d0b62d71e2b7db774148ba209384af52407ca902c83830",
+      "run_id": "EV-W12-r2-015859-1010451016",
+      "ev_id": "EV-W12",
+      "df_id": "W12",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110110
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "67189476d418eb88a7c944cb9117f490e6a705e21370e50ca23eb899b901a95d",
+      "run_id": "EV-W12-r3-015900-667501089",
+      "ev_id": "EV-W12",
+      "df_id": "W12",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110110
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "64532f4fc94bd5ce9df20a31b01cf06aa93776ab09c731b078f159464f9cfd74",
+      "run_id": "EV-W12-r4-015901-466092363",
+      "ev_id": "EV-W12",
+      "df_id": "W12",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110110
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "b3b88f273444bfcfbfbb0a60bf6242f335e6c76e803f857a92822f87d1a19bb7",
+      "run_id": "EV-W12-r5-015903-76438539",
+      "ev_id": "EV-W12",
+      "df_id": "W12",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110110
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "582f590552ec39b2618988ec7a04391bb2a01dda868dd42da9a1841ff35828d5",
+      "run_id": "EV-W12-r6-015904-853362066",
+      "ev_id": "EV-W12",
+      "df_id": "W12",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110110
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "26193e97d6465265345b9c5555d06b32c47485286728d4fb80b0040b8a6a3a0b",
+      "run_id": "EV-W12-r7-015905-921111382",
+      "ev_id": "EV-W12",
+      "df_id": "W12",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110110
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "b517008c83738ba6e9e72385bd8ee3a7922cb6cc856cddb47da6dd52d64c5e3b",
+      "run_id": "EV-W12-r8-015906-608465971",
+      "ev_id": "EV-W12",
+      "df_id": "W12",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110110
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "4f6fbbb655bb40469eb24d05912e9a53fe6d3c53a24973d5af4e9bf40c551e49",
+      "run_id": "EV-W13-r1-015908-484926950",
+      "ev_id": "EV-W13",
+      "df_id": "W13",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110120
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "4310c89a8d4e1be1edd2632539bc981d1a22ff90fa6aecb9da103a731df3aebd",
+      "run_id": "EV-W13-r2-015909-911835523",
+      "ev_id": "EV-W13",
+      "df_id": "W13",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110120
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "fb9d22b952116513af83feeacff67790bfe82f712f0b45019d6841ea127a5781",
+      "run_id": "EV-W13-r3-015910-1945098804",
+      "ev_id": "EV-W13",
+      "df_id": "W13",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110120
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "07f97443010cbae55064eb1126a71e27a052f08bbfe96b78c95bd15e72a8adf5",
+      "run_id": "EV-W13-r4-015911-806936245",
+      "ev_id": "EV-W13",
+      "df_id": "W13",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110120
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "e006c70e35b42d31e5889e31b5b1f9b18f2c9f632bc91c30762c41d47d014192",
+      "run_id": "EV-W13-r5-015912-367423600",
+      "ev_id": "EV-W13",
+      "df_id": "W13",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110120
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "fe771bdc528aece17a2d8b6346e8d7ef7a3d548c592af8ae1ca8f6a9cb741e70",
+      "run_id": "EV-W13-r6-015913-702303843",
+      "ev_id": "EV-W13",
+      "df_id": "W13",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110120
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "51a78e8180d51b075d9809ff87a438376748a612fe60e7e9923948d3a6fdb9c9",
+      "run_id": "EV-W13-r7-015914-394349739",
+      "ev_id": "EV-W13",
+      "df_id": "W13",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110120
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "6c8d109f32f372c2f052cfeebc65155f53280f29f05a1cfec573bcee918f88dd",
+      "run_id": "EV-W13-r8-015917-1496988096",
+      "ev_id": "EV-W13",
+      "df_id": "W13",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110120
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "1780034ee487ad693756073b05bbbfb0ae9ff4ae6eae1952468d53873c87be7d",
+      "run_id": "EV-NW01-r1-015918-1187689621",
+      "ev_id": "EV-NW01",
+      "df_id": "W01",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "62c4038d36095c36e6d3c18603aa0bd3f2d649efa497c4d4c4c40fe6143e21a0",
+      "run_id": "EV-NW01-r2-015923-1290327539",
+      "ev_id": "EV-NW01",
+      "df_id": "W01",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "fb0e0d4a433fe34999373e387f071093bc68099be1925e51928155973f0012d6",
+      "run_id": "EV-NW01-r3-015926-1745252166",
+      "ev_id": "EV-NW01",
+      "df_id": "W01",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "cd411f5c6453b4c3a20e8a4f40a68ec71b9100070191d2518399d62f6d643f16",
+      "run_id": "EV-NW01-r4-015929-739448425",
+      "ev_id": "EV-NW01",
+      "df_id": "W01",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "5d2d57e09d463b4cf99c5701903c8c4af608d6e5fbffc9905a3f0b7d78bf5f79",
+      "run_id": "EV-NW01-r5-015932-74167439",
+      "ev_id": "EV-NW01",
+      "df_id": "W01",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "fbc3887d258d057b0965e0ef66d48c56dd227183edc0585bcf9a70f383253fba",
+      "run_id": "EV-NW01-r6-015934-1409617861",
+      "ev_id": "EV-NW01",
+      "df_id": "W01",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "95edca403827da027a413be812e8a33555e2192d254757784ea19e1ef146e0f7",
+      "run_id": "EV-NW01-r7-015937-2106102957",
+      "ev_id": "EV-NW01",
+      "df_id": "W01",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "7cb1c40e3f3296dc9d81dac399e7afc940a2a583db807064ad097247b62ae102",
+      "run_id": "EV-NW01-r8-015940-1493636915",
+      "ev_id": "EV-NW01",
+      "df_id": "W01",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "c9e7d114e380251ee830d8772aa77d92fa373e35f1e2760f1b3aad28356589b4",
+      "run_id": "EV-NW06-r1-015942-1521362185",
+      "ev_id": "EV-NW06",
+      "df_id": "W06",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "f6a18456fee355258f4f6ef7ff333876c4b000c425183ee89947f19027d4a631",
+      "run_id": "EV-NW06-r2-015943-276046147",
+      "ev_id": "EV-NW06",
+      "df_id": "W06",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "0c54fd9f48b5d63b37fa295dfe594f6b65c02949aa17ff6d972090dcc646b855",
+      "run_id": "EV-NW06-r3-015944-443938572",
+      "ev_id": "EV-NW06",
+      "df_id": "W06",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "9d78e7156129defd4fa2d240818acae946f70c2d3f64af8a119a62e8dc825a83",
+      "run_id": "EV-NW06-r4-015945-389211382",
+      "ev_id": "EV-NW06",
+      "df_id": "W06",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "aee5efe07dc674ea762b4dc12201286a63fc731aef77c33afcf38d13182abb11",
+      "run_id": "EV-NW06-r5-015946-1000083793",
+      "ev_id": "EV-NW06",
+      "df_id": "W06",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "48183ca3aa8322a1a16c22aa386d42804321377949f1f860114417fa6bedfd99",
+      "run_id": "EV-NW06-r6-015946-747263417",
+      "ev_id": "EV-NW06",
+      "df_id": "W06",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "3163b5f225cd348a2f16d5f4ce70a34a05f0309b94c29586870e54701f07818e",
+      "run_id": "EV-NW06-r7-015947-530775786",
+      "ev_id": "EV-NW06",
+      "df_id": "W06",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "d943a55e745eafb432679594de6895d269420c2cbb82c542369df3c47c7cf68b",
+      "run_id": "EV-NW06-r8-015948-20714178",
+      "ev_id": "EV-NW06",
+      "df_id": "W06",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "988519565b0711a4ec15309f8afeb9a069491b2b14df75b0e90e54419a0b3109",
+      "run_id": "EV-NW07-r1-015949-267467349",
+      "ev_id": "EV-NW07",
+      "df_id": "W07",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "3de8e14f6bdd2847fcbb28ea688c3e2fe79a5499beed11c510a8710579c76510",
+      "run_id": "EV-NW07-r2-015952-1301075242",
+      "ev_id": "EV-NW07",
+      "df_id": "W07",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "3567ae55c1f0cbae24c57e58d262942e762c8ee897c352f50c6e0431b2726bc1",
+      "run_id": "EV-NW07-r3-015956-406289553",
+      "ev_id": "EV-NW07",
+      "df_id": "W07",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "5c52efc63faaed29408e992bd646abb41908a574ead81767553b51e4ac939512",
+      "run_id": "EV-NW07-r4-020000-509089090",
+      "ev_id": "EV-NW07",
+      "df_id": "W07",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "0f96772c8700e5799e84dc3b54dededf2d2fac327fc0880b98972e4d18027e5d",
+      "run_id": "EV-NW07-r5-020003-869586302",
+      "ev_id": "EV-NW07",
+      "df_id": "W07",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "4f8a2a14915209ccee18d6769e716bf22c147cda6f24be24b6eb0bd8867ee25e",
+      "run_id": "EV-NW07-r6-020013-1209600937",
+      "ev_id": "EV-NW07",
+      "df_id": "W07",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "21e5bffadfcadfc3c8f30c3b60a7c4b7a72f9aeff2b08a4a5d1d989e0170b700",
+      "run_id": "EV-NW07-r7-020017-1399827223",
+      "ev_id": "EV-NW07",
+      "df_id": "W07",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "0c8842b656d3ac667eab2bf9c2f06443cfc358ce349a5dbb5a418f5962c6a811",
+      "run_id": "EV-NW07-r8-020020-717902450",
+      "ev_id": "EV-NW07",
+      "df_id": "W07",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "6077ceeb10684ad693988cfe6bc0beb77a321fece0f0a509d6379ac9c3e95d7a",
+      "run_id": "EV-NW11-r1-020024-1019867142",
+      "ev_id": "EV-NW11",
+      "df_id": "W11",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "7a1dbd27dc0f82ea31e3f6c67544ac76ea8f9e600b243b9ca25bf011a8fde6df",
+      "run_id": "EV-NW11-r2-020025-1025575075",
+      "ev_id": "EV-NW11",
+      "df_id": "W11",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "bac11dc325557df7c3956c8cb1e8626661236324fe8fe2f29e46dc8120413ec3",
+      "run_id": "EV-NW11-r3-020026-1605957284",
+      "ev_id": "EV-NW11",
+      "df_id": "W11",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "1d2bca83459936499540ace7c752d426917b1979db3157a4425fa6fbcf0f710c",
+      "run_id": "EV-NW11-r4-020026-2029402385",
+      "ev_id": "EV-NW11",
+      "df_id": "W11",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "88bfe8fe47a85fcc45a36f66a06348bd4f8bec7871e6572557d6edc24db5e79d",
+      "run_id": "EV-NW11-r5-020027-1193419783",
+      "ev_id": "EV-NW11",
+      "df_id": "W11",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "897d7725b7720461869debd7c9f87090b0df56a699a00d0011302bb03bf5b499",
+      "run_id": "EV-NW11-r6-020028-2117424736",
+      "ev_id": "EV-NW11",
+      "df_id": "W11",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "2efb5ba55da6e57f568a81f8c229be5c2f6e97e552960ae46f168425e99b3966",
+      "run_id": "EV-NW11-r7-020029-248519876",
+      "ev_id": "EV-NW11",
+      "df_id": "W11",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "4f351cefb2ab56365716c7f8a7dc055fb771a4baf210c0724ea4801f272ef0fa",
+      "run_id": "EV-NW11-r8-020030-1112485704",
+      "ev_id": "EV-NW11",
+      "df_id": "W11",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "928f2535683c950598fb0aef42900e606fd1398f851069f3b7e53271fc3f317a",
+      "run_id": "EV-NW12-r1-020036-132194170",
+      "ev_id": "EV-NW12",
+      "df_id": "W12",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "6960a4777cdfe84cf660b2e02c1876b39b2ad6f81eabdc64f9d208b8484b34ed",
+      "run_id": "EV-NW12-r2-020037-659884156",
+      "ev_id": "EV-NW12",
+      "df_id": "W12",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "11f90f905555b024bcfa5019e27218f7d35a58949509d9db5690b628a252b226",
+      "run_id": "EV-NW12-r3-020038-1169554746",
+      "ev_id": "EV-NW12",
+      "df_id": "W12",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "e5b528a82be59b95bff158fa65f236824046db5ed8352944937f9cf67936b827",
+      "run_id": "EV-NW12-r4-020039-562712535",
+      "ev_id": "EV-NW12",
+      "df_id": "W12",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "0821f27ffd6a97713c6a9048ed1783ec65b0fa2688650ba21578a4942f0b649f",
+      "run_id": "EV-NW12-r5-020040-1356982873",
+      "ev_id": "EV-NW12",
+      "df_id": "W12",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "a280c42b7d3961781a3c8f4aecdb4d32fea7e573ec6ce8b25397200ab7388cc5",
+      "run_id": "EV-NW12-r6-020041-1841975999",
+      "ev_id": "EV-NW12",
+      "df_id": "W12",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "d9a97dfa3cb891c0251097f32874de575731fd5eac9f80b6b24bd4c4124606cd",
+      "run_id": "EV-NW12-r7-020042-273898532",
+      "ev_id": "EV-NW12",
+      "df_id": "W12",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "696a261006606dd7e7c854693b65a10da7c86952e8dac3d0958ff9afa7f22b3d",
+      "run_id": "EV-NW12-r8-020043-252937695",
+      "ev_id": "EV-NW12",
+      "df_id": "W12",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "ec5d53560368a3c2fec62d752526d6dbc74370819447ad698dd6e019c3c6bacd",
+      "run_id": "EV-NW13-r1-020044-252024177",
+      "ev_id": "EV-NW13",
+      "df_id": "W13",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "a5839435246cdd4b31572ac69ccd157b000cc5c277e4c82efc17763c8ac940f2",
+      "run_id": "EV-NW13-r2-020045-2104041887",
+      "ev_id": "EV-NW13",
+      "df_id": "W13",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "10d07c56549ca01d392026ca83188670ca54f4aa411e52eec042f5da67efe9e2",
+      "run_id": "EV-NW13-r3-020046-1759227058",
+      "ev_id": "EV-NW13",
+      "df_id": "W13",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "0458258675fbeb6d1025230bcbbf39d934db049554c4c09d3a13fed6883e7f79",
+      "run_id": "EV-NW13-r4-020046-1804658563",
+      "ev_id": "EV-NW13",
+      "df_id": "W13",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "d7f3fad576c99fd61c650d295afe4bdfae64003b6094ce456a712088755eeb31",
+      "run_id": "EV-NW13-r5-020047-1818601858",
+      "ev_id": "EV-NW13",
+      "df_id": "W13",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "5cc28ea8fde403d276fffb8836a1a718b876349392bbf752b85911ba65a8745b",
+      "run_id": "EV-NW13-r6-020048-1370699187",
+      "ev_id": "EV-NW13",
+      "df_id": "W13",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "63a42cccd667f5cd5f7ad863f452d81ccbac80e01069fee5984b6b2971cc96e3",
+      "run_id": "EV-NW13-r7-020049-1290791506",
+      "ev_id": "EV-NW13",
+      "df_id": "W13",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "a4557b567108d2354c71859aa1a12165601db822f3081b7566b1f65bf838e4ca",
+      "run_id": "EV-NW13-r8-020050-502541434",
+      "ev_id": "EV-NW13",
+      "df_id": "W13",
+      "kind": "negative",
+      "expected_rule_ids": "none",
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "485fa724f022702d5d8bfd019a727109096584bc163b94d18517d5459ec93ce9",
+      "run_id": "EV-L01-r1-203523-4952",
+      "ev_id": "EV-L01",
+      "df_id": "L01",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110130
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "3abcf1570f643fa647edf755795742d30b819666ee23be9119958f791589892a",
+      "run_id": "EV-L01-r2-203524-6781",
+      "ev_id": "EV-L01",
+      "df_id": "L01",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110130
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "abb5c7f5b957b171a9aa7af7c1dab2f85f73468b297d091182eaeaada968a786",
+      "run_id": "EV-L01-r3-203525-17641",
+      "ev_id": "EV-L01",
+      "df_id": "L01",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110130
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "fb10566d22615a8f792adce549c45d55b61446965afe73d28cc6246d09a469d9",
+      "run_id": "EV-L01-r4-203526-5667",
+      "ev_id": "EV-L01",
+      "df_id": "L01",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110130
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "5b99472e9c647814815e650a5d11ce480b58a26543a91106e51a692855bd44e9",
+      "run_id": "EV-L01-r5-203527-14730",
+      "ev_id": "EV-L01",
+      "df_id": "L01",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110130
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "650273677e06f4b851de14c5e7f54687e5c54aa596b98d747ed4a29a0963155d",
+      "run_id": "EV-L01-r6-203528-28936",
+      "ev_id": "EV-L01",
+      "df_id": "L01",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110130
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "ed282d3cabc7d316f7a11793617daa9bd7ae9be4719f1bcb0bcc62deff4ec66e",
+      "run_id": "EV-L01-r7-203529-20068",
+      "ev_id": "EV-L01",
+      "df_id": "L01",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110130
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "830224990d9984e6085a2150d2a355bc46cadb2fcc41e330fb69700f74b7867d",
+      "run_id": "EV-L01-r8-203530-30230",
+      "ev_id": "EV-L01",
+      "df_id": "L01",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110130
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "658b008a069192f9ce55bb5ff25ad9997ebb700799fc2c94ed0bae359ed4724f",
+      "run_id": "EV-L02-r1-203531-2820",
+      "ev_id": "EV-L02",
+      "df_id": "L02",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110140
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "59d432865e4579bdbe467ab7d1120d20057f4b20a8c44abc1e4e87a437ff3dd6",
+      "run_id": "EV-L02-r2-203532-14826",
+      "ev_id": "EV-L02",
+      "df_id": "L02",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110140
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "e370b35df076d1b4e2b6913de42ac37b338bff08a53c52b1692fc2802738cb00",
+      "run_id": "EV-L02-r3-203533-3465",
+      "ev_id": "EV-L02",
+      "df_id": "L02",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110140
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "d626486b3a6dd8cf8c9951e3781de6b5f3924b808e75bee65554e3f3270ffcd8",
+      "run_id": "EV-L02-r4-203534-12007",
+      "ev_id": "EV-L02",
+      "df_id": "L02",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110140
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "d13cc1f48ee961459aeff3a90e54dc3afba817d7073c36d990374ba4eacbfe1c",
+      "run_id": "EV-L02-r5-203535-15611",
+      "ev_id": "EV-L02",
+      "df_id": "L02",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110140
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "d6a47ac8ce525b358929e6b750944f0ddd2b17269120cb3f45c890d27fe3534d",
+      "run_id": "EV-L02-r6-203536-9153",
+      "ev_id": "EV-L02",
+      "df_id": "L02",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110140
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "8424d6fc74441be690dd35991227c62ffcdfac0260864a05b79e61ed8435493b",
+      "run_id": "EV-L02-r7-203538-22857",
+      "ev_id": "EV-L02",
+      "df_id": "L02",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110140
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "ba6a0c575ef9e696128598fed77c327085770f17f6cdec575794f26ed7973314",
+      "run_id": "EV-L02-r8-203539-29966",
+      "ev_id": "EV-L02",
+      "df_id": "L02",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110140
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "e7218194a3b60262ee9055e762201eeeb639487476dc69dd3c472e14981b691c",
+      "run_id": "EV-L03-r1-203540-2219",
+      "ev_id": "EV-L03",
+      "df_id": "L03",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110150
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "12e3f70f5fe82359736aa78ef694be2668b819d49a32ec174512a64db808d153",
+      "run_id": "EV-L03-r2-203542-10126",
+      "ev_id": "EV-L03",
+      "df_id": "L03",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110150
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "cbd67a7ff22c9ffeebdad6eaefd488da811070676731aeb3c9f9c88696fc60ae",
+      "run_id": "EV-L03-r3-203543-11713",
+      "ev_id": "EV-L03",
+      "df_id": "L03",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110150
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "f23e60b66336468ea3016350cbc5fecb8acbd86ddefbaf76e2e264bf97701800",
+      "run_id": "EV-L03-r4-203544-4983",
+      "ev_id": "EV-L03",
+      "df_id": "L03",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110150
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "ac59bdbf7ca10825afe996a5ab87fdd822a829cf81a36a7ba680c598bdb48df4",
+      "run_id": "EV-L03-r5-203545-15684",
+      "ev_id": "EV-L03",
+      "df_id": "L03",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110150
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "0c18126f3bcb5bf036dfecb670ad2b678c103d1e47984336a1cf6e6bbb7bd6f6",
+      "run_id": "EV-L03-r6-203546-15783",
+      "ev_id": "EV-L03",
+      "df_id": "L03",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110150
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "23c5b65de9c03de2031fd80d8c708d0e09f5ab36831105388a70c62fa734f017",
+      "run_id": "EV-L03-r7-203547-21298",
+      "ev_id": "EV-L03",
+      "df_id": "L03",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110150
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "66a56162f4b8aed03d8092b485243734adfa19a60403d5a1585901164f381c1a",
+      "run_id": "EV-L03-r8-203548-15809",
+      "ev_id": "EV-L03",
+      "df_id": "L03",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110150
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "90d8e3fc180f0984ce56c195811d836d7ae7dd5e2faf5eca10720e932c9a2ef4",
+      "run_id": "EV-L04-r1-203550-23909",
+      "ev_id": "EV-L04",
+      "df_id": "L04",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110160
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "339caf9f4c68fc25bf1616c3f916e728cb68ccd13bdae08d174cec3824a58b2d",
+      "run_id": "EV-L04-r2-203552-30518",
+      "ev_id": "EV-L04",
+      "df_id": "L04",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110160
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "679cfa7dbddbdfa4c5b5c0418d48ad77f26f69cde8360d636b68c2f46138743e",
+      "run_id": "EV-L04-r3-203554-3384",
+      "ev_id": "EV-L04",
+      "df_id": "L04",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110160
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "b8bdad2901c24f488e3888cf3e04dddbf3575c4ed8cf00876a0bdf4d74fde62e",
+      "run_id": "EV-L04-r4-203556-32492",
+      "ev_id": "EV-L04",
+      "df_id": "L04",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110160
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "d7a16997a73fd289a401ed3c22169fc6e27564b202a764f91e7c8bfa9424e925",
+      "run_id": "EV-L04-r5-203558-26244",
+      "ev_id": "EV-L04",
+      "df_id": "L04",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110160
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "83ce0166bca2c09f7e6fd80eaec7eabf6f277531098964c2a229d6500e6e998e",
+      "run_id": "EV-L04-r6-203600-15914",
+      "ev_id": "EV-L04",
+      "df_id": "L04",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110160
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "8c037324aa917bde82a4547852c0e24d6ff1b1a308046ea57ea926f8825449ca",
+      "run_id": "EV-L04-r7-203602-6437",
+      "ev_id": "EV-L04",
+      "df_id": "L04",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110160
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "682c26588dfca3ccfe2adfd903e35a30b34996d25a4c72d3154279ab785388d0",
+      "run_id": "EV-L04-r8-203604-9129",
+      "ev_id": "EV-L04",
+      "df_id": "L04",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110160
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "b82f4c2983241676b1fa3a239a1b67040cfe2ae91a65d8c9be69d7de90df6c6f",
+      "run_id": "EV-L05-r1-203606-4361",
+      "ev_id": "EV-L05",
+      "df_id": "L05",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110170,
+        110171
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "953318c0dfbf7316f596d264a22b116a928d226961e2343c8617242a2f4624fb",
+      "run_id": "EV-L05-r2-203628-6047",
+      "ev_id": "EV-L05",
+      "df_id": "L05",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110170,
+        110171
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "c7a5a68966587d3768c8f1c9743f1e2d721dbe16514dc8ef69a9826283b43e55",
+      "run_id": "EV-L05-r3-203650-3268",
+      "ev_id": "EV-L05",
+      "df_id": "L05",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110170,
+        110171
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "a9b056f8ef5293e2277ff1a963dcec802c8bd27038bbc526ada1db5c592a092e",
+      "run_id": "EV-L05-r4-203716-25908",
+      "ev_id": "EV-L05",
+      "df_id": "L05",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110170,
+        110171
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "58134135bfb659c51e1ff71671bc15d542c56e2294866f179e9773f65ed4d1dd",
+      "run_id": "EV-L05-r5-203744-22819",
+      "ev_id": "EV-L05",
+      "df_id": "L05",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110170,
+        110171
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "4b1c76ff6b599556b64047ff0abc935fe51fdaa8c1df075bf9dcfe9fb1c3223e",
+      "run_id": "EV-L05-r6-203814-133",
+      "ev_id": "EV-L05",
+      "df_id": "L05",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110170,
+        110171
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "d251204a16edde9a397b801e7de48f24e635efb67db0d96fe9d4a269c048696b",
+      "run_id": "EV-L05-r7-203845-22475",
+      "ev_id": "EV-L05",
+      "df_id": "L05",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110170,
+        110171
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "f238cafae7de410ec6c5a29652409935bd1862bf8026323e3d5b4ce9b0f2e040",
+      "run_id": "EV-L05-r8-203915-6202",
+      "ev_id": "EV-L05",
+      "df_id": "L05",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110170,
+        110171
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "93306dd1bfd12f07f8f03c20b637a6f09de3b79c1ccc66fb6f6254c9483b94e1",
+      "run_id": "EV-L06-r1-203948-262",
+      "ev_id": "EV-L06",
+      "df_id": "L06",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110180
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "bb39612d02c8954fecad9537640bfce556b24f8adc422020ce5c767f4d4e144e",
+      "run_id": "EV-L06-r2-203949-30725",
+      "ev_id": "EV-L06",
+      "df_id": "L06",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110180
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "b8e2b23181bf48e111327bf260cd4ff141dd4907283d0cbb7b70465bca76cd67",
+      "run_id": "EV-L06-r3-203950-10135",
+      "ev_id": "EV-L06",
+      "df_id": "L06",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110180
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "bc0e5ede35f808d958e8a3a8477dfca9fd03221990acd779c63bbb94abe83115",
+      "run_id": "EV-L06-r4-203951-24402",
+      "ev_id": "EV-L06",
+      "df_id": "L06",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110180
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "6288ce5baf734cf941691af4cfa0ff1b3beff9afd5dc4f02b12f292695db153b",
+      "run_id": "EV-L06-r5-203952-10070",
+      "ev_id": "EV-L06",
+      "df_id": "L06",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110180
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "f119334e825ef45d880ecf88522a657f24505d10f7a46710ed126f467e6fc56f",
+      "run_id": "EV-L06-r6-203953-19885",
+      "ev_id": "EV-L06",
+      "df_id": "L06",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110180
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "57fcb0a5f13fd924a5aa4884588601df031f8527b5c88841108dc89711d3e5b5",
+      "run_id": "EV-L06-r7-203955-15940",
+      "ev_id": "EV-L06",
+      "df_id": "L06",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110180
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "9dc93c505879de4fb57292d8587576b0231131dd939789d37a1b645133644a0d",
+      "run_id": "EV-L06-r8-203956-24273",
+      "ev_id": "EV-L06",
+      "df_id": "L06",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110180
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "4400dd5eecbeeec6b2e10be545302e451211e1a99c68511a2568aacfe6887337",
+      "run_id": "EV-L07-r1-203957-4871",
+      "ev_id": "EV-L07",
+      "df_id": "L07",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110190
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "9e9740abecbf7b30abdc5e80d712e017eecdd6992dd18864348f603114f1ec1e",
+      "run_id": "EV-L07-r2-204002-18501",
+      "ev_id": "EV-L07",
+      "df_id": "L07",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110190
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "029a674384ceaa108dc27bd79d116c36c7dd6eaee3151075a264e8d537336aef",
+      "run_id": "EV-L07-r3-204008-1824",
+      "ev_id": "EV-L07",
+      "df_id": "L07",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110190
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "973e79ecf5c0504daff6f897325a2c28a8799dc079fb26cb72d044352be2bf4d",
+      "run_id": "EV-L07-r4-204013-1379",
+      "ev_id": "EV-L07",
+      "df_id": "L07",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110190
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "4dfd088433a173d103f4bd133b5662c2e52bc6281f39010938717ccb9e54d3ae",
+      "run_id": "EV-L07-r5-204019-30257",
+      "ev_id": "EV-L07",
+      "df_id": "L07",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110190
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "405bcdd6df07deb4654b3387bd83d6aeabd41fdcebc551646822df5e64005afa",
+      "run_id": "EV-L07-r6-204024-5204",
+      "ev_id": "EV-L07",
+      "df_id": "L07",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110190
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "17336309562c977b0759e3b0eae324c26dfe4ed80e72f5c6456e7fa1751a29f5",
+      "run_id": "EV-L07-r7-204029-13361",
+      "ev_id": "EV-L07",
+      "df_id": "L07",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110190
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "16e9927576499d4833a61e9710bd45f80ee8f8a51aebb4d7ac34116095a0f504",
+      "run_id": "EV-L07-r8-204035-2471",
+      "ev_id": "EV-L07",
+      "df_id": "L07",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110190
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "2ad92a1a39eaedf1bc78ac84d4ea5f0d8f98f0214d407df83e2aee67e6667c5f",
+      "run_id": "EV-L08-r1-204040-6795",
+      "ev_id": "EV-L08",
+      "df_id": "L08",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110200
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "27107e45b1dd3c296bdfc403f3c93ef2417d04bc7d353775e2fff24235adb361",
+      "run_id": "EV-L08-r2-204042-13247",
+      "ev_id": "EV-L08",
+      "df_id": "L08",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110200
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "454e2205f8e7ee4ee2dfb044fc22314fcaaac1b175a4f57ab9531939185f372f",
+      "run_id": "EV-L08-r3-204043-25522",
+      "ev_id": "EV-L08",
+      "df_id": "L08",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110200
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "8a2c434b49377abe86e805e9576f74e53a34b497ec8867ddc95acc4e39619d4e",
+      "run_id": "EV-L08-r4-204044-27045",
+      "ev_id": "EV-L08",
+      "df_id": "L08",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110200
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "73b7815ea84ca7f6b336035d3ba3216306b52f238deadb73fa230dbd945375a0",
+      "run_id": "EV-L08-r5-204045-20596",
+      "ev_id": "EV-L08",
+      "df_id": "L08",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110200
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "a227b095e7b79a95aaee6337b90b98152e47fe48ecda703e5cbbefd1d3882edc",
+      "run_id": "EV-L08-r6-204046-789",
+      "ev_id": "EV-L08",
+      "df_id": "L08",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110200
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "3e2a8242b65e8383194e391ed411cb8709bf66fc312a8b445af18066e4dd9a59",
+      "run_id": "EV-L08-r7-204047-29772",
+      "ev_id": "EV-L08",
+      "df_id": "L08",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110200
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "228197d4e26b6b40ffebebecbfcdad5cc24563907dbade216e5c5256e74b3667",
+      "run_id": "EV-L08-r8-204048-27873",
+      "ev_id": "EV-L08",
+      "df_id": "L08",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110200
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "d7ff37739f6f38be0ecbe9f59aaee917c7e882ebe18a10a1d7eefa4f01376d94",
+      "run_id": "EV-L09-r1-204049-14648",
+      "ev_id": "EV-L09",
+      "df_id": "L09",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110210
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "e784b99043d08288eaa1a5104440a5944dddb6deb596fccb20df6be963b2199b",
+      "run_id": "EV-L09-r2-204050-29182",
+      "ev_id": "EV-L09",
+      "df_id": "L09",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110210
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "fa922ad8205f6a58385219c0ba816c8f117599ed564e866f100541fb0a2c3121",
+      "run_id": "EV-L09-r3-204052-7873",
+      "ev_id": "EV-L09",
+      "df_id": "L09",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110210
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "0f49d059acfd28001f796b98d62062b620b0a4f0dc561cd3f74bdd7fa301b2bb",
+      "run_id": "EV-L09-r4-204053-2733",
+      "ev_id": "EV-L09",
+      "df_id": "L09",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110210
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "636bcd463187ac2829ad66b8015fa8274a45585d820c6dc50a6a02b763b9e403",
+      "run_id": "EV-L09-r5-204054-287",
+      "ev_id": "EV-L09",
+      "df_id": "L09",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110210
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "c1a6f4159d9b8b6a54bd75aec161b88fd584c4f19d915c2518857040799ef5c9",
+      "run_id": "EV-L09-r6-204055-5082",
+      "ev_id": "EV-L09",
+      "df_id": "L09",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110210
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "2bc715387c6db2c34eafdb528456ebaf0d75ad364ad7b436913ba0354ba6ad76",
+      "run_id": "EV-L09-r7-204056-25145",
+      "ev_id": "EV-L09",
+      "df_id": "L09",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110210
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "e91f78f53668bea7e67c95d7a11ddde8938eda974b6002aa5a72460982599c3b",
+      "run_id": "EV-L09-r8-204057-17956",
+      "ev_id": "EV-L09",
+      "df_id": "L09",
+      "kind": "positive",
+      "expected_rule_ids": [
+        110210
+      ],
+      "scenario_class": "threat_simulation",
+      "E": "success",
+      "objective_verified": true,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "4aecf68e919390b45baf552e8d35e537cc900d6f430b62c8769e1b8e91d3f16c",
+      "run_id": "EV-NL01-r1-204059-3156",
+      "ev_id": "EV-NL01",
+      "df_id": "L01",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "543dad8b0baac3da4a5ec93c4a47c102524d425f6d3ed9d42b0d88bc7396531c",
+      "run_id": "EV-NL01-r2-204100-24159",
+      "ev_id": "EV-NL01",
+      "df_id": "L01",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "5926b4f1cfea130400d088f23d0084cb62694455bc9e81da072c83dbf2f33ae4",
+      "run_id": "EV-NL01-r3-204101-12441",
+      "ev_id": "EV-NL01",
+      "df_id": "L01",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "245b5e0e0f6540398e2ef2e1b3185c00574394805298f8e3ce54cedb891c125b",
+      "run_id": "EV-NL01-r4-204102-22968",
+      "ev_id": "EV-NL01",
+      "df_id": "L01",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "92ae4f40f7cb92f3d6ce5f025a2290b30b9db8e7321f0cb8fce6c08ad77e02ac",
+      "run_id": "EV-NL01-r5-204103-10539",
+      "ev_id": "EV-NL01",
+      "df_id": "L01",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "2862d22ab77b6c8d274520cf3c509b58de10fcc2ca7983b92d8f6365c4583739",
+      "run_id": "EV-NL01-r6-204104-17206",
+      "ev_id": "EV-NL01",
+      "df_id": "L01",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "400bba41540ea87e45a6938a9a84d440f1bebf03bd5d61818e4b70ed809e975a",
+      "run_id": "EV-NL01-r7-204105-2642",
+      "ev_id": "EV-NL01",
+      "df_id": "L01",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "08d01ba61b13fa174012bb36336445ec47773e0e3b375d07a24a3722239f35fd",
+      "run_id": "EV-NL01-r8-204106-31911",
+      "ev_id": "EV-NL01",
+      "df_id": "L01",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "65d3da25257d3d41d55352f2776e2d5f3612693e05ceccd6dd1b1b228c475d3e",
+      "run_id": "EV-NL02-r1-204107-4111",
+      "ev_id": "EV-NL02",
+      "df_id": "L02",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "58fbbb5c61481b7da36f2cdd0319facac0c455a4be2f26b71b67a12c44d9b0d7",
+      "run_id": "EV-NL02-r2-204108-4321",
+      "ev_id": "EV-NL02",
+      "df_id": "L02",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "0a668a7013e8555db0f01465e396afbb27256dbeef8398c231d7df3401b18dad",
+      "run_id": "EV-NL02-r3-204109-9831",
+      "ev_id": "EV-NL02",
+      "df_id": "L02",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "6c4a52f21f8f83c0e7986ecf50b80e70e71ad83d76959f6b5ec3d3af53137eb0",
+      "run_id": "EV-NL02-r4-204110-23256",
+      "ev_id": "EV-NL02",
+      "df_id": "L02",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "c1b93d1d96358e93be9523bce44ea8c6df72ef436c0595707a52407e4ce68556",
+      "run_id": "EV-NL02-r5-204111-2379",
+      "ev_id": "EV-NL02",
+      "df_id": "L02",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "22383d2b6e1b9abadc25956f5ccc1d993a98b8c032e7faee7a8bae495a26cd9c",
+      "run_id": "EV-NL02-r6-204112-10222",
+      "ev_id": "EV-NL02",
+      "df_id": "L02",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "d7a7745e20e0ecb1b621f0db7183e47b02649237640ca02673834e5c289e8990",
+      "run_id": "EV-NL02-r7-204113-24768",
+      "ev_id": "EV-NL02",
+      "df_id": "L02",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "ae257905c6ed5cf8c8f489856c9550e276203560d53b886663dbcaff572d8217",
+      "run_id": "EV-NL02-r8-204114-4968",
+      "ev_id": "EV-NL02",
+      "df_id": "L02",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "path",
+      "os": null
+    },
+    {
+      "event_id": "8b8d1805ca6b52225e5f9f83a7dba602bacd89ecd815da271a4ee5c5415da905",
+      "run_id": "EV-NL03-r1-204115-8026",
+      "ev_id": "EV-NL03",
+      "df_id": "L03",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "49cebdf83f58374a9ed2423034ec5661012c90617ad38b27348d386e6729af36",
+      "run_id": "EV-NL03-r2-204117-11782",
+      "ev_id": "EV-NL03",
+      "df_id": "L03",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "f4313f896c8c9155a743bd761b158aabebfa8f4c7f1b487933e2989427634ebb",
+      "run_id": "EV-NL03-r3-204118-32080",
+      "ev_id": "EV-NL03",
+      "df_id": "L03",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "1e5357abf82ddfcfc0cdd2393b39c764a4fee42e0300ace0d18a43f33abeea3b",
+      "run_id": "EV-NL03-r4-204119-4825",
+      "ev_id": "EV-NL03",
+      "df_id": "L03",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "1a1d31411556a91181fa1663563ad01f32f8a0306973f1b76d417af6b3beb21b",
+      "run_id": "EV-NL03-r5-204120-23511",
+      "ev_id": "EV-NL03",
+      "df_id": "L03",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "da9f7519e073c937d08d66bbc233d5a27de2d763831f842ed91df6f159d4ffda",
+      "run_id": "EV-NL03-r6-204121-21155",
+      "ev_id": "EV-NL03",
+      "df_id": "L03",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "3ae8c4285bf1f47243ca0363a40d6ed6b6168ebd70fa2aa12e3e158dd977d2e0",
+      "run_id": "EV-NL03-r7-204122-29940",
+      "ev_id": "EV-NL03",
+      "df_id": "L03",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "cc2235391531ba8f63ab3e3d09792ec2d6d735f3387d4aa3c059fc6af7cb8987",
+      "run_id": "EV-NL03-r8-204123-13169",
+      "ev_id": "EV-NL03",
+      "df_id": "L03",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "0e4a870cce9ef8cadb3c50e846e81ea5889a15d1de6cfb36ac97e24709ecb4e9",
+      "run_id": "EV-NL05-r1-204124-21033",
+      "ev_id": "EV-NL05",
+      "df_id": "L05",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "b0e63cada0a9ddb534fd758dc9647debc24b42256934f5ef9812304d28878c92",
+      "run_id": "EV-NL05-r2-204128-20732",
+      "ev_id": "EV-NL05",
+      "df_id": "L05",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "43423a9840432d24095d977bd127b33be717c9e97dcc246fe4ca05b726197436",
+      "run_id": "EV-NL05-r3-204133-23984",
+      "ev_id": "EV-NL05",
+      "df_id": "L05",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "2df2a3f203fc0b212a7d19993b9564c39a8b2fe2102da199b533075ad1243d51",
+      "run_id": "EV-NL05-r4-204139-1450",
+      "ev_id": "EV-NL05",
+      "df_id": "L05",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "439c5652e74dcd4e82c8a73daa3c5a615dbb45f54e3e8af756cfe04a4a702bfe",
+      "run_id": "EV-NL05-r5-204142-27161",
+      "ev_id": "EV-NL05",
+      "df_id": "L05",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "bcc6d24b8111053354ef4fed44e39034889a51a2329bb5cdc986e7086014405c",
+      "run_id": "EV-NL05-r6-204145-13266",
+      "ev_id": "EV-NL05",
+      "df_id": "L05",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "7760e43dc27026954be149bfc6efa6ceabff84a0270409db9783ece61f839367",
+      "run_id": "EV-NL05-r7-204149-23349",
+      "ev_id": "EV-NL05",
+      "df_id": "L05",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "fe92c0231a324222bb4d63ffe919d1964e64b27a609b530aaf5592f5fb6f7291",
+      "run_id": "EV-NL05-r8-204152-22951",
+      "ev_id": "EV-NL05",
+      "df_id": "L05",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "01410056f9c39566d2dd7e1ca82bdb851d43a6b4f242bc807efeebe8652c727d",
+      "run_id": "EV-NL07-r1-204202-6494",
+      "ev_id": "EV-NL07",
+      "df_id": "L07",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "73cf8ca0a8fb772e64f46eed8a0c000884fcafa46e291b7866c4b91abe72c309",
+      "run_id": "EV-NL07-r2-204204-12512",
+      "ev_id": "EV-NL07",
+      "df_id": "L07",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "fa615309c30ecf172b248f374f0e8ebfdead33fb6522047f019160505cdb5004",
+      "run_id": "EV-NL07-r3-204205-20954",
+      "ev_id": "EV-NL07",
+      "df_id": "L07",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "4f19dad48b6d5306c1b7e9432846cb3fb010e49847c82b219b43c37e46e1fff2",
+      "run_id": "EV-NL07-r4-204206-14372",
+      "ev_id": "EV-NL07",
+      "df_id": "L07",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "0602b437cbf154c687a709ed7673fb2884bea29d09481a1ad1a734b8b547f1c2",
+      "run_id": "EV-NL07-r5-204207-17893",
+      "ev_id": "EV-NL07",
+      "df_id": "L07",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "c2ace12653c5aa6e19eb8f035e379a87a38550a540cdc623049cb10c695e4cab",
+      "run_id": "EV-NL07-r6-204208-25357",
+      "ev_id": "EV-NL07",
+      "df_id": "L07",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "8396963214532db7dc0abad7714aa5f42da58ad0e19d590386eeabef795c082c",
+      "run_id": "EV-NL07-r7-204209-7080",
+      "ev_id": "EV-NL07",
+      "df_id": "L07",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "75234677f878c72a7ac231a6d097ceb43e9ebee3e520bfad25e967d78b66614b",
+      "run_id": "EV-NL07-r8-204210-3224",
+      "ev_id": "EV-NL07",
+      "df_id": "L07",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "bad6afc61756c00eaa6504a8aadbc1374bac13d34aa2b08bc9ba03874a3b9b17",
+      "run_id": "EV-NL09-r1-204211-10008",
+      "ev_id": "EV-NL09",
+      "df_id": "L09",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "89b4a337d7b99d30fc7979686774090bf76254beb265c4a373a3a05034e0f541",
+      "run_id": "EV-NL09-r2-204212-9872",
+      "ev_id": "EV-NL09",
+      "df_id": "L09",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "9c7b9405aefa52b73e46cda82a924deede6e9a5abc3492df80717a80716aa38b",
+      "run_id": "EV-NL09-r3-204213-16283",
+      "ev_id": "EV-NL09",
+      "df_id": "L09",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "c5c107fe57bd4e9fdf6336ae3e2097e17207e07613c428f2226221f86c17c68d",
+      "run_id": "EV-NL09-r4-204215-30166",
+      "ev_id": "EV-NL09",
+      "df_id": "L09",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "a3fb3fac6a238561d803b5702501e37307e22f06d7345c4c4ba644e64f05be57",
+      "run_id": "EV-NL09-r5-204216-31661",
+      "ev_id": "EV-NL09",
+      "df_id": "L09",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "7c07711bcd7e185df1c6f84146ab8a0e4160ad176d39e6ef4f78b673a80684f7",
+      "run_id": "EV-NL09-r6-204217-10906",
+      "ev_id": "EV-NL09",
+      "df_id": "L09",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "0e2e4f0bb166b0f3ebc5cb5bcb66e1ee1079663738b913c2d83684863474cbdd",
+      "run_id": "EV-NL09-r7-204219-26580",
+      "ev_id": "EV-NL09",
+      "df_id": "L09",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    },
+    {
+      "event_id": "ce987e5b87de90aa8772bb94b5ce881c74c873d2331fb2d57d38611d6be69565",
+      "run_id": "EV-NL09-r8-204220-13853",
+      "ev_id": "EV-NL09",
+      "df_id": "L09",
+      "kind": "negative",
+      "expected_rule_ids": [],
+      "scenario_class": "benign_admin_activity",
+      "E": "success",
+      "objective_verified": false,
+      "assoc": "window",
+      "os": null
+    }
+  ],
+  "counts": {
+    "runs": 256,
+    "positives": 160,
+    "negatives": 96,
+    "sealed_files": 4
+  }
+}
