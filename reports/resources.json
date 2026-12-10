@@ -1,14 +1,24 @@
 {
-  "generated_utc": "2026-12-07T06:40:27Z",
+  "generated_utc": "2026-12-10T03:36:00Z",
+  "profile": "P2",
+  "state": "manager + windows-endpoint (df-win-ep)",
   "host": {
     "physical_ram_mb": 15674,
-    "free_ram_mb": 4911,
-    "d_free_gb": 241.3
+    "free_ram_mb": 3055,
+    "d_free_gb": 222.8
   },
   "stack_services_mb": {
-    "detectforge-wazuh.manager-1": 613.3
+    "detectforge-wazuh.manager-1": 828.2
   },
-  "running_vms": {},
-  "measured_p95_swing_mb": 261.2,
+  "running_vms": {
+    "df-win-ep": {
+      "memsize_mb": 3584,
+      "vmware_host_ws_mb": 2672
+    }
+  },
+  "docker_wsl_ws_mb": 1703,
+  "committed_est_mb": 11734,
+  "verdict": "PASS",
+  "note": "P2 snapshot: manager + Windows endpoint; live free 3055 MB >> 1536 MB margin floor with the Claude desktop app and browser still open. Single-VM ceiling holds for the 3584 MB Windows endpoint. See infra/profiles.yaml measurements.P2.",
   "data_class": "lab_measurement"
 }

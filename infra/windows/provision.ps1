@@ -82,12 +82,23 @@ Assert-Hash -Path $SysmonConfig -Expected $SysmonConfigSha256 -What "sysmon-modu
 Assert-Hash -Path $WazuhMsi -Expected $WazuhMsiSha256 -What "Wazuh agent MSI"
 
 # --- 1. Sysmon with the pinned config ---
+# Sysmon writes its progress banner to stderr; under $ErrorActionPreference="Stop"
+# that stderr becomes a terminating NativeCommandError even on a successful install.
+# Localise EAP to Continue around the native calls and key off the exit code instead.
 Write-Output "Installing Sysmon with the pinned config..."
-& $Sysmon -accepteula -i $SysmonConfig
-if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 1242) {
+$prevEAP = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+& $Sysmon -accepteula -i $SysmonConfig 2>&1 | ForEach-Object { Write-Output "  $_" }
+$sysmonExit = $LASTEXITCODE
+if ($sysmonExit -ne 0 -and $sysmonExit -ne 1242) {
   # 1242 = already installed; -i on an installed Sysmon returns non-zero. Update config instead.
-  Write-Output "  Sysmon appears installed; updating config..."
-  & $Sysmon -c $SysmonConfig
+  Write-Output "  Sysmon -i returned $sysmonExit; updating config instead..."
+  & $Sysmon -c $SysmonConfig 2>&1 | ForEach-Object { Write-Output "  $_" }
+  $sysmonExit = $LASTEXITCODE
+}
+$ErrorActionPreference = $prevEAP
+if ($sysmonExit -ne 0 -and $sysmonExit -ne 1242) {
+  throw "Sysmon install/config failed (exit $sysmonExit)."
 }
 
 # --- 2. PowerShell Script Block logging (4104) + process creation auditing ---
@@ -111,9 +122,12 @@ $subs = @(
   "Audit Policy Change",         # 1102-adjacent policy changes
   "Process Creation"             # 4688
 )
+$prevEAP2 = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
 foreach ($s in $subs) {
-  & auditpol.exe /set /subcategory:"$s" /success:enable /failure:enable | Out-Null
+  & auditpol.exe /set /subcategory:"$s" /success:enable /failure:enable 2>&1 | Out-Null
 }
+$ErrorActionPreference = $prevEAP2
 
 # --- 4. Custom event channel for the W08 safe variant (clear channel 104, not Security) ---
 Write-Output "Creating the DetectForgeTest custom event log/source..."
@@ -154,9 +168,42 @@ if ($p.ExitCode -ne 0) {
   throw "Wazuh agent MSI install failed (msiexec exit $($p.ExitCode))."
 }
 
+# --- 6b. Subscribe the agent to the Sysmon and PowerShell Operational channels ---
+# The MSI's default ossec.conf reads only Application/Security/System. The DetectForge
+# Sysmon rules (W01, W02, W04, W06, W07, W09, W10, W13-sysmon) need the Sysmon channel,
+# and the PS 4104 rule (W03) needs the PowerShell channel (G1 finding, 2026-12-10).
+# Insert both idempotently before the final </ossec_config>.
+Write-Output "Subscribing the agent to the Sysmon and PowerShell eventchannels..."
+$agentConf = "C:\Program Files (x86)\ossec-agent\ossec.conf"
+$conf = Get-Content $agentConf -Raw
+$channels = @("Microsoft-Windows-Sysmon/Operational", "Microsoft-Windows-PowerShell/Operational")
+$block = ""
+foreach ($ch in $channels) {
+  if ($conf -notmatch [regex]::Escape("<location>$ch</location>")) {
+    $block += "  <localfile>`r`n    <location>$ch</location>`r`n    <log_format>eventchannel</log_format>`r`n  </localfile>`r`n"
+    Write-Output "  + $ch"
+  }
+}
+if ($block -ne "") {
+  # Insert before the FIRST </ossec_config> (robust string insert, no end-anchored regex).
+  $idx = $conf.IndexOf("</ossec_config>")
+  if ($idx -lt 0) { throw "agent ossec.conf has no </ossec_config>; cannot add channels." }
+  $conf = $conf.Substring(0, $idx) + $block + $conf.Substring($idx)
+}
+else { Write-Output "  Sysmon/PowerShell subscriptions already present" }
+
+# Enroll ONCE: the MSI already enrolled during install, so disable auto-enrollment so
+# every later service restart reconnects with the existing key instead of re-enrolling
+# (the manager has no <force>, so a re-enroll is rejected as a duplicate name and would
+# otherwise knock the agent offline). G1 finding, 2026-12-10.
+$conf = $conf -replace '(?s)(<enrollment>\s*<enabled>)yes(</enabled>)', '${1}no${2}'
+Set-Content -Path $agentConf -Value $conf -Encoding utf8
+Write-Output "  auto-enrollment disabled (enroll-once); restarts reconnect with the stored key"
+
 Write-Output "Starting the Wazuh agent service..."
-Start-Service -Name "WazuhSvc" -ErrorAction SilentlyContinue
 Set-Service -Name "WazuhSvc" -StartupType Automatic -ErrorAction SilentlyContinue
+# Restart so the new channel subscriptions take effect even if the service was running.
+Restart-Service -Name "WazuhSvc" -ErrorAction SilentlyContinue
 
 Write-Output ""
 Write-Output "== Provisioning complete =="
@@ -164,6 +211,7 @@ Write-Output "  Sysmon: installed with pinned config"
 Write-Output "  PowerShell 4104 + 4688 cmdline: enabled"
 Write-Output "  Audit subcategories: enabled"
 Write-Output "  DetectForgeTest channel: created"
+Write-Output "  Agent eventchannels: Application/Security/System + Sysmon + PowerShell"
 Write-Output "  dftest user: present"
 Write-Output "  Wazuh agent ${WazuhVersion}: installed, enrolled to $ManagerIp as df-win-ep"
 Write-Output ""

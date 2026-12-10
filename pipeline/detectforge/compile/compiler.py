@@ -97,6 +97,11 @@ class CompiledRule:
     # Attaches the rule as a child of the decoder's base rule so it fires on the real
     # decoded event instead of losing to a built-in. Confirmed against samples at G2.
     anchor_override: dict | None = field(default=None)
+    # Optional per-rule level override (G1): Wazuh emits one alert per event, so a rule
+    # anchored under a decoder group (if_group/if_sid) must OUT-LEVEL the competing
+    # built-in detection to win. `wazuh_level` sets the emitted level directly, above the
+    # severity-map default; the override is recorded in ADR-0010 with the built-in it beats.
+    level_override: int | None = field(default=None)
 
 
 # --------------------------------------------------------------------------- #
@@ -276,6 +281,7 @@ def compile_rule(path: Path) -> CompiledRule:
         terms=terms,
         correlation=correlation,
         anchor_override=df_meta.get("wazuh_anchor"),
+        level_override=df_meta.get("wazuh_level"),
     )
 
 
@@ -311,6 +317,9 @@ def _validate_metadata(name: str, doc: dict, df_meta: dict) -> None:
         for k, v in wa.items():
             if not isinstance(v, str) or not v.strip():
                 raise MetadataError(f"{name}: wazuh_anchor.{k} must be a non-empty string")
+    wl = df_meta.get("wazuh_level")
+    if wl is not None and (not isinstance(wl, int) or isinstance(wl, bool) or not 1 <= wl <= 15):
+        raise MetadataError(f"{name}: wazuh_level must be an integer 1..15")
 
 
 # --------------------------------------------------------------------------- #
@@ -324,11 +333,29 @@ def _literal_regex(value: str) -> str:
     return "(?i)^" + re.escape(value) + "$"
 
 
-def _condition_lines(term: list[Pred], anchor: dict, family: dict, name: str) -> list[str]:
+def _win_backslash(regex: str) -> str:
+    r"""Emit a literal backslash as \x5c instead of \\ for the windows_eventchannel family.
+
+    G1 (2026-12-10): under a child anchor (if_group/if_sid), a <field
+    name="win.eventdata.image"> whose pcre2 contains a \\ escape makes analysisd reject
+    the tag ((5107) Syntax error on tag), while \x5c (same literal backslash) loads clean.
+    \\ on other win.eventdata fields (e.g. commandLine) is fine, but applying \x5c to the
+    whole family is semantically identical and keeps the emission uniform. Only the
+    two-character \\ sequence is rewritten; \s, \., \d etc. (single backslash) are untouched.
+    """
+    return regex.replace("\\\\", "\\x5c")
+
+
+def _condition_lines(
+    term: list[Pred], anchor: dict, family: dict, name: str, hex_backslash: bool = False
+) -> list[str]:
+    def bs(rx: str) -> str:
+        return _win_backslash(rx) if hex_backslash else rx
+
     lines: list[str] = []
     for wf_name, wf_value in (anchor.get("match_fields") or {}).items():
         lines.append(
-            f'<field name="{wf_name}" type="pcre2">{_esc(_literal_regex(wf_value))}</field>'
+            f'<field name="{wf_name}" type="pcre2">{_esc(bs(_literal_regex(wf_value)))}</field>'
         )
     event_id = anchor.get("event_id")
     if isinstance(event_id, int):
@@ -349,10 +376,10 @@ def _condition_lines(term: list[Pred], anchor: dict, family: dict, name: str) ->
                 raise UnsupportedSigmaFeature(f"{name}: negated full-log match is not supported")
             # Full-log PCRE2 match: Wazuh spells this <match type="pcre2">, not a bare
             # <pcre2> element (analysisd: "Invalid option 'pcre2'"). Matches the log text.
-            lines.append(f'<match type="pcre2">{_esc(pred.regex)}</match>')
+            lines.append(f'<match type="pcre2">{_esc(bs(pred.regex))}</match>')
         else:
             neg = ' negate="yes"' if pred.negate else ""
-            lines.append(f'<field name="{wf}" type="pcre2"{neg}>{_esc(pred.regex)}</field>')
+            lines.append(f'<field name="{wf}" type="pcre2"{neg}>{_esc(bs(pred.regex))}</field>')
     # Deterministic order for the match conditions.
     return sorted(lines)
 
@@ -388,8 +415,13 @@ def _same_group_line(group_by: str) -> str:
 def emit_rule(cr: CompiledRule) -> str:
     anchor = _anchors()[cr.anchor_key]
     family = _families()[anchor["family"]]
-    level = _levels()[cr.level_name]
+    # A per-rule wazuh_level (G1) overrides the severity-map default so an anchored rule
+    # out-levels the built-in detection it competes with (ADR-0010).
+    level = cr.level_override or _levels()[cr.level_name]
     decoded_as = anchor.get("decoded_as")
+    # The windows_eventchannel family needs literal backslashes as \x5c under a child
+    # anchor (G1); harmless for decoded_as rules, so key it off the family, not the anchor.
+    hex_backslash = anchor["family"] == "windows_eventchannel"
     group_line = f"<group>detectforge,{cr.df_id},</group>"
     info_line = (
         f"<info>sigma_id:{cr.sigma_id}|df_id:{cr.df_id}|src_sha256:{cr.source_sha256}</info>"
@@ -427,7 +459,7 @@ def emit_rule(cr: CompiledRule) -> str:
             body.extend(anchor_lines)
         elif decoded_as:
             body.append(f"<decoded_as>{_esc(decoded_as)}</decoded_as>")
-        body.extend(_condition_lines(term, anchor, family, cr.df_id))
+        body.extend(_condition_lines(term, anchor, family, cr.df_id, hex_backslash))
         body.append(f"<description>{_esc(cr.title)}</description>")
         body.append(mitre_line)
         body.append(group_line)

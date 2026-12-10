@@ -19,37 +19,53 @@
 
 anchors:
   # ---- Windows: Sysmon (Microsoft-Windows-Sysmon/Operational) ----
+  # G1 (2026-12-10): a bare <decoded_as> rule is shadowed by Wazuh's built-in Sysmon
+  # detections (one alert per event; e.g. 92057 L12 won over an identical decoded_as
+  # rule). Anchored under the decoder's per-EID base group via <if_group>, matching the
+  # G2 Linux pattern. The base group already guarantees the Sysmon channel + EventID, so
+  # the redundant channel/event_id match_fields are dropped. Rules that compete with a
+  # high-level built-in carry a per-rule wazuh_level (ADR-0010). Verified live on df-win-ep.
   "windows|process_creation":
     family: windows_eventchannel
-    decoded_as: windows_eventchannel
-    match_fields: {"win.system.channel": "Microsoft-Windows-Sysmon/Operational"}
-    event_id: 1
+    if_group: sysmon_event1          # base 61603 (EID1), confirmed firing live
+    match_fields: {}
+    event_id: null
   "windows|process_access":
     family: windows_eventchannel
-    decoded_as: windows_eventchannel
-    match_fields: {"win.system.channel": "Microsoft-Windows-Sysmon/Operational"}
-    event_id: 10
+    if_group: sysmon_event_10         # base 61612 (EID10)
+    match_fields: {}
+    event_id: null
   "windows|registry_set":
     family: windows_eventchannel
-    decoded_as: windows_eventchannel
-    match_fields: {"win.system.channel": "Microsoft-Windows-Sysmon/Operational"}
-    event_id: 13
+    if_group: sysmon_event_13         # base 61615 (EID13)
+    match_fields: {}
+    event_id: null
 
   # ---- Windows: PowerShell Operational (Script Block logging) ----
+  # if_sid 91802 is the built-in PowerShell/Operational base (level 0); it is NOT
+  # EID-specific, so the 4104 EventID match is kept. Verified live on df-win-ep.
   "windows|ps_script":
     family: windows_eventchannel
-    decoded_as: windows_eventchannel
-    match_fields: {"win.system.channel": "Microsoft-Windows-PowerShell/Operational"}
+    if_sid: "91802"
+    match_fields: {}
     event_id: 4104
 
-  # ---- Windows: Security channel ----
+  # ---- Windows: Security / System / multi-channel (W05, W08, W11, W12, W13) ----
+  # G1 (2026-12-10): these still carry <decoded_as> and are DEFERRED. Unlike Sysmon
+  # (one clear per-EID base group), the Security/System channels land under several
+  # version-specific built-in groups (1102 appears in both windows_security and
+  # windows_logs; 104/7045 under windows_logs/windows_system), so the correct if_group
+  # cannot be pinned without real events of each type (4625 burst, 1102/104 clears,
+  # 4732, 7045, 4769-needs-DC). The multi-channel rules (W08, W13) additionally need a
+  # per-term anchor (EventID -> group). All of this is confirmed during the Phase 4
+  # Windows campaign (HT-11), where those events are generated; until then these rules
+  # stay `replay: unproven` and decoded_as (they load, but are shadowed live).
   "windows|security":
     family: windows_eventchannel
     decoded_as: windows_eventchannel
     match_fields: {"win.system.channel": "Security"}
     event_id: from_detection
 
-  # ---- Windows: generic eventchannel (multi-provider rules: W08, W13) ----
   # No channel constraint; the rule disambiguates by EventID (+ Provider) itself,
   # so a single df_id can emit sibling rules that span channels (e.g. System 7045
   # and Sysmon 1, or Security 1102 and System 104).
@@ -59,7 +75,6 @@ anchors:
     match_fields: {}
     event_id: from_detection
 
-  # ---- Windows: System channel ----
   "windows|system":
     family: windows_eventchannel
     decoded_as: windows_eventchannel

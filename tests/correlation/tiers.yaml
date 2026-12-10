@@ -18,11 +18,16 @@
 W11:
   endpoint: windows
   needs_source_gate: G1          # Windows eventchannel (Security 4625)
-  C1: {tier_a_if: [G1], else: B, resolved: pending}
-  C2: {tier_a_if: [G1], else: B, resolved: pending}
-  C3: {tier_a_if: [G1], else: B, resolved: pending}
-  C4: {tier_a_if: [G1, G3], else: B, resolved: pending}   # timeframe expiry
-  C5: {tier_a_if: [G1], else: NA, resolved: pending}       # session isolation (logtest-only)
+  # RESOLVED 2026-12-10 (ADR-0005 "G1 outcomes"): G1 native logtest replay is NOT faithful
+  # for eventchannel (PUT /logtest decodes {"win":...} via the generic json decoder, not
+  # windows_eventchannel), so NO W11 scenario runs in tier A. All move to tier B (live
+  # integration on the Windows endpoint, HT-11); the logtest-only isolation scenario (C5)
+  # has no faithful eventchannel form and is NA.
+  C1: {tier_a_if: [G1], else: B, resolved: B}
+  C2: {tier_a_if: [G1], else: B, resolved: B}
+  C3: {tier_a_if: [G1], else: B, resolved: B}
+  C4: {tier_a_if: [G1, G3], else: B, resolved: B}   # timeframe expiry
+  C5: {tier_a_if: [G1], else: NA, resolved: NA}      # session isolation (logtest-only)
 
 L05:
   endpoint: linux

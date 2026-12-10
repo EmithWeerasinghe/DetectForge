@@ -67,3 +67,9 @@ desktop.ini
 .DS_Store
 .idea/
 .vscode/
+
+# --- Copied-in Windows endpoint installers / config (HT-05; binaries + upstream config, never committed) ---
+infra/windows/*.exe
+infra/windows/*.msi
+infra/windows/*.zip
+infra/windows/sysmon-config.xml

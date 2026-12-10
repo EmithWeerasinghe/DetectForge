@@ -18,3 +18,8 @@ endpoints:
     agent_name: df-win-ep
     agent_version: "4.14.11"
     declared_memsize_mb: 3584
+    # Static host-only IP on VMnet1 (no default gateway); VMnet1 has no DHCP pool,
+    # only the host reservation 192.168.72.1. Isolation verified 2026-12-10:
+    # no default route, internet unreachable, manager 192.168.72.1:1514 reachable
+    # (evidence/exposure/df-win-ep-isolation.txt). Agent id 004 active from this IP.
+    ip: 192.168.72.21

@@ -68,11 +68,20 @@ class SpecificEmissionTests(unittest.TestCase):
     def _compile(self, name: str):
         return compile_rule(SIGMA_DIR / name)
 
-    def test_w01_image_and_eventid(self):
+    def test_w01_anchor_image_and_level(self):
+        # G1 (2026-12-10): W01 is anchored under the built-in Sysmon EID1 base group via
+        # <if_group>sysmon_event1</if_group> (the base guarantees the Sysmon channel + EID1,
+        # so no explicit eventID/channel match is emitted) and bumped to level 13 to win the
+        # one-alert-per-event contest against built-in 92057. Literal backslashes in the
+        # win.eventdata.image pcre2 are emitted as \x5c (analysisd rejects \\ on that field
+        # under a child anchor); verified firing live on df-win-ep.
         xml = emit_rule(self._compile("windows/W01-encoded-powershell.yml"))
+        self.assertIn('<rule id="110000" level="13">', xml)
+        self.assertIn("<if_group>sysmon_event1</if_group>", xml)
         self.assertIn('name="win.eventdata.image"', xml)
-        self.assertIn("powershell", xml)
-        self.assertIn('name="win.system.eventID" type="pcre2">(?i)^1$', xml)
+        self.assertIn(r"\x5cpowershell\.exe", xml)
+        self.assertNotIn(r"\\powershell", xml)  # backslash escaped as \x5c, not \\
+        self.assertNotIn('name="win.system.eventID"', xml)  # guaranteed by the base group
 
     def test_w11_correlation_sibling(self):
         cr = self._compile("windows/W11-failed-logon-burst.yml")

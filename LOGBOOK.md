@@ -228,3 +228,72 @@ against the live manager and a GitHub remote; the baseline is `PENDING MEASUREME
   (192.168.72.1) and `-AuthdPass` (from `.env`). VM creation, Windows install, snapshots, NIC
   changes and the in-guest provision run are HT-05 operator steps; G1 and P2 profiling follow
   once the Windows agent is enrolled.
+
+## 2026-12-10 — HT-05 Windows provisioning, Gate G1 (live), P2 profiling
+
+- **df-win-ep provisioned and enrolled.** Windows Server 2025 Desktop Experience VM at
+  `D:\detectforge-lab\vms\df-win-ep`. Verified the three artefact SHA-256 hashes
+  (wazuh-agent.msi, Sysmon64.exe, sysmon-config.xml) and the `.gitignore` exclusions
+  (`infra/windows/*.exe|*.msi|*.zip|sysmon-config.xml` ignored; provision.ps1 still tracked).
+  Copied provision.ps1 + artefacts into the guest and ran provision.ps1 elevated (scheduled
+  task, `/rl highest`). Agent enrolled, SEC-1 Windows tests 2 & 4 passed (1514/1515 reachable,
+  55000/8443 refused, passwordless enrolment rejected — evidence in
+  `evidence/exposure/sec1-win-side.txt`). `provisioned` snapshot taken. NIC NAT→VMnet1 switch
+  deferred (VMware GUI; not needed for G1/P2).
+- **Provisioning gaps found and fixed (baked into provision.ps1).** (1) The agent MSI
+  subscribed only to Application/Security/System, so Sysmon EID1 and PowerShell 4104 never
+  reached the manager — added `Microsoft-Windows-Sysmon/Operational` and
+  `Microsoft-Windows-PowerShell/Operational` eventchannel subscriptions. (2) Disabled agent
+  auto-enrollment after the MSI's first enrol (the manager has no `<force>`; a restart-time
+  re-enrol is rejected as a duplicate name and knocks the agent offline). (3) A stale
+  `client.keys` from the first SEC-1 test-4 probe (an `agent-auth` without `-P` silently
+  enrolled `df-sec1-nopass` and overwrote the key) was corrected: deleted the stale manager
+  agent, re-enrolled df-win-ep fresh — now **id 004, active**.
+- **Gate G1 (Windows eventchannel) — RESOLVED** (`docs/evidence/gates/G1-windows.md`,
+  ADR-0005 "G1 outcomes"). Native logtest replay is **not faithful**: `PUT /logtest` with
+  `log_format: eventchannel` + the agent `{"win":{…}}` event decodes via the generic `json`
+  decoder, not the C-compiled `windows_eventchannel` decoder → Windows rules stay
+  `replay: unproven`, validated in the integration tier. Live integration tier proved the
+  anchor model: the deployed `<decoded_as>windows_eventchannel</decoded_as>` rules (110000,
+  110020) fired **0** times on real events (shadowed by built-ins 92057/91837), while a probe
+  with identical logic anchored `<if_group>sysmon_event1</if_group>` at level 13 **fired and
+  replaced** built-in 92057. Wazuh emits one alert per event; the higher-level `if_group`
+  child into the decoder tree wins — same lesson as the G2 Linux anchoring. Decoded field
+  names match `field-mappings.yaml`; only the anchor model must change. Flagged: a probe with
+  `win.eventdata.image` under `if_group` crashed analysisd (5107); needs resolving before the
+  Windows goldens are regenerated. The Windows emitter re-anchor (+ level policy to out-level
+  built-in detections, + golden regeneration, + per-rule live verification) is pending a
+  scope decision.
+- **P2 profiling (PLAN §10.1/§10.2).** manager + df-win-ep running: physical RAM 15674 MB,
+  live free 3055 MB (with the Claude desktop app + browser still open), df-win-ep memsize
+  3584 MB (VMware host working set ~2672 MB), manager RSS 828 MiB (cap 1.465 GiB), Docker/WSL
+  ~1703 MB. committed_est 11734 MB; live free 3055 >> 1536 MB floor → PASS. Confirms the
+  single-VM ceiling holds for the heavier Windows endpoint. Recorded in `infra/profiles.yaml`
+  (measurements.P2) and `reports/resources.json`.
+
+### 2026-12-10 (cont.) — df-win-ep isolation, Windows re-anchor (G1 Option A)
+
+- **Host-only isolation verified + snapshot `isolated`.** Operator switched df-win-ep to
+  VMnet1 (static 192.168.72.21/24, no gateway). In-guest check: only 192.168.72.21 on
+  Ethernet0, no default route, internet unreachable (8.8.8.8:53 fail), manager
+  192.168.72.1:1514 reachable; agent id 004 stayed active from the new IP
+  (`evidence/exposure/df-win-ep-isolation.txt`). `isolated` snapshot saved (alongside
+  `provisioned`). `infra/endpoints.yaml` updated with the static IP.
+- **Windows re-anchor implemented (Option A) + verified live.** Emitter changes
+  (`pipeline/detectforge/compile/compiler.py`): per-rule `wazuh_level` override (so an
+  anchored rule out-levels the built-in it competes with — ADR-0010) and a windows-family
+  `\x5c` backslash transform (literal `\` on `win.eventdata.image` under a child anchor
+  crashes analysisd with 5107; `\x5c` is identical and loads — pinned via `analysisd -t`:
+  `image`+`\` fails, `image`+`\x5c` and `commandLine`+`\` pass). `logsource-anchors.yaml`:
+  the Sysmon/PowerShell sources changed from `decoded_as` to `if_group sysmon_event1` /
+  `sysmon_event_10` / `sysmon_event_13` and `if_sid 91802` (+EID 4104), dropping the now
+  redundant channel/eventID matches. W01 set `wazuh_level: 13` to beat built-in 92057.
+  Golden regenerated; 180 tests pass; ruff clean; deployed (28 rules load clean via the
+  rollback deploy). **Live on df-win-ep: W01, W03, W07, W09 fire** with decoder
+  `windows_eventchannel` at the expected ids/levels (W01 replaces 92057). W06 (EID13 flows
+  but no match → targetObject field reconcile) and W10 (sysmon-config excludes regsvr32
+  EID1 → collection gap) are HT-11 items; W02 (Replay/no Office) and W04 (LSASS/Defender)
+  load-verified only. The Security/System rules (W05, W08, W11, W12, W13) stay `decoded_as`
+  / `replay: unproven` — their version-specific `if_group` and the W08/W13 per-term anchors
+  are pinned during the Phase 4 Windows campaign (HT-11). `tests/correlation/tiers.yaml`:
+  W11 scenarios resolved to tier B (C5 → NA) since G1 native replay is not faithful.

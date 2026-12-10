@@ -51,3 +51,15 @@ measurements:
     live_free_ram_mb: 4231      # measured with manager + VM + session apps all running
     committed_est_mb: 9686      # P0 + 1536 linux endpoint
     verdict: PASS               # live free 4231 >> 1536 floor, with session apps open too
+  P2:
+    state: manager + windows-endpoint
+    generated_utc: "2026-12-10T03:36Z"
+    live_free_ram_mb: 3055      # measured with manager + df-win-ep + session apps all running
+    windows_endpoint_memsize_mb: 3584   # df-win-ep.vmx; confirms endpoints_mb.windows
+    vmware_host_ws_mb: 2672     # vmware-vmx host working set for the running Windows VM
+    docker_wsl_ws_mb: 1703      # WSL2/Docker Desktop host working set
+    manager_rss_mb: 828         # docker-stats RSS under Windows-agent load (cap 1.465 GiB)
+    committed_est_mb: 11734     # P0 (8150) + 3584 windows endpoint
+    verdict: PASS               # live free 3055 >> 1536 floor, with the Claude desktop app +
+                                # browser still open; confirms the single-VM ceiling holds for
+                                # the heavier Windows endpoint (3584 MB) as planned.

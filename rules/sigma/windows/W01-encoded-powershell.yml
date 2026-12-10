@@ -17,6 +17,11 @@ level: medium
 detectforge:
     df_id: W01
     wazuh_rule_id: 110000
+    # G1 (2026-12-10): anchored under if_group sysmon_event1, W01 competes with built-in
+    # 92057 (level 12, "base64 encoded command") on the same event. Wazuh emits one alert
+    # per event, so W01 must out-level it. Verified live: level 13 fires and replaces 92057;
+    # the medium severity default (8) is shadowed. Above the severity-map default (ADR-0010).
+    wazuh_level: 13
     attack:
         scored: T1059.001
         secondary:
