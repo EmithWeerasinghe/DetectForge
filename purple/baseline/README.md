@@ -52,7 +52,7 @@ In-guest (df-win-ep), confirm isolation then run the driver for 4 h:
 ```powershell
 # no default route, manager reachable, agent id 004 active
 Get-NetRoute -DestinationPrefix "0.0.0.0/0"          # expect: nothing
-powershell -ExecutionPolicy Bypass -File Invoke-DFBaseline.ps1    # 4 h, 60 s cycle
+powershell -ExecutionPolicy Bypass -File Invoke-DFBaseline.ps1 -DurationHours 4 -IntervalSeconds 60
 ```
 
 ### B. Linux — df-lin-ep (192.168.72.20)

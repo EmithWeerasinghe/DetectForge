@@ -16,17 +16,20 @@
   no network egress (the isolation check refuses to run if a default route exists).
 
   Usage:   powershell -ExecutionPolicy Bypass -File Invoke-DFBaseline.ps1
+           powershell -ExecutionPolicy Bypass -File Invoke-DFBaseline.ps1 -DurationHours 4 -IntervalSeconds 60
            powershell -ExecutionPolicy Bypass -File Invoke-DFBaseline.ps1 -DurationSeconds 14400 -IntervalSeconds 60
   Determinism: the action for cycle N is N mod 8 (a fixed rotation). The script
   prints its own SHA-256 at start, recorded as the "activity script hash" alongside
   the baseline duration and the archives.json event count (PLAN §16.4).
 #>
 param(
-  [int]$DurationSeconds = 14400,                       # 4 h
+  [int]$DurationSeconds = 14400,                       # 4 h (used unless -DurationHours is given)
+  [double]$DurationHours = 0,                          # if > 0, overrides -DurationSeconds
   [int]$IntervalSeconds = 60,
   [string]$LogPath = $(if ($env:DF_BASELINE_LOG) { $env:DF_BASELINE_LOG } else { ".\df-baseline-activity.log" })
 )
 $ErrorActionPreference = "Continue"
+if ($DurationHours -gt 0) { $DurationSeconds = [int]($DurationHours * 3600) }
 $startUtc   = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
 $endTime    = (Get-Date).AddSeconds($DurationSeconds)
 $selfSha    = (Get-FileHash -Algorithm SHA256 -Path $PSCommandPath).Hash
