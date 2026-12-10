@@ -1,0 +1,383 @@
+# Per-rule evidence spec (PLAN.md §16.1-16.2). One entry per lab-exercisable rule (20).
+#
+# metrics/correlate.py applies this to each run to compute the E/I/Dc/R/D chain, and
+# metrics/replay_runs.py uses the replay_* fields for the R stage + fidelity check.
+#
+# Fields per entry:
+#   rule_ids           : compiled Wazuh rule id(s) this df_id emits (siblings listed).
+#   expected_decoder   : decoder.name the archived event MUST carry (Dc stage, fidelity).
+#   required_fields    : decoded fields the rule needs; all must be present to be `decoded`.
+#   marker_location    : where DF-<run-id> appears in the event, or `none`.
+#   association        : marker (strong) | window_attributes (weak, needs run spacing).
+#   attributes         : identifying values for window_attributes association.
+#   ingestion_window_s : seconds after run.start to look for the raw event in archives.
+#   detection_window_s : seconds after run.start to look for the alert.
+#   expected_event_count : correlation rules only (threshold).
+#   replayable         : true|false. false => R = not_replayable BY DECLARATION (e.g. G1).
+#   replay_event_source: full_log | win_json (which archived representation is replayed).
+#   log_format         : value passed to PUT /logtest (must equal the agent's declaration).
+#   location           : value passed to PUT /logtest.
+#   scenario_class     : from the signed-off run sheet (HT-10).
+#
+# Decoders/anchors confirmed at G1 (docs/evidence/gates/G1-windows.md) and
+# G2/G3 (docs/evidence/gates/G2-G3-linux.md), recorded in ADR-0005.
+
+meta:
+  schema: 1
+  gate_g1: "native eventchannel logtest NOT faithful -> all Windows replayable:false"
+  gate_g2: "auth.log (sudo/sshd/usermod) + auditd PASS -> Linux replayable:true"
+  default_ingestion_window_s: 60
+  default_detection_window_s: 120
+
+rules:
+
+  # ======================= Windows (eventchannel) =======================
+  # G1: replayable:false for every Windows rule (native logtest decodes {"win":...}
+  # via the generic json decoder, not windows_eventchannel). R = not_replayable;
+  # these rules are validated by the live I/Dc/D chain (integration tier), not R.
+
+  W01:
+    rule_ids: [110000]
+    expected_decoder: windows_eventchannel
+    required_fields: [win.eventdata.image, win.eventdata.commandLine]
+    marker_location: win.eventdata.commandLine   # the per-run base64 payload is unique
+    association: marker
+    ingestion_window_s: 60
+    detection_window_s: 120
+    replayable: false
+    replay_event_source: win_json
+    log_format: eventchannel
+    location: EventChannel
+    scenario_class: threat_simulation
+    g1_live: fires            # L13, replaces built-in 92057
+    notes: >
+      The literal marker is only in the decoded PowerShell output; the Sysmon-1
+      commandLine carries the per-run base64 of `Write-Output DF-<run-id>`, which is
+      unique per run and is what the association searches for.
+
+  W03:
+    rule_ids: [110020]
+    expected_decoder: windows_eventchannel
+    required_fields: [win.eventdata.scriptBlockText]
+    marker_location: win.eventdata.scriptBlockText   # downloader block (exec verb + API)
+    association: marker
+    ingestion_window_s: 60
+    detection_window_s: 120
+    replayable: false
+    replay_event_source: win_json
+    log_format: eventchannel
+    location: EventChannel
+    scenario_class: threat_simulation
+    g1_live: fires            # L12
+    notes: >
+      Associate with the DOWNLOADER 4104 block (exec verb + download API), NOT the
+      payload's own 4104 record. The nonce may appear in the payload record; that is
+      expected (§16.4 W03) and is not used for association.
+
+  W04:
+    rule_ids: [110030]
+    expected_decoder: windows_eventchannel
+    required_fields: [win.eventdata.targetImage, win.eventdata.grantedAccess, win.eventdata.sourceImage]
+    marker_location: win.eventdata.sourceImage   # run-specific PS copy path; fallback below
+    association: marker
+    attributes: {win.eventdata.targetImage: "lsass.exe"}   # fallback window_attributes
+    ingestion_window_s: 60
+    detection_window_s: 120
+    replayable: false
+    replay_event_source: win_json
+    log_format: eventchannel
+    location: EventChannel
+    scenario_class: benign_safe_variant
+    g1_live: deferred         # anchor set; live deferred (Defender/ASR risk) -> HT-11
+    notes: >
+      Marker in SourceImage only if the handle is opened by a run-specific copy;
+      otherwise fall back to window_attributes on TargetImage=lsass.exe (requires run
+      spacing). Live verification deferred to HT-11 (LSASS access risks Defender/ASR).
+
+  W06:
+    rule_ids: [110050]
+    expected_decoder: windows_eventchannel
+    required_fields: [win.eventdata.targetObject, win.eventdata.image]
+    marker_location: win.eventdata.targetObject   # Run value name DFTest-<run-id>
+    association: marker
+    ingestion_window_s: 60
+    detection_window_s: 120
+    replayable: false
+    replay_event_source: win_json
+    log_format: eventchannel
+    location: EventChannel
+    scenario_class: threat_simulation
+    g1_live: field_reconcile  # EID13 flows, no competing built-in; targetObject mismatch -> HT-11
+    notes: >
+      HT-11: EID13 flows abundantly with no competing built-in, but the rule did not
+      match live. Reconcile the targetObject value/casing against a captured EID13 event
+      (HKCU Run writes decode as HKU\<SID>\...\Run\, not HKCU\...).
+
+  W07:
+    rule_ids: [110060]
+    expected_decoder: windows_eventchannel
+    required_fields: [win.eventdata.image, win.eventdata.commandLine]
+    marker_location: win.eventdata.commandLine   # task name DFTest-<run-id> in schtasks args
+    association: marker
+    ingestion_window_s: 60
+    detection_window_s: 120
+    replayable: false
+    replay_event_source: win_json
+    log_format: eventchannel
+    location: EventChannel
+    scenario_class: threat_simulation
+    g1_live: fires            # L8
+    notes: "schtasks.exe EID1 with /create and the run-tagged task name."
+
+  W08:
+    rule_ids: [110070, 110071]
+    expected_decoder: windows_eventchannel
+    required_fields: [win.system.eventID, win.system.providerName]
+    marker_location: none
+    association: window_attributes
+    attributes: {win.system.channel: "DetectForgeTest", win.system.eventID: "104"}
+    ingestion_window_s: 60
+    detection_window_s: 120
+    replayable: false
+    replay_event_source: win_json
+    log_format: eventchannel
+    location: EventChannel
+    scenario_class: benign_safe_variant
+    g1_live: anchor_pin       # Security/System channel; version-specific if_group -> HT-11
+    notes: >
+      Lab-safe: clear the custom DetectForgeTest channel (System 104). 1102 is
+      fixture-only; the Security log is never cleared. Multi-channel sibling rules
+      (104 / 1102) need per-term anchors pinned against real events (HT-11).
+
+  W09:
+    rule_ids: [110080, 110081]
+    expected_decoder: windows_eventchannel
+    required_fields: [win.eventdata.image, win.eventdata.commandLine]
+    marker_location: win.eventdata.commandLine   # decoded file name DF-<run-id>.b64
+    association: marker
+    ingestion_window_s: 60
+    detection_window_s: 120
+    replayable: false
+    replay_event_source: win_json
+    log_format: eventchannel
+    location: EventChannel
+    scenario_class: threat_simulation
+    g1_live: fires            # L12 (the -decode sibling)
+    notes: "certutil.exe EID1 with -decode on a run-tagged .b64; -urlcache sibling is fixture-only."
+
+  W10:
+    rule_ids: [110090]
+    expected_decoder: windows_eventchannel
+    required_fields: [win.eventdata.image, win.eventdata.commandLine]
+    marker_location: win.eventdata.commandLine   # loopback URL carries the run id
+    association: marker
+    ingestion_window_s: 60
+    detection_window_s: 120
+    replayable: false
+    replay_event_source: win_json
+    log_format: eventchannel
+    location: EventChannel
+    scenario_class: benign_safe_variant
+    g1_live: collection_gap   # sysmon-config excludes regsvr32 from Sysmon EID1 -> HT-11
+    notes: >
+      HT-11 collection gap: the regsvr32 process creation was captured only by Security
+      4688, not Sysmon EID1 (sysmon-config exclusion). Either adjust sysmon-config.xml so
+      regsvr32 EID1 is logged, or add a Security-4688 sibling anchor. A Defender block is
+      recorded as E=blocked. Documented in purple/gap-log.md.
+
+  W11:
+    rule_ids: [110100, 110101]     # base + frequency sibling
+    expected_decoder: windows_eventchannel
+    required_fields: [win.system.eventID, win.eventdata.targetUserName]
+    marker_location: none
+    association: window_attributes
+    attributes: {win.eventdata.targetUserName: "dftest", win.system.eventID: "4625"}
+    ingestion_window_s: 120
+    detection_window_s: 180
+    expected_event_count: 8
+    replayable: false
+    replay_event_source: win_json
+    log_format: eventchannel
+    location: EventChannel
+    scenario_class: threat_simulation
+    g1_live: anchor_pin       # Security 4625; anchor pinned -> HT-11
+    notes: "Correlation: >=8 failed 4625 for dftest / 120 s. Fires 110101. Anchor pinned at HT-11."
+
+  W12:
+    rule_ids: [110110]
+    expected_decoder: windows_eventchannel
+    required_fields: [win.system.eventID, win.eventdata.targetSid]
+    marker_location: none
+    association: window_attributes
+    attributes: {win.eventdata.targetSid: "S-1-5-32-544", win.system.eventID: "4732"}
+    ingestion_window_s: 60
+    detection_window_s: 120
+    replayable: false
+    replay_event_source: win_json
+    log_format: eventchannel
+    location: EventChannel
+    scenario_class: threat_simulation
+    g1_live: anchor_pin       # Security 4732; anchor pinned -> HT-11
+    notes: "Add then remove dftest in local Administrators (TargetSid S-1-5-32-544)."
+
+  W13:
+    rule_ids: [110120, 110121]     # sc.exe EID1 + System 7045 siblings
+    expected_decoder: windows_eventchannel
+    required_fields: [win.eventdata.image, win.eventdata.commandLine]
+    marker_location: win.eventdata.commandLine   # service name DFTestSvc-<run-id>
+    association: marker
+    ingestion_window_s: 60
+    detection_window_s: 120
+    replayable: false
+    replay_event_source: win_json
+    log_format: eventchannel
+    location: EventChannel
+    scenario_class: benign_safe_variant
+    g1_live: anchor_pin       # multi-channel (Sysmon 1 + System 7045) per-term anchor -> HT-11
+    notes: >
+      Registration only (cmd.exe is not a service binary; never started). The 7045 sibling
+      is a System-channel rule needing a per-term anchor pinned against a real 7045 (HT-11);
+      the sc.exe EID1 sibling rides the proven sysmon_event1 anchor.
+
+  # ======================= Linux: auditd (G2 PASS) =======================
+
+  L01:
+    rule_ids: [110130]
+    expected_decoder: auditd
+    required_fields: [audit.key, audit.exe]
+    marker_location: full_log     # cron file name df-<run-id> + logger marker
+    association: marker
+    ingestion_window_s: 90
+    detection_window_s: 120
+    replayable: true
+    replay_event_source: full_log
+    log_format: audit
+    location: /var/log/audit/audit.log
+    scenario_class: threat_simulation
+    notes: "L01-exec: /etc/cron.d/df-<run-id> runs logger; marker observed in journal, then deleted."
+
+  L02:
+    rule_ids: [110140]
+    expected_decoder: auditd
+    required_fields: [audit.execve.a0, audit.key]
+    marker_location: full_log     # /tmp/df-<run-id>
+    association: marker
+    ingestion_window_s: 60
+    detection_window_s: 120
+    replayable: true
+    replay_event_source: full_log
+    log_format: audit
+    location: /var/log/audit/audit.log
+    scenario_class: benign_safe_variant
+    notes: "chmod u+s /tmp/df-<run-id> (empty, non-executable)."
+
+  L04:
+    rule_ids: [110160]
+    expected_decoder: auditd
+    required_fields: [audit.execve.a0, audit.key]
+    marker_location: full_log     # echo DF-<run-id>
+    association: marker
+    ingestion_window_s: 60
+    detection_window_s: 120
+    replayable: true
+    replay_event_source: full_log
+    log_format: audit
+    location: /var/log/audit/audit.log
+    scenario_class: benign_safe_variant
+    notes: "bash -c 'echo DF-<run-id> > /dev/tcp/127.0.0.1/4444' to a local listener."
+
+  L06:
+    rule_ids: [110180, 110181]
+    expected_decoder: auditd
+    required_fields: [audit.type, audit.key]
+    marker_location: full_log     # watch key df_test_<run-id>
+    association: marker
+    ingestion_window_s: 60
+    detection_window_s: 120
+    replayable: true
+    replay_event_source: full_log
+    log_format: audit
+    location: /var/log/audit/audit.log
+    scenario_class: benign_safe_variant
+    notes: "Add then remove watch -k df_test_<run-id>; auditing never disabled."
+
+  L07:
+    rule_ids: [110190]
+    expected_decoder: auditd
+    required_fields: [audit.key, audit.exe]
+    marker_location: full_log     # df-<run-id>.service
+    association: marker
+    ingestion_window_s: 60
+    detection_window_s: 120
+    replayable: true
+    replay_event_source: full_log
+    log_format: audit
+    location: /var/log/audit/audit.log
+    scenario_class: threat_simulation
+    notes: "L07-exec: df-<run-id>.service (ExecStart=/bin/true) enabled, verified, then removed."
+
+  L08:
+    rule_ids: [110200]
+    expected_decoder: auditd
+    required_fields: [audit.execve.a0, audit.uid]
+    marker_location: full_log     # curl ?DF-<run-id>
+    association: marker
+    ingestion_window_s: 60
+    detection_window_s: 120
+    replayable: true
+    replay_event_source: full_log
+    log_format: audit
+    location: /var/log/audit/audit.log
+    scenario_class: threat_simulation
+    notes: "Apache mod_cgid shell runs as www-data (uid 33); CGI response carries uid=33."
+
+  # ======================= Linux: auth.log (G2 PASS) =======================
+
+  L03:
+    rule_ids: [110150]
+    expected_decoder: sudo
+    required_fields: [data.srcuser]
+    marker_location: none
+    association: window_attributes
+    attributes: {data.srcuser: "dftest"}
+    ingestion_window_s: 60
+    detection_window_s: 120
+    replayable: true
+    replay_event_source: full_log
+    log_format: syslog
+    location: /var/log/auth.log
+    scenario_class: benign_admin_activity
+    notes: "sudo -i as dftest (if_sid 5400). Use, not abuse; most hits expected benign_tp."
+
+  L05:
+    rule_ids: [110170, 110171]     # base + frequency sibling
+    expected_decoder: sshd
+    required_fields: [data.srcip]
+    marker_location: none
+    association: window_attributes
+    attributes: {data.srcip: "127.0.0.1"}
+    ingestion_window_s: 120
+    detection_window_s: 180
+    expected_event_count: 8
+    replayable: true
+    replay_event_source: full_log
+    log_format: syslog
+    location: /var/log/auth.log
+    scenario_class: threat_simulation
+    notes: "Correlation: >=8 sshd failed passwords / srcip 127.0.0.1 / 120 s (if_sid 5760). Fires 110171."
+
+  L09:
+    rule_ids: [110210]
+    expected_decoder: usermod
+    required_fields: [data.dstuser]
+    marker_location: none
+    association: window_attributes
+    attributes: {data.dstuser: "dftest"}
+    ingestion_window_s: 60
+    detection_window_s: 120
+    replayable: true
+    replay_event_source: full_log
+    log_format: syslog
+    location: /var/log/auth.log
+    scenario_class: threat_simulation
+    notes: "usermod -aG sudo dftest, then gpasswd -d (decoder `usermod`, no competing built-in)."

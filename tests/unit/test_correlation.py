@@ -85,7 +85,18 @@ class TierMapTests(unittest.TestCase):
                 for g in cfg[s]["tier_a_if"]:
                     self.assertIn(g, GATES, f"{rule}/{s} references unknown gate {g}")
                 self.assertIn(cfg[s]["else"], ("B", "NA"))
-                self.assertEqual(cfg[s]["resolved"], "pending")  # until gates run
+                # resolved is "pending" until the scenario's gates conclude, then a
+                # concrete tier (A/B/NA). An ADR-0005 amendment is required to change it.
+                self.assertIn(cfg[s]["resolved"], ("pending", "A", "B", "NA"))
+
+    def test_w11_resolved_by_g1(self):
+        # G1 concluded 2026-12-10 (ADR-0005): native eventchannel logtest is NOT faithful,
+        # so no W11 scenario runs in tier A. C1-C4 -> B (live integration, HT-11); the
+        # logtest-only isolation scenario C5 -> NA.
+        w11 = self.tiers["W11"]
+        for s in ("C1", "C2", "C3", "C4"):
+            self.assertEqual(w11[s]["resolved"], "B", f"W11/{s} must resolve to B after G1")
+        self.assertEqual(w11["C5"]["resolved"], "NA")
 
     def test_c4_needs_g3(self):
         for rule, cfg in self.tiers.items():
