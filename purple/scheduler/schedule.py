@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Campaign run scheduler — spacing for weak association (PLAN.md §16.2).
+"""Campaign run scheduler - spacing for weak association.
 
 window_attributes association is valid ONLY if no two runs that could yield
 indistinguishable candidate events overlap. Marker-associated runs carry a unique
@@ -20,7 +20,7 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE_SPEC = REPO_ROOT / "purple" / "evidence-spec.yaml"
-DEFAULT_SPACING_S = 600  # 10 minutes (PLAN §16.2)
+DEFAULT_SPACING_S = 600  # 10 minutes
 MARKER_GAP_S = 30  # polite minimum between any two runs
 
 
@@ -87,7 +87,7 @@ def spacing_respected(plan: list[dict], spacing_s: int = DEFAULT_SPACING_S) -> b
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="DetectForge campaign scheduler (PLAN §16.2)")
+    ap = argparse.ArgumentParser(description="DetectForge campaign scheduler")
     ap.add_argument("df_ids", nargs="+", help="df_ids to schedule (repeats allowed)")
     ap.add_argument("--spacing-s", type=int, default=DEFAULT_SPACING_S)
     ap.add_argument("--out", default=None)

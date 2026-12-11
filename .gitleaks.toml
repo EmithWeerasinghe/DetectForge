@@ -1,5 +1,5 @@
 # DetectForge gitleaks config. Extends the bundled default ruleset.
-# See PLAN.md §11 (secrets: gitleaks) and §19 Phase 0.
+# See the design notes (secrets: gitleaks) and Phase 0.
 
 title = "DetectForge gitleaks"
 

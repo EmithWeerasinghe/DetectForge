@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Repository-root guard (PLAN.md §19.1). Stdlib only.
+"""Repository-root guard. Stdlib only.
 
 Modes:
   --preinit    Assert it is safe to `git init`: the target is NOT already inside a

@@ -1,4 +1,4 @@
-"""Fail-closed compiler tests (PLAN.md §12).
+"""Fail-closed compiler tests.
 
 Every construct outside the supported subset must raise a CompileError and emit
 nothing. Each test builds a minimal Sigma rule, writes it to a temp file, and

@@ -1,4 +1,4 @@
-"""Logtest session handling and the leak check (PLAN.md §13.3).
+"""Logtest session handling and the leak check.
 
 A LogtestSession is one scenario. It opens a session on the first event (no token),
 reuses the returned token for every later event, and deletes it in __exit__ (even on
@@ -7,7 +7,7 @@ silently makes a new session for an invalid token). Every opened token is record
 the suite's leak check fails if any token is not body-confirmed closed.
 
 Transport is injected (a Protocol), so the logic is fully testable against a mock
-API offline; the real HTTP client (WazuhLogtestClient) runs in CI / at HT-09.
+API offline; the real HTTP client (WazuhLogtestClient) runs in CI / at live bring-up.
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ class LogtestTransport(Protocol):
 
 
 class LeakTracker:
-    """Records every opened token and its cleanup status (PLAN §13.3 leak check)."""
+    """Records every opened token and its cleanup status."""
 
     def __init__(self) -> None:
         self.status: dict[str, str] = {}

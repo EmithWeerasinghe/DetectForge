@@ -1,4 +1,4 @@
-"""Compiler unit, golden and determinism tests (PLAN.md §5, §12, §13.5).
+"""Compiler unit, golden and determinism tests.
 
 Runnable under pytest and plain unittest. The golden fixture
 tests/golden/detectforge_rules.xml locks the emitted XML; regenerate it with
@@ -79,7 +79,7 @@ class SpecificEmissionTests(unittest.TestCase):
         self.assertIn('<rule id="110000" level="13">', xml)
         self.assertIn("<if_group>sysmon_event1</if_group>", xml)
         self.assertIn('name="win.eventdata.image"', xml)
-        # HT-11: literal backslash -> \x5c+ (one or more), matching the eventchannel
+        #: literal backslash -> \x5c+ (one or more), matching the eventchannel
         # decoder's DOUBLED backslashes mid-string as well as end-anchored.
         self.assertIn(r"\x5c+powershell\.exe", xml)
         self.assertNotIn(r"\\powershell", xml)  # backslash escaped as \x5c+, not \\
@@ -104,7 +104,7 @@ class SpecificEmissionTests(unittest.TestCase):
         self.assertIn('<rule id="110071"', xml)
 
     def test_w08_per_term_anchors_by_eventid(self):
-        # HT-11: each provider sibling anchors under its own built-in, keyed by EventID.
+        #: each provider sibling anchors under its own built-in, keyed by EventID.
         xml = emit_rule(self._compile("windows/W08-event-log-cleared.yml"))
         # 1102 (Security log clear) -> 60117; 104 (System log clear) -> 63104.
         sec = xml[xml.index('id="110070"') : xml.index('id="110071"')]
@@ -115,7 +115,7 @@ class SpecificEmissionTests(unittest.TestCase):
         self.assertIn(r"(?i)^104$", sysm)
 
     def test_w13_per_term_anchors_mixed_group_and_sid(self):
-        # HT-11: EID1 (sc.exe) rides sysmon_event1; 7045 sits under if_sid 61138.
+        #: EID1 (sc.exe) rides sysmon_event1; 7045 sits under if_sid 61138.
         xml = emit_rule(self._compile("windows/W13-service-created-sc.yml"))
         sc = xml[xml.index('id="110120"') : xml.index('id="110121"')]
         svc = xml[xml.index('id="110121"') :]

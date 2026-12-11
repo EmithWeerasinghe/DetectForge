@@ -1,7 +1,6 @@
 """Deploy the compiled DetectForge ruleset to the live manager with rollback.
 
-Flow (PLAN.md §8 "deploy: analysisd -t -> backup -> copy -> restart -> health ->
-auto-rollback"):
+Flow:
 
   1. require build/wazuh/detectforge_rules.xml (run `make compile` first);
   2. back up the currently deployed copy inside the container;

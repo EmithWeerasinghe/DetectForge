@@ -1,4 +1,4 @@
-"""Pure preflight logic (PLAN.md §10.2). No I/O here, so it is fully unit-testable.
+"""Pure preflight logic. No I/O here, so it is fully unit-testable.
 
 The combined memory model:
 
@@ -31,7 +31,7 @@ class Profiles:
 
     @property
     def safety_margin_mb(self) -> int:
-        """Floor is permanent; measurement may only raise it (PLAN §10.2 K7)."""
+        """Floor is permanent; measurement may only raise it."""
         floor = self.safety_margin_floor_mb
         if floor < 1536:
             raise ValueError("safety_margin_floor_mb must be >= 1536 (permanent floor)")

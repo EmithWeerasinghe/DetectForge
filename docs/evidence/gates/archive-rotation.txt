@@ -1,4 +1,4 @@
-Gate M1 — Wazuh 4.14.11 archive/alert rotation listings (real output)
+Gate M1 - Wazuh 4.14.11 archive/alert rotation listings (real output)
 =====================================================================
 
 Date:    2026-12-07
@@ -6,7 +6,7 @@ Manager: detectforge-wazuh.manager-1 (Wazuh 4.14.11, pinned by digest)
 Capture: live day-change rotation (Dec 06 -> Dec 07). logall_json=no (manager-only
          default), so archive JSON bodies were empty and only alert bodies carry data.
 Purpose: confirm the rotation-name grammar in pipeline/detectforge/evidence/rotation.py
-         against REAL output before pruning may leave dry-run (PLAN.md §16.5, gate M1).
+         against REAL output before pruning may leave dry-run.
 
 -----------------------------------------------------------------------
 ls -la /var/ossec/logs/archives/2026/Dec/
@@ -26,11 +26,11 @@ ls -la /var/ossec/logs/alerts/2026/Dec/
 -rw-r----- 2 wazuh wazuh 1262150 Dec  7 06:08 ossec-alerts-07.log
 
 (Top-level open files also present: /var/ossec/logs/archives/archives.log,
- /var/ossec/logs/alerts/alerts.json, /var/ossec/logs/alerts/alerts.log — the live
+ /var/ossec/logs/alerts/alerts.json, /var/ossec/logs/alerts/alerts.log - the live
  "current" symlinks/handles; the dated files above are the rotation output.)
 
 -----------------------------------------------------------------------
-Checksum sidecar content — ossec-alerts-06.json.sum
+Checksum sidecar content - ossec-alerts-06.json.sum
 -----------------------------------------------------------------------
 Current checksum:
 MD5  (logs/alerts/2026/Dec/ossec-alerts-06) = 5b3a12e8b90d9c0bfc4676280747a4a8

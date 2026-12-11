@@ -1,4 +1,4 @@
-"""Tests for resource_profile parsing/percentile helpers (PLAN.md §10.1)."""
+"""Tests for resource_profile parsing/percentile helpers."""
 
 from __future__ import annotations
 

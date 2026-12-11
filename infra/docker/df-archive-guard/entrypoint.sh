@@ -1,14 +1,14 @@
 #!/bin/sh
-# df-archive-guard entrypoint wrapper (PLAN.md §16.5, rev 3.4 V2).
+# df-archive-guard entrypoint wrapper.
 # Runs the guard's start-time decision, launches the 60 s loop, then execs the image's
-# real entrypoint. WAZUH_ENTRYPOINT is confirmed against the pulled image at HT-01
+# real entrypoint. WAZUH_ENTRYPOINT is confirmed against the pulled image at live bring-up
 # (docker inspect --format '{{json .Config.Entrypoint}}'); default /init is a placeholder.
 set -eu
 
 GUARD_DIR="$(dirname "$0")"
 . "$GUARD_DIR/guardlib.sh"
 
-# Enrollment hardening (PLAN §8.1: "No open enrollment"). The image ships
+# Enrollment hardening. The image ships
 # <use_password>no</use_password>; with authd.pass mounted we require a password so a
 # 1515 enrollment without it is rejected (SEC-1 test 4). Idempotent; distinct from the
 # guard's emergency scope. authd.pass is provided from WAZUH_AUTHD_PASS at stack-up.

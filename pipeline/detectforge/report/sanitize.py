@@ -1,4 +1,4 @@
-"""Report sanitisation (PLAN.md §9, §17 hostile-telemetry suite).
+"""Report sanitisation.
 
 Telemetry is untrusted. Any attacker-controlled string that reaches a rendered
 report is first stripped of control/ANSI sequences and length-bounded, so it

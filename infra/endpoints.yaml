@@ -1,4 +1,4 @@
-# DetectForge lab endpoints (PLAN.md §10.2). One VM at a time; preflight compares the
+# DetectForge lab endpoints. One VM at a time; preflight compares the
 # .vmx paths here against `vmrun list`. Any other running VMware VM is a FOREIGN VM.
 # VMs live under DF_LAB_DIR (outside the repo).
 endpoints:
@@ -6,12 +6,12 @@ endpoints:
     name: df-lin-ep
     # Vagrant's vmware_desktop provider clones the box into a machine-id subfolder
     # (DF_VM_CLONE_DIR/<uuid>/ubuntu-24.04-amd64.vmx), so the exact folder is only
-    # known after `vagrant up` (HT-04). A glob pins everything but that folder and is
+    # known after `vagrant up`. A glob pins everything but that folder and is
     # resolved to the single match by load_endpoints() (one Linux endpoint is supported).
     vmx: "${DF_LAB_DIR}/vms/*/ubuntu-24.04-amd64.vmx"
     agent_name: df-lin-ep
     agent_version: "4.14.11"
-    declared_memsize_mb: 1536    # matches Vagrantfile memsize (rev 3.4a); real .vmx read when running
+    declared_memsize_mb: 1536    # matches Vagrantfile memsize; real .vmx read when running
   windows:
     name: df-win-ep
     vmx: "${DF_LAB_DIR}/vms/df-win-ep/df-win-ep.vmx"

@@ -1,15 +1,15 @@
-# ADR-0010 — Rule ids, severity mapping, and ATT&CK mapping confidence
+# ADR-0010 - Rule ids, severity mapping, and ATT&CK mapping confidence
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
 - **Context:** Emitted Wazuh rules need stable, collision-free ids; a defensible
   Sigma-level → Wazuh-level mapping; and an honest ATT&CK annotation that does not
-  inflate coverage (PLAN.md §11, §14, §15).
+  inflate coverage.
 
 ## Decision
 
 1. **Rule ids come from a registry, not a hash.** `rules/id-registry.yaml` reserves
-   block **110000–110299** and gives each catalogue id a 10-id slot. The base id is
+   block **110000-110299** and gives each catalogue id a 10-id slot. The base id is
    the primary rule; `base+1`/`base+2` are OR-sibling rules (max 3); for correlation
    rules the base is the silent selection rule and `base+1` the frequency rule. The
    compiler verifies each rule's `wazuh_rule_id` equals the registry base and that no
@@ -34,7 +34,7 @@
 
 5. **Per-rule level override for anchored Windows rules (`wazuh_level`, G1 2026-12-10).**
    Wazuh emits one alert per event. A rule anchored under a built-in decoder group
-   (`if_group`/`if_sid`, required so it is not shadowed — ADR-0005 G1) competes with the
+   (`if_group`/`if_sid`, required so it is not shadowed - ADR-0005 G1) competes with the
    built-in detections in that group, and the higher level wins. Where a DetectForge rule
    would otherwise lose to a higher-level built-in on the same event, its Sigma metadata
    carries `wazuh_level: <int 1..15>`, which overrides the severity-map default in the
@@ -50,7 +50,7 @@
    same event). W02 (Replay-only, no Office) and W04 (lab-safe LSASS, Defender risk) remain
    fixture/replay only.
 
-6. **Security/System-channel anchors pinned in HT-11 (2026-12-10).** The Phase 4 Windows
+6. **Security/System-channel anchors pinned in (2026-12-10).** The the metrics stage Windows
    campaign generated the real events (archiving on) and each remaining rule was anchored
    under the exact Wazuh 4.14.11 built-in it rides. Multi-channel rules (W08, W13) use a new
    emitter feature, `wazuh_anchors.by_event_id`, giving each provider sibling its own anchor,
@@ -65,12 +65,12 @@
    | W12 | Security 4732 | `if_sid 60154` | 12 | **12** | child wins the slot at equal level |
    | W08 | System 104 | `if_sid 63104` | 5 | **12** | lab-exercised sibling |
    | W08 | Security 1102 | `if_sid 60117` | 9 | **12** | fixture-only sibling |
-   | W13 | Sysmon EID1 (sc.exe) | `if_group sysmon_event1` | — | **8** | same group proven by W01 |
+   | W13 | Sysmon EID1 (sc.exe) | `if_group sysmon_event1` | - | **8** | same group proven by W01 |
    | W13 | System 7045 | `if_sid 61138` | 5 | **8** | service-install sibling |
    | W06 | Sysmon EID13 Run key | `if_sid 92300` | 0 | **8** | child of the built-in Run-key rule 92300, which otherwise shadowed W06 as a sibling (see gap-log); also needed the `\x5c+` backslash fix to match the doubled path separators |
 
-   W05 (Kerberos 4769) cannot be anchored live — 4769 is DC-only and the single-host lab has
-   no DC — so it remains `replay: unproven` / `replayable: false` (ADR-0005 G1, gap-log).
+   W05 (Kerberos 4769) cannot be anchored live - 4769 is DC-only and the single-host lab has
+   no DC - so it remains `replay: unproven` / `replayable: false` (ADR-0005 G1, gap-log).
 
 ## Consequences
 

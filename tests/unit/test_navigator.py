@@ -1,4 +1,4 @@
-"""Unit tests for the ATT&CK Navigator layer generator (PLAN §15)."""
+"""Unit tests for the ATT&CK Navigator layer generator."""
 
 from __future__ import annotations
 

@@ -1,9 +1,9 @@
-# ADR-0004 — Sigma canonical + a narrow custom Wazuh emitter
+# ADR-0004 - Sigma canonical + a narrow custom Wazuh emitter
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
 - **Context:** DetectForge's source of truth is Sigma YAML, but the detections must
-  run on Wazuh 4.14.11 analysisd. The options (PLAN.md §12): a pySigma search
+  run on Wazuh 4.14.11 analysisd. The options: a pySigma search
   backend, an existing Sigma→Wazuh converter, hand-written XML, or a hybrid.
 
 ## Decision

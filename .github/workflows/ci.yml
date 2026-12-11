@@ -1,5 +1,5 @@
-# DetectForge CI (PLAN.md §13.5). Authored now; runs once a GitHub remote exists
-# (HT-09). Offline jobs (lint, secrets, privacy-guard, compile x2, tests, hostile)
+# DetectForge CI. Authored now; runs once a GitHub remote exists
+# Offline jobs (lint, secrets, privacy-guard, compile x2, tests, hostile)
 # run on every push. The live `replay` job is gated behind the repo variable
 # DF_ENABLE_REPLAY, flipped to 'true' only after gates G1/G2 pass (ADR-0005), so CI
 # never claims replay for an unconfirmed source.
@@ -74,7 +74,7 @@ jobs:
       - run: python -m detectforge.report.hostile   # writes reports/hostile-input.json
 
   # Live single-event replay + correlation (tier A) against the pinned 4.14.11
-  # manager. OFF until HT-09 + G1/G2 (set repo variable DF_ENABLE_REPLAY=true).
+  # manager. OFF until + G1/G2 (set repo variable DF_ENABLE_REPLAY=true).
   replay:
     runs-on: ubuntu-latest
     needs: [compile, test]

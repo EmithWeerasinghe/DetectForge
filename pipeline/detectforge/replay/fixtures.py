@@ -1,9 +1,9 @@
-"""Fixture loader for logtest replay (PLAN.md §13.2, §3).
+"""Fixture loader for logtest replay.
 
 Each rule has one fixture file tests/fixtures/<DF_ID>.yml:
 
     df_id: W01
-    provenance: synthetic (authored)   # lab-captured positives are added after Phase 4
+    provenance: synthetic (authored)   # lab-captured positives are added after the metrics stage
     positive:
       - note: encoded command
         log_format: eventchannel

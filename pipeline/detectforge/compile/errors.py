@@ -1,4 +1,4 @@
-"""Fail-closed compiler errors (PLAN.md §12).
+"""Fail-closed compiler errors.
 
 The compiler never emits partial output. Any construct outside the supported
 subset raises one of these, the CLI exits non-zero, and no file is written.

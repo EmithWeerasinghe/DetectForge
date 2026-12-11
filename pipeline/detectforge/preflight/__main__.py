@@ -1,4 +1,4 @@
-"""Preflight CLI (PLAN.md §10.2). Mandatory, no bypass flag.
+"""Preflight CLI. Mandatory, no bypass flag.
 
     python -m detectforge.preflight stack-up|vm-up-linux|vm-up-windows|
                                      campaign-linux|campaign-windows
@@ -6,7 +6,7 @@
 Exit 0 = PASS, 2 = REFUSE. Memory/VM-count/disk checks are fully implemented here.
 Environmental facts that require the running lab (interface, image digests, manager
 health, agent status, archive state, guard heartbeat, isolation, clock) are read by
-providers at bring-up (HT-08); the campaign-specific ones are completed as the archive
+providers at bring-up; the campaign-specific ones are completed as the archive
 guard and campaign controller land in this phase. Unknown facts REFUSE (fail-closed).
 """
 
@@ -32,7 +32,7 @@ def observe_checks(op: str) -> SystemChecks:
     left False so preflight refuses rather than guessing."""
     hostonly = os.environ.get("HOSTONLY_IP", "").strip()
     checks = SystemChecks(
-        # Bring-up (HT-08): confirm the host-only adapter actually carries HOSTONLY_IP,
+        # Bring-up: confirm the host-only adapter actually carries HOSTONLY_IP,
         # and that images.env agrees with images.lock (compose pulls by that digest).
         interface_up=providers.interface_has_ip(hostonly),
         images_locked_ok=providers.images_env_matches_lock(),
@@ -73,7 +73,9 @@ def main(argv: list[str] | None = None) -> int:
         rep = preflight_campaign(profiles, state, checks, op.rsplit("-", 1)[1])
 
     if profiles.estimated:
-        print("NOTE: profiles.yaml figures are UPPER ESTIMATES (Phase 1 not yet measured).")
+        print(
+            "NOTE: profiles.yaml figures are UPPER ESTIMATES (platform bring-up not yet measured)."
+        )
     print(rep.render())
     return 0 if rep.ok else 2
 

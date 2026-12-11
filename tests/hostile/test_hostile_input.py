@@ -1,4 +1,4 @@
-"""Hostile-telemetry robustness tests (PLAN.md §17).
+"""Hostile-telemetry robustness tests.
 
 Runnable under pytest and plain unittest. Asserts the compiler stays well-formed
 and escaped on attacker-controlled values, the sanitiser strips control/ANSI, and

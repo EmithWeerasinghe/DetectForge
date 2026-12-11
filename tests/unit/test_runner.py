@@ -1,4 +1,4 @@
-"""Replay-runner tests with a scripted mock transport (PLAN.md §13.2)."""
+"""Replay-runner tests with a scripted mock transport."""
 
 from __future__ import annotations
 

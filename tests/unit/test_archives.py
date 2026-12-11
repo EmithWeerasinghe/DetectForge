@@ -1,4 +1,4 @@
-"""Tests for the rotation matcher and prune selection (PLAN.md §16.5, rev 3.4a)."""
+"""Tests for the rotation matcher and prune selection."""
 
 from __future__ import annotations
 
@@ -183,7 +183,7 @@ class GateM1LiveListingTests(unittest.TestCase):
         self.assertIn("kept", decided(d, "ossec-alerts-06.json.sum").reason)
 
     def test_orphan_archive_sidecars_kept_when_young(self):
-        # Archive day-06 has only .sum files (no primary) — real orphan case.
+        # Archive day-06 has only .sum files (no primary) - real orphan case.
         files = [
             FileRec("ossec-archive-06.json.sum", age_days=1, is_current_day=False),
             FileRec("ossec-archive-06.log.sum", age_days=1, is_current_day=False),

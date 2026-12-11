@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
-  SEC-1 network-exposure verification (PLAN.md §8.1). READ-ONLY. Run by the operator
-  (HT-06). Confirms Wazuh ports are bound only where designed, via the real Windows
+  SEC-1 network-exposure verification. READ-ONLY. Run by the operator
+. Confirms Wazuh ports are bound only where designed, via the real Windows
   listener table, a host self-probe matrix, and the DetectForge firewall rule scope.
 
 .DESCRIPTION
@@ -11,7 +11,7 @@
     3. Host self-probe matrix: TCP-connect every local address x port; only
        HOSTONLY_IP:1514/1515 and 127.0.0.1:55000/8443 may accept.
     5. Firewall rule scope: DetectForge rule limited to the VMnet1 interface + subnet.
-  Tests 2 (from the VM) and 4 (enrollment password) are run from the endpoint (HT-06).
+  Tests 2 (from the VM) and 4 (enrollment password) are run from the endpoint.
 
   Output (JSON + text) is written to evidence/exposure/. Exit 0 = SEC-1 host checks
   PASS, 1 = FAIL. No change is made to the system.
@@ -40,7 +40,7 @@ function Get-EnvValue([string]$name) {
 }
 
 if (-not $HostOnlyIp) { $HostOnlyIp = Get-EnvValue "HOSTONLY_IP" }
-if (-not $HostOnlyIp) { Write-Error "HOSTONLY_IP not provided and not found in .env (HT-03)"; exit 1 }
+if (-not $HostOnlyIp) { Write-Error "HOSTONLY_IP not provided and not found in .env"; exit 1 }
 
 $LoopbackV4 = "127.0.0.1"
 $WildcardAddrs = @("0.0.0.0", "::")

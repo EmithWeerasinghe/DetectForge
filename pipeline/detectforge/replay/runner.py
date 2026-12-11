@@ -1,7 +1,7 @@
-"""Replay runner (PLAN.md §13.2, §13.5).
+"""Replay runner.
 
 Drives fixtures and correlation scenarios through a LogtestTransport. Pure w.r.t.
-the transport, so it is tested with a mock and run live (CI / HT-09) with
+the transport, so it is tested with a mock and run live (CI / ) with
 WazuhLogtestClient. Each scenario uses its own LogtestSession; the leak check runs
 over the whole suite.
 """
@@ -47,7 +47,7 @@ def run_fixtures(transport, cases: list[FixtureCase], tracker: LeakTracker) -> l
 
 
 def results_map(results: list[FixtureResult]) -> dict[str, dict]:
-    """Stable key -> {status} map for the regression baseline/diff (PLAN §13.5)."""
+    """Stable key -> {status} map for the regression baseline/diff."""
     counters: dict[tuple[str, str], int] = {}
     out: dict[str, dict] = {}
     for r in results:

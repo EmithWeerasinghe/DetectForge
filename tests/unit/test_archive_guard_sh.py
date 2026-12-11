@@ -1,4 +1,4 @@
-"""Shell-level tests for df-archive-guard ordering (PLAN.md §16.5, rev 3.4a Part 1).
+"""Shell-level tests for df-archive-guard ordering.
 
 The emergency stop must persist emergency-stop.json BEFORE it disables logall_json and
 restarts the manager, so a container restart during a size_soft_stop trip cannot race a

@@ -1,5 +1,5 @@
 <#
-  DetectForge HT-15 held-out Windows campaign driver (PLAN.md §17; eval/preregistration.yaml).
+  DetectForge HT-15 held-out Windows campaign driver.
 
   Runs the pre-registered EV-W* (positive) and EV-NW* (near-miss / benign negative)
   scenarios, each -Reps times, on the ISOLATED df-win-ep VM. Appends ONE execution record
@@ -64,7 +64,7 @@ function Invoke-EvScenario([string]$ev, [int]$rep) {
       Emit $rid $ev "W03" "positive" "threat_simulation" @(110020) $mk $null "window" "success" $obj ""
     }
     "EV-W04" {
-      Emit $rid $ev "W04" "positive" "threat_simulation" @(110030) $mk $null "window" "blocked" $false "LSASS handle; Defender/ASR deferred live (Phase 4)"
+      Emit $rid $ev "W04" "positive" "threat_simulation" @(110030) $mk $null "window" "blocked" $false "LSASS handle; Defender/ASR deferred live (the metrics stage)"
     }
     "EV-W06" {
       $rk = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"; $name = "DFEv-$rid"

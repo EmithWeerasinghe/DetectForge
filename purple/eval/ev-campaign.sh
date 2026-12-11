@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# DetectForge HT-15 held-out Linux campaign driver (PLAN.md §17; eval/preregistration.yaml).
+# DetectForge HT-15 held-out Linux campaign driver.
 #
 # Runs the pre-registered EV-L* (positive) and EV-NL* (near-miss / benign negative)
 # scenarios, each DF_EV_REPS times, on the ISOLATED df-lin-ep VM. Appends ONE execution
 # record (JSONL) per run to $DF_EV_RUNS. Records ONLY execution facts (declared
-# expectation, E, objective_verified, marker) — NEVER telemetry. Raw alerts/archives are
+# expectation, E, objective_verified, marker) - NEVER telemetry. Raw alerts/archives are
 # captured on the manager and sealed separately; this driver does not touch them.
 #
-# Usage:  sudo DF_EV_RUNS=/home/vagrant/ev-runs.jsonl bash ev-campaign.sh
-# Env:    DF_EV_RUNS (output JSONL), DF_EV_REPS (default 8)
+# Usage: sudo DF_EV_RUNS=/home/vagrant/ev-runs.jsonl bash ev-campaign.sh
+# Env: DF_EV_RUNS (output JSONL), DF_EV_REPS (default 8)
 #
 # SAFETY: every scenario is reversible and loopback/host-only; the isolation check refuses
 # to proceed if a default route exists. Expectations are hard-coded per scenario id (from
@@ -19,9 +19,9 @@ RUNS="${DF_EV_RUNS:-./ev-runs.jsonl}"
 REPS="${DF_EV_REPS:-8}"
 : > "$RUNS"
 
-# --- isolation gate (PLAN §8.1): refuse if a default route exists ---
+# --- isolation gate: refuse if a default route exists ---
 if ip route show default 2>/dev/null | grep -q .; then
-  echo "ABORT: default route present — df-lin-ep is not isolated" >&2
+  echo "ABORT: default route present - df-lin-ep is not isolated" >&2
   exit 9
 fi
 

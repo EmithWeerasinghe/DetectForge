@@ -1,4 +1,4 @@
-"""Unit tests for the repository-root guard (PLAN.md §19.1)."""
+"""Unit tests for the repository-root guard."""
 
 from __future__ import annotations
 

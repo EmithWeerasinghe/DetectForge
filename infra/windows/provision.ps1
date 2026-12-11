@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-  DetectForge Windows Server endpoint provisioning (PLAN.md §8, §11, §14.1).
+  DetectForge Windows Server endpoint provisioning.
   Target: Windows Server 2025 eval, build 26100 (ADR-0008; originally pinned to 2022).
   Version-independent: Sysmon, PS 4104 ScriptBlock logging and the audit policy behave
   the same on 2025 as on 2022 for the W-rules.
-  Run INSIDE the Windows VM by the operator (HT-05), from an elevated PowerShell,
+  Run INSIDE the Windows VM by the operator, from an elevated PowerShell,
   after the required installers have been copied in and hash-checked.
 
 .DESCRIPTION
@@ -22,7 +22,7 @@
   the operator. The script refuses to proceed on a hash mismatch (fail-closed).
 
 .PARAMETER ManagerIp
-  The host-only manager address (HOSTONLY_IP from .env / HT-03). Required.
+  The host-only manager address (HOSTONLY_IP from .env / ). Required.
 
 .PARAMETER AuthdPass
   The agent enrollment password (authd.pass). Required to enroll.
@@ -54,7 +54,7 @@ $ErrorActionPreference = "Stop"
 function Assert-Hash {
   param([string]$Path, [string]$Expected, [string]$What)
   if (-not (Test-Path $Path)) {
-    throw "$What not found at $Path. Copy it in before running (HT-05)."
+    throw "$What not found at $Path. Copy it in before running."
   }
   $actual = (Get-FileHash -Algorithm SHA256 -Path $Path).Hash.ToLower()
   $want = $Expected.ToLower()
@@ -148,7 +148,7 @@ if (-not (Get-LocalUser -Name "dftest" -ErrorAction SilentlyContinue)) {
   New-LocalUser -Name "dftest" -Password $sec -FullName "DetectForge Test" `
     -Description "DetectForge non-destructive lab test account" `
     -PasswordNeverExpires | Out-Null
-  Write-Output "  dftest created. Its password was generated locally; record it out-of-band (HT-05)."
+  Write-Output "  dftest created. Its password was generated locally; record it out-of-band."
 }
 else {
   Write-Output "  dftest already exists; leaving it unchanged."
@@ -215,5 +215,5 @@ Write-Output "  Agent eventchannels: Application/Security/System + Sysmon + Powe
 Write-Output "  dftest user: present"
 Write-Output "  Wazuh agent ${WazuhVersion}: installed, enrolled to $ManagerIp as df-win-ep"
 Write-Output ""
-Write-Output "Next (HT-05): snapshot 'provisioned', then disconnect the NAT NIC so the"
+Write-Output "Next: snapshot 'provisioned', then disconnect the NAT NIC so the"
 Write-Output "VM runs host-only with no default route during campaigns."

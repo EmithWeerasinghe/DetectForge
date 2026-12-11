@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""R-stage replay with fidelity check and HMAC (PLAN.md §16.1-16.2).
+"""R-stage replay with fidelity check and HMAC.
 
 For each REPLAYABLE run (Linux, G2 PASS), the raw archived event is reconstructed per
 the evidence spec and replayed through the LOCAL manager's logtest API against the same
@@ -56,7 +56,7 @@ def load_spec(path: Path = EVIDENCE_SPEC) -> dict:
 
 
 def reconstruct(archived_event: dict, archives: list[dict], spec: dict) -> list[str]:
-    """Return the raw log line(s) to replay (PLAN §16.2 replay_event_source).
+    """Return the raw log line(s) to replay.
 
     - full_log / syslog: the single original line.
     - full_log / audit: ALL records sharing this event's audit.id, in original order.
@@ -79,7 +79,7 @@ def reconstruct(archived_event: dict, archives: list[dict], spec: dict) -> list[
 
 
 def fidelity_ok(replayed_output: dict, archived_event: dict, spec: dict) -> tuple[bool, str]:
-    """Compare the logtest replay decode against the archived decode (PLAN §16.2).
+    """Compare the logtest replay decode against the archived decode.
 
     `replayed_output` is the logtest response's `data.output` object. The decoder name and
     every required field value must match the archived event exactly."""
@@ -122,7 +122,7 @@ def _ruleset_hash() -> str | None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="DetectForge R-stage replay (PLAN §16.2, live)")
+    ap = argparse.ArgumentParser(description="DetectForge R-stage replay")
     ap.add_argument("campaign", help="campaign id under %DF_LAB_DIR%/evidence-raw/")
     ap.add_argument("--base-url", default="https://127.0.0.1:55000")
     ap.add_argument("--user", default=os.environ.get("WAZUH_API_USER", "wazuh"))
@@ -135,7 +135,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     key = os.environ.get("DF_EVIDENCE_HMAC_KEY")
     if not key:
-        print("DF_EVIDENCE_HMAC_KEY not set — refusing to write unkeyed results", file=sys.stderr)
+        print("DF_EVIDENCE_HMAC_KEY not set - refusing to write unkeyed results", file=sys.stderr)
         return 2
     password = os.environ.get("WAZUH_API_PASSWORD", "wazuh")
 
@@ -192,7 +192,7 @@ def main(argv: list[str] | None = None) -> int:
             continue
         # Raw logtest (not the parsed LogtestResult): fidelity needs the decoded field
         # values in data.output. Thread the session token across a correlation set, and
-        # always delete the token (session hygiene, PLAN §13.3).
+        # always delete the token (session hygiene, the design notes).
         resp = None
         token = None
         try:

@@ -1,4 +1,4 @@
-# DetectForge Wazuh rule-id registry (PLAN.md §11, ADR-0010).
+# DetectForge Wazuh rule-id registry (ADR-0010).
 # Block 110000-110299 is reserved for DetectForge. Each catalogue id owns a
 # contiguous slot of 10 ids: the base id is the primary emitted rule; base+1,
 # base+2 are OR-sibling rules (max 3 siblings total); for correlation rules the

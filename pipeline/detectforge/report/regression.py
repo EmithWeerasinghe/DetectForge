@@ -1,4 +1,4 @@
-"""Baseline diff and regression gate (PLAN.md §13.5).
+"""Baseline diff and regression gate.
 
 Compares a current replay-results map against the committed baseline
 (reports/baseline/detection-results.json). The gate FAILS on any regression
@@ -56,11 +56,11 @@ def render_markdown(current: dict[str, dict], d: dict) -> str:
     lines = ["# Regression report", ""]
     if gate_failed(d):
         lines.append(
-            f"**FAIL** — {len(d['regressions'])} regression(s), "
+            f"**FAIL** - {len(d['regressions'])} regression(s), "
             f"{len(d['new_failures'])} new failure(s)."
         )
     else:
-        lines.append("**PASS** — no regressions or new failures.")
+        lines.append("**PASS** - no regressions or new failures.")
     lines += ["", "| Scenario | Status | Tier |", "| --- | --- | --- |"]
     for key in sorted(current):
         entry = current[key]

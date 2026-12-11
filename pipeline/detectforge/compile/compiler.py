@@ -1,4 +1,4 @@
-"""DetectForge Sigma -> Wazuh compiler (PLAN.md §12, ADR-0004).
+"""DetectForge Sigma -> Wazuh compiler.
 
 Deterministic and fail-closed. pySigma parses and validates the Sigma rule and
 its condition; a narrow emitter walks the parsed condition tree and renders
@@ -43,7 +43,7 @@ CONFIG_DIR = REPO_ROOT / "pipeline" / "config"
 RULES_DIR = REPO_ROOT / "rules"
 SIGMA_DIR = RULES_DIR / "sigma"
 
-MAX_SIBLINGS = 3  # PLAN §12: `sel_a or sel_b` across fields -> at most 3 sibling rules
+MAX_SIBLINGS = 3  # the design notes: `sel_a or sel_b` across fields -> at most 3 sibling rules
 
 
 # --------------------------------------------------------------------------- #
@@ -97,7 +97,7 @@ class CompiledRule:
     # Attaches the rule as a child of the decoder's base rule so it fires on the real
     # decoded event instead of losing to a built-in. Confirmed against samples at G2.
     anchor_override: dict | None = field(default=None)
-    # Optional per-term anchors keyed by the term's EventID (HT-11): a multi-channel
+    # Optional per-term anchors keyed by the term's EventID: a multi-channel
     # sibling rule (W08, W13) has each provider sibling anchor under a DIFFERENT built-in
     # (e.g. W08: System 104 under if_sid 63104, Security 1102 under if_sid 60117). Keyed
     # by EventID so it is independent of condition/term ordering.
@@ -370,10 +370,10 @@ def _win_backslash(regex: str) -> str:
     name="win.eventdata.image"> whose pcre2 contains a \\ escape makes analysisd reject
     the tag ((5107) Syntax error on tag), while \x5c (same literal backslash) loads clean.
 
-    HT-11 (2026-12-10): the Windows eventchannel decoder stores backslashes DOUBLED in
+     (2026-12-10): the Windows eventchannel decoder stores backslashes DOUBLED in
     field values (e.g. targetObject `HKU\\...\\CurrentVersion\\Run\\X`, image
     `C:\\...\\powershell.exe`). A single \x5c only matched where the token is end-anchored
-    (`.*\x5cpowershell\.exe$` — the greedy `.*` absorbs the extra backslash), but a
+    (`.*\x5cpowershell\.exe$` - the greedy `.*` absorbs the extra backslash), but a
     mid-string path match (`\x5cCurrentVersion\x5cRun\x5c` for W06) failed against the
     doubled separators. Emitting \x5c+ (one or more literal backslashes) matches both the
     doubled path separators and any single backslash, so it is correct end-anchored AND

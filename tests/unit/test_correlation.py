@@ -1,4 +1,4 @@
-"""Offline validation of the correlation scenarios and tier map (PLAN.md §13.4)."""
+"""Offline validation of the correlation scenarios and tier map."""
 
 from __future__ import annotations
 
@@ -91,7 +91,7 @@ class TierMapTests(unittest.TestCase):
 
     def test_w11_resolved_by_g1(self):
         # G1 concluded 2026-12-10 (ADR-0005): native eventchannel logtest is NOT faithful,
-        # so no W11 scenario runs in tier A. C1-C4 -> B (live integration, HT-11); the
+        # so no W11 scenario runs in tier A. C1-C4 -> B (live integration, ); the
         # logtest-only isolation scenario C5 -> NA.
         w11 = self.tiers["W11"]
         for s in ("C1", "C2", "C3", "C4"):
@@ -103,7 +103,7 @@ class TierMapTests(unittest.TestCase):
             self.assertIn("G3", cfg["C4"]["tier_a_if"], f"{rule}/C4 must require G3")
 
     def test_single_vm_endpoint_mapping(self):
-        # Single-VM rule (PLAN §10.2): each correlation rule binds to exactly one
+        # Single-VM rule: each correlation rule binds to exactly one
         # endpoint OS, and the two rules use different endpoints (never both at once).
         self.assertEqual(self.tiers["W11"]["endpoint"], "windows")
         self.assertEqual(self.tiers["L05"]["endpoint"], "linux")

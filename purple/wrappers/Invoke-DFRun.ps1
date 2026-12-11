@@ -1,5 +1,5 @@
 <#
-  DetectForge Windows run wrapper (PLAN.md §9.1, §16.1, §16.4).
+  DetectForge Windows run wrapper.
 
   One non-destructive scenario per invocation on the isolated df-win-ep VM. Embeds a
   per-run marker DF-<run-id>, runs the benign scenario, then records -- independently of
@@ -24,7 +24,7 @@ $E = "unknown"; $objDeclared = $false; $objVerified = $false; $cleanup = "n/a"; 
 # run_id is not literally present (W01: the base64 payload). Null -> correlate uses run_id.
 $markerToken = $null
 
-# isolation check (read-only): no default route (PLAN §8.1)
+# isolation check (read-only): no default route
 $isoOk = -not (Get-NetRoute -DestinationPrefix "0.0.0.0/0" -ErrorAction SilentlyContinue)
 
 function Save-Run {
@@ -56,7 +56,7 @@ try {
     }
     "W03" {
       # download cradle (threat): fetch+run /df-<id>.ps1 from a loopback listener.
-      # Objective (PLAN §16.4 W03): the served body carries a per-run nonce absent from
+      # Objective: the served body carries a per-run nonce absent from
       # the command line; verified = the cradle's stdout equals that nonce line (proving
       # the retrieved content ran). The listener runs in a background job serving one GET.
       $objDeclared = $true
@@ -90,7 +90,7 @@ try {
     "W04" {
       # LSASS handle (safe variant; live deferred -- Defender/ASR). Registration-style only.
       $sc = "benign_safe_variant"; $E = "blocked"
-      $cleanup = "not executed live (HT-11; Defender/ASR risk)"
+      $cleanup = "not executed live"
     }
     "W06" {
       # Run-key persistence (threat): set+verify valid command, then remove

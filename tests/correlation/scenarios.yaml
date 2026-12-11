@@ -1,4 +1,4 @@
-# Correlation scenarios C1-C5 for W11 and L05 (PLAN.md §13.4).
+# Correlation scenarios C1-C5 for W11 and L05.
 # Both thresholds are >= 8 events in 120 s. Events are described compactly as
 # [group_value, count] pairs; the harness expands them against the event template
 # and replays them through ONE LogtestSession per scenario (tier A) or the live

@@ -1,5 +1,5 @@
-"""Unit tests for privacy-guard rule logic (PLAN.md §16.2, §17.1), calling the
-module functions directly so no Git repo is needed."""
+"""Unit tests for privacy-guard rule logic, calling the module functions
+directly so no Git repo is needed."""
 
 from __future__ import annotations
 
@@ -71,7 +71,7 @@ class ContentScopeTests(unittest.TestCase):
             "tools/privacy_guard_patterns.txt",
             "tests/fixtures/a.json",
             "eval/corpus/synthetic/s.json",
-            "PLAN.md",
+            "README.md",
             "pipeline/x.py",
         ):
             self.assertFalse(pg.is_content_scanned(p), f"should be content-exempt: {p}")

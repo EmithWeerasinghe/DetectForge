@@ -1,18 +1,18 @@
-# Designated tiers for the correlation scenarios (PLAN.md §13.4).
+# Designated tiers for the correlation scenarios.
 #
 # A scenario is claimed as CI-validated (tier A) only in its designated tier.
 # The concrete A/B assignment is FIXED once gates G1/G2/G3 conclude (ADR-0005);
 # until then `resolved: pending` and `tier_a_if` records the prerequisite gates.
 # Changing a resolved tier later requires an ADR-0005 amendment.
 #
-#   tier_a_if : gates that must all pass for the scenario to run in tier A
-#   else      : the tier used if those gates do not pass (B, or NA where the
-#               scenario is logtest-specific and has no live-manager form)
-#   endpoint  : the single lab endpoint whose tier-B run this scenario needs
+# tier_a_if: gates that must all pass for the scenario to run in tier A
+# else: the tier used if those gates do not pass (B, or NA where the
+# scenario is logtest-specific and has no live-manager form)
+# endpoint: the single lab endpoint whose tier-B run this scenario needs
 #
-# SINGLE-VM RULE (PLAN §10.2): W11 needs the Windows endpoint and L05 the Linux one.
+# SINGLE-VM RULE: W11 needs the Windows endpoint and L05 the Linux one.
 # Tier-B correlation (`make it-correlation`) boots ONLY the matching endpoint and never
-# both at once — the target takes exactly one OS and vm-up preflight refuses to start a
+# both at once - the target takes exactly one OS and vm-up preflight refuses to start a
 # second endpoint. Tier-A (logtest) runs offline against the manager and boots no VM.
 
 W11:
@@ -21,7 +21,7 @@ W11:
   # RESOLVED 2026-12-10 (ADR-0005 "G1 outcomes"): G1 native logtest replay is NOT faithful
   # for eventchannel (PUT /logtest decodes {"win":...} via the generic json decoder, not
   # windows_eventchannel), so NO W11 scenario runs in tier A. All move to tier B (live
-  # integration on the Windows endpoint, HT-11); the logtest-only isolation scenario (C5)
+  # integration on the Windows endpoint, ); the logtest-only isolation scenario (C5)
   # has no faithful eventchannel form and is NA.
   C1: {tier_a_if: [G1], else: B, resolved: B}
   C2: {tier_a_if: [G1], else: B, resolved: B}

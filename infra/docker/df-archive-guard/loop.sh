@@ -1,8 +1,8 @@
 #!/bin/sh
-# df-archive-guard background loop (PLAN.md §16.5, rev 3.4 V2).
+# df-archive-guard background loop.
 # Every DF_GUARD_INTERVAL seconds: refresh the heartbeat, and while logall_json=yes,
 # enforce marker expiry and the archive soft stop. On a trip it writes the emergency-stop
-# signal FIRST, then disables archiving and restarts (crash-safe order, see guardlib.sh) —
+# signal FIRST, then disables archiving and restarts (crash-safe order, see guardlib.sh) -
 # then the HOST controller performs the campaign-stop duties (export, manifest, marker
 # cleanup, report).
 set -u

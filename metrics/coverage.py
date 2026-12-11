@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Phase 4 coverage, MTTD and precision (PLAN.md §16.3-16.4).
+"""the metrics stage coverage, MTTD and precision.
 
 Consumes the correlated chain results (metrics/correlate.py) plus the reviewed
 purple/alert-review.csv, and computes four separately-reported figures that are NEVER
 merged:
 
-  1. technique_execution_detection_coverage  — per scored ATT&CK identifier, counting
+  1. technique_execution_detection_coverage  - per scored ATT&CK identifier, counting
      ONLY runs with technique_objective_achieved = true (safe/admin excluded).
-  2. rule_path_validation_coverage           — per lab-exercisable rule, any class.
-  3. MTTD                                     — technique-simulation (headline) vs three
+  2. rule_path_validation_coverage           - per lab-exercisable rule, any class.
+  3. MTTD                                     - technique-simulation (headline) vs three
      separate rule-path latency buckets.
-  4. precision                                — behavioural vs actionability (FP in the
+  4. precision                                - behavioural vs actionability (FP in the
      denominator; U reported as bounds).
 
 All functions are PURE and unit-tested. Every output carries provenance; with no data
@@ -32,7 +32,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 RULES_DIR = REPO_ROOT / "rules" / "sigma"
 ALERT_REVIEW = REPO_ROOT / "purple" / "alert-review.csv"
 
-# Expected totals from PLAN §14.4 (for the headline "x / N" denominators).
+# Expected totals from the design notes (for the headline "x / N" denominators).
 EXPECTED_TECHNIQUE_EXECUTABLE = 9
 EXPECTED_LAB_EXERCISABLE_RULES = 20
 
@@ -54,7 +54,7 @@ def load_scored_map(rules_dir: Path = RULES_DIR) -> dict[str, str]:
 
 
 def technique_execution_coverage(chains: list[dict], scored_map: dict[str, str]) -> dict:
-    """Per scored identifier (PLAN §16.3). Denominator: identifiers with >=1 run where
+    """Per scored identifier. Denominator: identifiers with >=1 run where
     E=success AND technique_objective_achieved. Numerator: those also with D=alerted."""
     denom: dict[str, bool] = {}
     numer: dict[str, bool] = {}
@@ -81,7 +81,7 @@ def technique_execution_coverage(chains: list[dict], scored_map: dict[str, str])
 
 
 def rule_path_coverage(chains: list[dict]) -> dict:
-    """Per lab-exercisable rule (PLAN §16.3). Denominator: df_ids with >=1 E=success run.
+    """Per lab-exercisable rule. Denominator: df_ids with >=1 E=success run.
     Numerator: df_ids with >=1 run E=success AND D=alerted AND D not ambiguous."""
     executed: dict[str, bool] = {}
     validated: dict[str, bool] = {}
@@ -176,7 +176,7 @@ def mttd(chains: list[dict]) -> dict:
 
 def precision(review_rows: list[dict]) -> dict:
     """Partition reviewed alerts and compute behavioural + actionability precision
-    (PLAN §16.4). A row is reviewed only when BOTH behaviour and relevance are set."""
+    . A row is reviewed only when BOTH behaviour and relevance are set."""
     tp = benign_tp = u = fp = unreviewed = 0
     benign_tp_admin = benign_tp_variant = fp_adversary = 0
     for row in review_rows:
@@ -253,7 +253,7 @@ def build_report(chains: list[dict], review_rows: list[dict], scored_map: dict[s
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="DetectForge Phase 4 metrics (PLAN §16.3-16.4)")
+    ap = argparse.ArgumentParser(description="DetectForge the metrics stage metrics")
     ap.add_argument("chains", help="chain results JSON from metrics/correlate.py")
     ap.add_argument("--review", default=str(ALERT_REVIEW), help="purple/alert-review.csv")
     ap.add_argument("--out", default=None)

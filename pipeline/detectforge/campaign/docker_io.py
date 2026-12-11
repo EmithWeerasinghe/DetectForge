@@ -1,11 +1,11 @@
-"""Real ManagerIO over `docker compose exec` (PLAN.md §16.5, rev 3.4 V2).
+"""Real ManagerIO over `docker compose exec`.
 
 The guard-interaction methods (signal, heartbeat, health, logall-off, marker, ack) are
-authored here and exercised at bring-up (HT-08). The evidence operations
+authored here and exercised at bring-up. The evidence operations
 (export_window / build_and_verify_manifest) and prune are DELEGATED to the Phase-4
 evidence module and the archives pruner; until those land they raise NotImplementedError,
 which the controller turns into `recovered_incomplete` rather than a fabricated result.
-A container never runs a host Make target — the host runs `docker compose exec` here.
+A container never runs a host Make target - the host runs `docker compose exec` here.
 """
 
 from __future__ import annotations
@@ -95,14 +95,14 @@ class DockerManagerIO:
     def ack_signal(self, acked_name: str) -> None:
         self._exec("mv", "/df-state/emergency-stop.json", f"/df-state/{acked_name}")
 
-    # --- delegated (Phase 4) ---
+    # --- delegated to the evidence modules ---
     def export_window(self, campaign_id: str, dest: Path) -> list[str]:
         raise NotImplementedError(
-            "evidence export is implemented in Phase 4 (pipeline/detectforge/evidence/export.py)"
+            "evidence export is implemented in pipeline/detectforge/evidence/export.py"
         )
 
     def build_and_verify_manifest(self, dest: Path, files: list[str]) -> bool:
-        raise NotImplementedError("manifest build/verify is implemented in Phase 4")
+        raise NotImplementedError("manifest build/verify is implemented in the evidence modules")
 
     def prune(self) -> None:
         raise NotImplementedError("archive pruning over the volume is wired at bring-up (M1)")

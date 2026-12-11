@@ -1,4 +1,4 @@
-"""Hostile-telemetry robustness suite (PLAN.md §17).
+"""Hostile-telemetry robustness suite.
 
 Feeds attacker-controlled strings (XML metacharacters, markdown/HTML, ANSI,
 template syntax, shell metacharacters, instruction-like text) into a rule's

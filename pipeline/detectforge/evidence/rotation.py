@@ -1,6 +1,6 @@
-"""Wazuh archive/alert rotation-name matcher (PLAN.md §16.5, rev 3.4a).
+"""Wazuh archive/alert rotation-name matcher.
 
-Anchored grammar — a name is classified ONLY if it matches exactly; anything else is
+Anchored grammar - a name is classified ONLY if it matches exactly; anything else is
 unknown and KEPT by the pruner. The grammar is confirmed against real Wazuh 4.14.11
 output in gate M1 (docs/evidence/gates/archive-rotation.txt) before pruning is enabled;
 until then the pruner runs dry-run only.

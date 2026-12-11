@@ -1,4 +1,4 @@
-"""Unit tests for the evidence-chain correlation (PLAN §16.1-16.2)."""
+"""Unit tests for the evidence-chain correlation."""
 
 from __future__ import annotations
 
@@ -245,7 +245,7 @@ class EvidenceChainTests(unittest.TestCase):
         self.assertIsNotNone(C._parse_ts("2026-12-10T09:38:18.728+0530"))
 
     def test_window_excludes_out_of_window_event(self):
-        # A matching event 10 min after the run start is not this run's (HT-11 windowing).
+        # A matching event 10 min after the run start is not this run's.
         spec = dict(W01_SPEC, ingestion_window_s=60, detection_window_s=120)
         arch = [dict(sysmon_event("DF-R1 enc"), timestamp="2026-12-10T09:48:30Z")]
         res = C.evidence_chain(self._run(), arch, [], spec)

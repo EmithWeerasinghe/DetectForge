@@ -1,4 +1,4 @@
-"""DetectForge compile CLI (PLAN.md §5, §13.5).
+"""DetectForge compile CLI.
 
   python -m detectforge.compile            # compile -> build/wazuh/detectforge_rules.xml
   python -m detectforge.compile --check    # compile twice; fail unless byte-identical

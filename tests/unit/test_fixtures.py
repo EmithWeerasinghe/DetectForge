@@ -1,4 +1,4 @@
-"""Offline fixture validation (PLAN.md §13.2).
+"""Offline fixture validation.
 
 Does not replay (that is CI / HT-gated). Checks that every rule has a fixture with
 at least one positive and one negative, provenance is declared, each positive's

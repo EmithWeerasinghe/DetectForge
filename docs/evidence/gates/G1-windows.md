@@ -1,16 +1,16 @@
-# Gate G1 — Windows eventchannel replay fidelity (live df-win-ep)
+# Gate G1 - Windows eventchannel replay fidelity (live df-win-ep)
 
 - **Date:** 2026-12-10
 - **Manager:** detectforge-wazuh.manager-1, Wazuh 4.14.11 @digest (single-node, loopback API)
 - **Endpoint:** df-win-ep, Windows Server 2025 Desktop Experience, Wazuh agent 4.14.11,
-  agent id **004**, status **active**, VMnet via NAT (host-only switch deferred, §8.1).
+  agent id **004**, status **active**, VMnet via NAT (host-only switch deferred, ).
 - **Outcome:** native logtest replay **FAIL** (not faithful for eventchannel) →
   Windows rules `replay: unproven`, integration-validated. Correct live anchor
   **proven** (`if_group`/`if_sid` into the decoder tree, out-levelling the built-in).
 
 ## 1. Telemetry reaches the manager and decodes as `windows_eventchannel`
 
-After the provisioning fix (§4), real events flow and decode via the compiled-in
+After the provisioning fix, real events flow and decode via the compiled-in
 `windows_eventchannel` decoder, hitting Wazuh built-in rules:
 
 | Trigger (benign, run-id marked) | Channel | Built-in rule that fired |
@@ -24,37 +24,37 @@ The decoded field names match `field-mappings.yaml`: `win.eventdata.image`,
 `win.eventdata.commandLine`, `win.eventdata.parentImage`, `win.system.channel`,
 `win.system.eventID`.
 
-## 2. Native logtest replay (candidate a) — NOT faithful
+## 2. Native logtest replay (candidate a) - NOT faithful
 
 `PUT /logtest` with `log_format: eventchannel` (also tried `windows_eventchannel`) and the
 agent-form event `{"win":{"system":{…},"eventdata":{…}}}`:
 
 ```
-decoder: json          # generic JSON decoder, NOT windows_eventchannel
-matched rule: (none)   # no DetectForge or built-in match
+decoder: json # generic JSON decoder, NOT windows_eventchannel
+matched rule: (none) # no DetectForge or built-in match
 ```
 
-Tried with both the synthetic W01 fixture event and a real captured event — both decode as
+Tried with both the synthetic W01 fixture event and a real captured event - both decode as
 `json`. The `windows_eventchannel` decoder is C-compiled (no XML definition under
 `ruleset/decoders/`) and is not reached through the logtest JSON path on 4.14.11, so
-eventchannel replay cannot be proven faithful in CI. → §13.1 G1-fail branch.
+eventchannel replay cannot be proven faithful in CI. → G1-fail branch.
 
-## 3. Integration tier (live) — decoded_as shadowed; if_group wins
+## 3. Integration tier (live) - decoded_as shadowed; if_group wins
 
 DetectForge rules as deployed (anchored `<decoded_as>windows_eventchannel</decoded_as>`,
 loaded + enabled per API: 110000 level 8, 110020 level 12, 28 df rules enabled):
 
 ```
-110000 (W01, decoded_as) on real encoded-PS event:   0 alerts
-110020 (W03, decoded_as) on real 4104 event:         0 alerts
+110000 (W01, decoded_as) on real encoded-PS event: 0 alerts
+110020 (W03, decoded_as) on real 4104 event: 0 alerts
 ```
 
-Probe rule — W01's exact command-line logic, anchored `<if_group>sysmon_event1</if_group>`
+Probe rule - W01's exact command-line logic, anchored `<if_group>sysmon_event1</if_group>`
 at level 13:
 
 ```
-199990 (if_group, level 13):   FIRED (1 alert) on the encoded-PS event
-92057  (built-in, level 12):   did NOT fire on that same event (replaced)
+199990 (if_group, level 13): FIRED (1 alert) on the encoded-PS event
+92057 (built-in, level 12): did NOT fire on that same event (replaced)
 ```
 
 Timestamps: earlier encoded event (03:25:08) → 92057; after the probe deployed, the next
@@ -90,7 +90,7 @@ regeneration.
 - **Live on df-win-ep:** W01 (110000, L13), W03 (110020, L12), W07 (110060, L8),
   W09 (110080, L12) fire with decoder `windows_eventchannel`. W01 replaces built-in 92057.
 
-### Remaining (Phase 4 Windows campaign, HT-11)
+### Remaining (the metrics stage Windows campaign, )
 
 - **W06** (110050): EID13 flows (181 events/6 min) with no competing built-in, but the
   rule did not match → reconcile `win.eventdata.targetObject` against a captured event.

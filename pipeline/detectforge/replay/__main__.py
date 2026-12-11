@@ -1,4 +1,4 @@
-"""Replay CLI (PLAN.md §13.5). Live only (CI / HT-09).
+"""Replay CLI. Live only (CI / ).
 
   python -m detectforge.replay --manager-url https://127.0.0.1:55000 \
          --user <u> --password <p> [--ca <path>]
@@ -8,7 +8,7 @@ runs the correlation scenarios in their designated tier, writes
 reports/logtest-sessions.json and reports/replay-results.json, and fails on any
 mismatch or any session that is not confirmed closed.
 
-Without manager credentials it prints REPLAY PENDING and exits non-zero — no
+Without manager credentials it prints REPLAY PENDING and exits non-zero - no
 fabricated results. The run logic (runner.py) is unit-tested with a mock transport.
 """
 
@@ -35,8 +35,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if not (args.manager_url and args.user and args.password):
         print(
-            "REPLAY PENDING — single-event replay and correlation (tier A) need a live "
-            "4.14.11 manager (CI service / HT-09) and only run for sources whose gate "
+            "REPLAY PENDING - single-event replay and correlation (tier A) need a live "
+            "4.14.11 manager (CI service / ) and only run for sources whose gate "
             "passed (G1/G2/G3). Provide --manager-url/--user/--password.",
             file=sys.stderr,
         )

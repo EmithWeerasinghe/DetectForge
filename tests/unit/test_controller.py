@@ -1,4 +1,4 @@
-"""Campaign controller tests (PLAN.md §16.5, rev 3.4 V2) with a fake ManagerIO."""
+"""Campaign controller tests with a fake ManagerIO."""
 
 from __future__ import annotations
 

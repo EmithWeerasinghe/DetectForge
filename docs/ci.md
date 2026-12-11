@@ -1,7 +1,7 @@
 # CI and the regression gate
 
 The workflow is [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). It is
-authored now and runs once a GitHub remote exists (HT-09). Until then the same
+authored now and runs once a GitHub remote exists. Until then the same
 checks run locally (`ci-local`) via `make` / `tasks.ps1`.
 
 ## Jobs
@@ -21,7 +21,7 @@ claiming replay for a source whose decoding path has not been confirmed on the r
 engine. Offline, `make replay` prints `REPLAY PENDING` and exits non-zero rather than
 inventing a result.
 
-## Regression gate (PLAN §13.5)
+## Regression gate
 
 `python -m detectforge.report.regression_cli reports/replay-results.json` compares the
 current per-scenario results against the committed baseline
@@ -42,6 +42,6 @@ Proves the regression gate actually catches a broken detection:
    regression, with real logtest output attached.
 3. Revert the change and re-run; the gate returns to green.
 
-Until HT-09 the end-to-end demo runs as `ci-local`. The regression **logic** itself is
+Until the end-to-end demo runs as `ci-local`. The regression **logic** itself is
 proven offline now in `tests/unit/test_regression.py::DiffTests::test_broken_rule_demo`,
 which drives a green→broken→reverted sequence through the diff.

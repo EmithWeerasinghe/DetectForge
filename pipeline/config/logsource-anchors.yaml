@@ -1,14 +1,14 @@
-# Sigma logsource -> Wazuh rule anchor (PLAN.md §12, ADR-0005).
+# Sigma logsource -> Wazuh rule anchor.
 #
 # The anchor tells the emitter how to tie an emitted rule to the right decoding
 # path and event id, independent of the rule's own field selection:
-#   family       -> which field-mapping family applies (field-mappings.yaml)
-#   decoded_as   -> emitted as <decoded_as> (the decoder the agent/manager uses)
-#   match_fields -> fixed field equalities every rule on this source adds
-#                   (e.g. the channel, or a fixed event id)
-#   event_id     -> if set, the emitter adds this EventID match automatically;
-#                   if "from_detection", the rule's own detection must carry it
-#                   and the emitter maps the EventID field via the family.
+# family -> which field-mapping family applies (field-mappings.yaml)
+# decoded_as -> emitted as <decoded_as> (the decoder the agent/manager uses)
+# match_fields -> fixed field equalities every rule on this source adds
+# (e.g. the channel, or a fixed event id)
+# event_id -> if set, the emitter adds this EventID match automatically;
+# if "from_detection", the rule's own detection must carry it
+# and the emitter maps the EventID field via the family.
 #
 # EVERY value here is CONFIRMED against real 4.14.11 lab samples at gate G1
 # (Windows) / G2 (Linux) and recorded in ADR-0005. Until then they are the
@@ -57,8 +57,8 @@ anchors:
   # windows_logs; 104/7045 under windows_logs/windows_system), so the correct if_group
   # cannot be pinned without real events of each type (4625 burst, 1102/104 clears,
   # 4732, 7045, 4769-needs-DC). The multi-channel rules (W08, W13) additionally need a
-  # per-term anchor (EventID -> group). All of this is confirmed during the Phase 4
-  # Windows campaign (HT-11), where those events are generated; until then these rules
+  # per-term anchor (EventID -> group). All of this is confirmed during the the metrics stage
+  # Windows campaign, where those events are generated; until then these rules
   # stay `replay: unproven` and decoded_as (they load, but are shadowed live).
   "windows|security":
     family: windows_eventchannel

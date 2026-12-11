@@ -1,21 +1,21 @@
-# DetectForge Ubuntu endpoint (PLAN.md §8, §11; HT-04). VMware Workstation provider.
+# DetectForge Ubuntu endpoint. VMware Workstation provider.
 #
-# Provisioning uses a TEMPORARY NAT NIC (operator approves the box download, HT-04),
+# Provisioning uses a TEMPORARY NAT NIC (operator approves the box download, ),
 # runs ansible_local inside the VM, then the operator snapshots `provisioned` and
-# DISCONNECTS the NAT NIC so campaigns run host-only with no default route (PLAN §8.1).
+# DISCONNECTS the NAT NIC so campaigns run host-only with no default route.
 #
-# The box version is pinned; confirm the exact published version at HT-04 before `up`.
+# The box version is pinned; confirm the exact published version at live bring-up before `up`.
 
 ENV["VAGRANT_DEFAULT_PROVIDER"] = "vmware_desktop"
 
 BOX_NAME    = "bento/ubuntu-24.04"
-BOX_VERSION = "202502.21.0"   # pin: confirm the current published version at HT-04
-HOSTONLY_IP = ENV.fetch("HOSTONLY_IP", "")           # manager address (.env / HT-03)
+BOX_VERSION = "202502.21.0"   # pin: confirm the current published version at live bring-up
+HOSTONLY_IP = ENV.fetch("HOSTONLY_IP", "")           # manager address (.env / )
 # df-lin-ep host-only address: MUST be in the VMnet1 subnet so the agent reaches the
-# manager at HOSTONLY_IP. Default aligns with the measured VMnet1 (192.168.72.0/24, HT-03);
+# manager at HOSTONLY_IP. Default aligns with the measured VMnet1 (192.168.72.0/24, );
 # override via DF_LIN_EP_IP in .env.
 VM_IP       = ENV.fetch("DF_LIN_EP_IP", "192.168.72.20")
-AUTHD_PASS  = ENV.fetch("WAZUH_AUTHD_PASS", "")       # enrollment password (.env / HT-03)
+AUTHD_PASS  = ENV.fetch("WAZUH_AUTHD_PASS", "")       # enrollment password (.env / )
 
 Vagrant.configure("2") do |config|
   config.vm.box         = BOX_NAME
@@ -28,10 +28,10 @@ Vagrant.configure("2") do |config|
   config.vm.provider "vmware_desktop" do |v|
     # Keep the VM on D: under the lab dir (off the C: system drive). The plugin creates
     # a machine subfolder here; the exact .vmx path is reconciled into endpoints.yaml
-    # after `up` (HT-04). Overridable via DF_VM_CLONE_DIR.
+    # after `up`. Overridable via DF_VM_CLONE_DIR.
     v.clone_directory = ENV.fetch("DF_VM_CLONE_DIR", "D:/detectforge-lab/vms")
     # 1536 MB (lean) so the manager + this VM fit together on the 15 GB host within the
-    # permanent 1.5 GB safety margin (rev 3.4a Part 2; was 2048). Ample for an idle Ubuntu
+    # permanent 1.5 GB safety margin. Ample for an idle Ubuntu
     # server running auditd + apache2 + the Wazuh agent. Must match profiles.yaml linux.
     v.vmx["memsize"]  = "1536"
     v.vmx["numvcpus"] = "2"

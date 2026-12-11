@@ -97,11 +97,11 @@
   },
   "baseline": {
     "label": "benign_baseline_false_positive_check",
-    "plan_ref": "PLAN §16.4",
-    "note": "8 isolated benign-activity hours across both endpoints (HT-12). Separate from the campaign precision above; never merged into it.",
+    "plan_ref": "detection scoring methodology",
+    "note": "8 isolated benign-activity hours across both endpoints (baseline). Separate from the campaign precision above; never merged into it.",
     "runs": [
       {
-        "campaign_id": "HT-12-win",
+        "campaign_id": "baseline-win",
         "endpoint": "df-win-ep",
         "os": "win",
         "agent_id": "004",
@@ -119,7 +119,7 @@
         "false_positives": 0
       },
       {
-        "campaign_id": "HT-12-lin",
+        "campaign_id": "baseline-lin",
         "endpoint": "df-lin-ep",
         "os": "lin",
         "agent_id": "001",

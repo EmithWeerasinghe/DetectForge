@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evidence-chain correlation (PLAN.md §16.1-16.2).
+"""Evidence-chain correlation.
 
 Applies purple/evidence-spec.yaml to each run and computes the five-stage chain
 E -> I -> Dc -> R -> D, then attributes an E=success, D=not_alerted run to exactly
@@ -13,7 +13,7 @@ already rooted there. `_get` tries the dotted path from the root and, failing th
 `data`, so both spellings resolve against real alerts.json/archives.json objects.
 
 Raw telemetry is held only in memory; only sanitised results are written (the export +
-sanitise step owns redaction, PLAN §9.3). Stdlib + PyYAML only.
+sanitise step owns redaction, the design notes). Stdlib + PyYAML only.
 """
 
 from __future__ import annotations
@@ -30,14 +30,14 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE_SPEC = REPO_ROOT / "purple" / "evidence-spec.yaml"
 
-# --- stage value vocabularies (PLAN §16.1) ---
+# --- stage value vocabularies ---
 E_VALUES = ("success", "failed", "blocked", "unknown")
 I_VALUES = ("ingested", "not_ingested", "ambiguous")
 DC_VALUES = ("decoded", "not_decoded")
 R_VALUES = ("rule_matches", "rule_no_match", "not_replayable", "ambiguous")
 D_VALUES = ("alerted", "not_alerted", "ambiguous")
 
-# --- gap classes (PLAN §16.1) ---
+# --- gap classes ---
 COLLECTION_GAP = "collection_gap"
 DECODING_GAP = "decoding_gap"
 LOGIC_GAP = "logic_gap"
@@ -128,11 +128,11 @@ def _attr_candidates(events: list[dict], spec: dict) -> list[dict]:
 
 
 def associate(events: list[dict], spec: dict, marker: str) -> tuple[dict | None, bool]:
-    """Return (candidate, ambiguous). (PLAN §16.2)
+    """Return (candidate, ambiguous).
 
     marker (strong): the per-run marker is globally unique, so EVERY matching record
     belongs to this run. Multiple records of one run (auditd emits several per action;
-    a wrapper's create+delete both carry the id) are one logical hit, never ambiguous —
+    a wrapper's create+delete both carry the id) are one logical hit, never ambiguous -
     we return the earliest by timestamp as the representative (so MTTD is time-to-first).
 
     window_attributes (weak): attributes are not run-unique, so a single candidate is
@@ -142,7 +142,7 @@ def associate(events: list[dict], spec: dict, marker: str) -> tuple[dict | None,
         cands = _marker_candidates(events, spec, marker)
         if not cands:
             return None, False
-        earliest = min(cands, key=lambda e: (_parse_ts(_get(e, "timestamp")) or float("inf")))
+        earliest = min(cands, key=lambda e: _parse_ts(_get(e, "timestamp")) or float("inf"))
         return earliest, False
     cands = _attr_candidates(events, spec)
     if len(cands) == 1:
@@ -208,7 +208,7 @@ def _parse_ts(value: str | None) -> float | None:
 
 
 def classify(e: str, i: str, dc: str, r: str, d: str) -> str:
-    """Attribute an E=success run to one gap class (PLAN §16.1)."""
+    """Attribute an E=success run to one gap class."""
     if e != "success":
         return NOT_CLASSIFIED
     if d == "alerted":
@@ -234,7 +234,7 @@ class ChainResult:
     df_id: str
     scenario_class: str
     technique_objective_achieved: bool
-    E: str  # noqa: E741 - PLAN §16.1 stage names E/I/Dc/R/D are the canonical output keys
+    E: str  # noqa: E741 - the design notes stage names E/I/Dc/R/D are the canonical output keys
     I: str  # noqa: E741
     Dc: str
     R: str
@@ -261,7 +261,7 @@ def evidence_chain(
     if the rule is declared non-replayable, R = not_replayable regardless."""
     # Search token is the string the run leaves IN the telemetry. Default: the bare run_id,
     # embedded in every scenario artifact (DFTest-/DFTestSvc-/DF-…). A run may override with
-    # `marker_token` where the run_id is not literally present — e.g. W01, whose only marker
+    # `marker_token` where the run_id is not literally present - e.g. W01, whose only marker
     # is the per-run base64 payload on the command line (plaintext run_id absent by design).
     token = (
         str(run.get("marker_token") or "").strip()
@@ -301,7 +301,7 @@ def evidence_chain(
         association=spec.get("association", "marker"),
         ingested_event_present=arch_ev is not None,
     )
-    # Latency only for E=success & D=alerted with a unique/strong association (PLAN §16.3).
+    # Latency only for E=success & D=alerted with a unique/strong association.
     clock_bad = run.get("clock_offset_s") is not None and abs(float(run["clock_offset_s"])) > 2
     if e == "success" and d == "alerted" and d_alert is not None:
         if clock_bad:
@@ -364,7 +364,7 @@ def correlate_campaign(
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="DetectForge evidence-chain correlation (PLAN §16.1)")
+    ap = argparse.ArgumentParser(description="DetectForge evidence-chain correlation")
     ap.add_argument("campaign", help="campaign id under %DF_LAB_DIR%/evidence-raw/")
     ap.add_argument("--out", help="write sanitised chain results JSON here", default=None)
     ap.add_argument(

@@ -1,4 +1,4 @@
-"""Gate parsing/evaluation tests (PLAN.md §13.1). Offline; no live manager."""
+"""Gate parsing/evaluation tests. Offline; no live manager."""
 
 from __future__ import annotations
 

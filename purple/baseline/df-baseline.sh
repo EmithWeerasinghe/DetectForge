@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# DetectForge benign baseline driver — Linux (HT-12, PLAN.md §16.4).
+# DetectForge benign baseline driver - Linux.
 #
 # Generates a DETERMINISTIC, purely benign background workload on the isolated
 # df-lin-ep VM for a fixed duration (default 4 h). It is the baseline counterpart
 # to the per-scenario wrappers (df-run.sh): it embeds NO per-run marker and
 # replicates NONE of the W/L adversary scenarios, so every alert that fires during
 # the window is a candidate FALSE POSITIVE for human review (baseline alerts have
-# no associated run — PLAN §16.4). Its purpose is false-positive / actionability
+# no associated run - the design notes). Its purpose is false-positive / actionability
 # scoring of the live ruleset against ordinary admin + user activity.
 #
 # SAFETY: read-mostly. The only writes are a temp file under /tmp that is created,
@@ -14,16 +14,16 @@
 # membership change, no failed-logon burst, no log clearing, no network egress
 # (loopback only; the isolation check refuses to run if a default route exists).
 #
-# Usage:   ./df-baseline.sh                       # 4 h, 60 s cycle
-#          DF_BASELINE_SECONDS=14400 DF_BASELINE_INTERVAL=60 ./df-baseline.sh
-# Env:     DF_BASELINE_SECONDS  total run length  (default 14400 = 4 h)
-#          DF_BASELINE_INTERVAL seconds per cycle (default 60)
-#          DF_BASELINE_LOG      action log path   (default ./df-baseline-activity.log)
+# Usage: ./df-baseline.sh # 4 h, 60 s cycle
+# DF_BASELINE_SECONDS=14400 DF_BASELINE_INTERVAL=60 ./df-baseline.sh
+# Env: DF_BASELINE_SECONDS total run length (default 14400 = 4 h)
+# DF_BASELINE_INTERVAL seconds per cycle (default 60)
+# DF_BASELINE_LOG action log path (default ./df-baseline-activity.log)
 #
-# Determinism: the action for cycle N is N mod 8 (a fixed rotation). Same inputs ->
+# Determinism: the action for cycle N is N mod 8 (a fixed rotation). Same inputs
 # same ordered sequence of actions. The script prints its own SHA-256 at start, which
 # the operator records as the "activity script hash" alongside the baseline duration
-# and the archives.json event count (PLAN §16.4).
+# and the archives.json event count.
 set -u
 
 DURATION="${DF_BASELINE_SECONDS:-14400}"
@@ -34,9 +34,9 @@ START_EPOCH="$(date -u +%s)"
 END_EPOCH=$((START_EPOCH + DURATION))
 SELF_SHA="$(sha256sum "$0" 2>/dev/null | awk '{print $1}')"
 
-# --- isolation check (read-only; PLAN §8.1): refuse if a default route exists ---
+# --- isolation check (read-only; the design notes): refuse if a default route exists ---
 if ip route show default 2>/dev/null | grep -q .; then
-  echo "df-baseline: REFUSING — a default route exists (VM is not isolated)." >&2
+  echo "df-baseline: REFUSING - a default route exists (VM is not isolated)." >&2
   echo "df-baseline: bring eth0 (NAT) down first:  sudo ip link set eth0 down" >&2
   exit 3
 fi
@@ -45,7 +45,7 @@ log() { printf '%s cycle=%s action=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "
 
 echo "df-baseline (Linux): start_utc=$START_UTC duration_s=$DURATION interval_s=$INTERVAL"
 echo "df-baseline: activity_script_sha256=$SELF_SHA"
-echo "df-baseline: log=$LOG  (every alert in this window is human-reviewed — PLAN §16.4)"
+echo "df-baseline: log=$LOG  (every alert in this window is human-reviewed - the design notes)"
 printf '# df-baseline start_utc=%s duration_s=%s interval_s=%s sha256=%s\n' \
   "$START_UTC" "$DURATION" "$INTERVAL" "$SELF_SHA" >> "$LOG"
 

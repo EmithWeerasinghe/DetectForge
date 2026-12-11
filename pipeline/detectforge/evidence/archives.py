@@ -1,4 +1,4 @@
-"""Archive prune/offload selection (PLAN.md §16.5, rev 3.4a).
+"""Archive prune/offload selection.
 
 Pure selection (`plan_prune`) is unit-tested; the filesystem actions (`sha256_file`,
 `offload_file`) are thin wrappers exercised at bring-up. A file is deleted ONLY if the

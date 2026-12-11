@@ -1,5 +1,5 @@
-"""System providers for preflight (PLAN.md §10.2). These read the live host:
-physical/free RAM, disk, `vmrun list`, .vmx memsize. They are exercised at HT-08
+"""System providers for preflight. These read the live host:
+physical/free RAM, disk, `vmrun list`, .vmx memsize. They are exercised at live bring-up
 bring-up; the pure parsing helpers are unit-tested now. Where a required fact cannot
 be read (e.g. a foreign VM's memsize), the caller treats it as unknown and REFUSES.
 """
@@ -71,7 +71,7 @@ def vmrun_running() -> list[str]:
 
 
 def interface_has_ip(expected_ip: str, alias: str = "VMware Network Adapter VMnet1") -> bool:
-    """True if the host-only adapter is up with exactly the expected IPv4 (PLAN §8.1).
+    """True if the host-only adapter is up with exactly the expected IPv4.
 
     Fail-closed: any error, a missing adapter, or a mismatch returns False.
     """
@@ -109,7 +109,7 @@ def _parse_env_digests(text: str) -> dict[str, str]:
 def images_env_matches_lock(repo_root: Path | None = None) -> bool:
     """True if every digest in images.env equals the one recorded in images.lock.
 
-    This is the pre-pull "digests match images.lock" gate (PLAN §10.2): compose consumes
+    This is the pre-pull "digests match images.lock" gate: compose consumes
     images.env (repo@sha256:…) and pulls exactly that digest, so agreement between the two
     committed files plus compose's by-digest pull guarantees the running image is the
     pinned one. Fail-closed on any missing file, parse error, var set mismatch, or drift.

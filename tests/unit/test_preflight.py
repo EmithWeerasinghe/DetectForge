@@ -1,4 +1,4 @@
-"""Preflight unit tests (PLAN.md §10.2 test matrix)."""
+"""Preflight unit tests."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Host-side campaign controller (PLAN.md §16.5, rev 3.4 V2).
+"""Host-side campaign controller.
 
 Separation of duties:
   - The in-container `df-archive-guard` may ONLY disable logall_json, restart the

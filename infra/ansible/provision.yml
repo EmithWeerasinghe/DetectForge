@@ -1,8 +1,8 @@
 ---
-# DetectForge Ubuntu endpoint provisioning (PLAN.md §8, §11, §14.2).
+# DetectForge Ubuntu endpoint provisioning.
 # Runs via ansible_local INSIDE the VM (nothing is installed on the Windows host).
 # Invoked by the Vagrantfile with extra_vars: manager_ip, wazuh_version, agent_name,
-# and (at HT-04, never committed) authd_pass.
+# and (at live bring-up, never committed) authd_pass.
 #
 # Non-destructive: installs the agent, auditd df_* rules, an Apache CGI target and
 # an unprivileged dftest user. No attack behaviour is performed here; simulations
@@ -15,7 +15,7 @@
     wazuh_version: "4.14.11"
     manager_ip: ""
     agent_name: "df-lin-ep"
-    authd_pass: ""            # supplied at provision time (HT-04); never stored in Git
+    authd_pass: ""            # supplied at provision time; never stored in Git
     wazuh_major: "4.x"
   tasks:
     - name: Fail early if the manager IP was not supplied
@@ -23,7 +23,7 @@
         that:
           - manager_ip | length > 0
         fail_msg: >-
-          manager_ip is empty. Set HOSTONLY_IP (HT-03) before `vagrant up`
+          manager_ip is empty. Set HOSTONLY_IP before `vagrant up`
           so the agent can be enrolled against the host-only manager address.
 
     # --- auditd (df_cron / df_exec / df_systemd keys for L01, L02, L04, L06-L08) ---
@@ -164,7 +164,7 @@
     - name: Warn if no enrollment password was provided
       ansible.builtin.debug:
         msg: >-
-          authd_pass was empty; the agent was NOT enrolled. Provide it at HT-04
+          authd_pass was empty; the agent was NOT enrolled. Provide it at live bring-up
           (ANSIBLE var) and re-run, or enroll manually before campaigns.
       when: authd_pass | length == 0
 

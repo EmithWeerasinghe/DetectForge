@@ -1,4 +1,4 @@
-"""Regression gate CLI (PLAN.md §13.5). Live path (CI after HT-09).
+"""Regression gate CLI. Live path (CI after ).
 
   python -m detectforge.report.regression_cli reports/replay-results.json
 
@@ -30,7 +30,7 @@ def main(argv: list[str] | None = None) -> int:
     current = current_doc.get("results", current_doc)
 
     if write_baseline:
-        # Explicit, reviewed re-baseline (PLAN §13.5): overwrite only on request.
+        # Explicit, reviewed re-baseline: overwrite only on request.
         doc = {
             "status": "measured",
             "generated_utc": current_doc.get("generated_utc"),

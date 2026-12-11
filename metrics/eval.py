@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Held-out evaluation driver (PLAN.md §17, §17.1).
+"""Held-out evaluation driver.
 
-Two guarantees are enforced here and unit-tested offline (rev 3.4a, Part 1):
+Two guarantees are enforced here and unit-tested offline:
 
   1. FROZEN RULESET. Every evaluation action first verifies that the committed
      pre-registration pins the `rules-v1.0` tag and that the compiled ruleset hash
      still equals the pre-registered `ruleset_sha256`. A missing tag or any hash
-     mismatch fails closed — the ruleset drifted from what was pre-registered, so no
+     mismatch fails closed - the ruleset drifted from what was pre-registered, so no
      result may be produced.
 
   2. LABELS FROM SEALED *EXECUTION* MANIFESTS ONLY. `draft_labels()` builds label rows
@@ -16,10 +16,10 @@ Two guarantees are enforced here and unit-tested offline (rev 3.4a, Part 1):
      has no alert/archive input at all. This keeps the held-out labels independent of
      detection outcomes (no peeking before the single evaluation run).
 
-Fail-closed CLI, owner-only lab reproduction (PLAN §17.1):
-  verify        — check the frozen ruleset against the pre-registration.
-  draft-labels  — write eval/labels.csv drafts from a sealed execution manifest.
-  lab           — score the sealed held-out captures; needs the sealed dataset AND the
+Fail-closed CLI, owner-only lab reproduction:
+  verify        - check the frozen ruleset against the pre-registration.
+  draft-labels  - write eval/labels.csv drafts from a sealed execution manifest.
+  lab           - score the sealed held-out captures; needs the sealed dataset AND the
                   HMAC key. Without the dataset: `SEALED DATASET NOT PRESENT`. With the
                   dataset but no key: the owner-only message. Recomputes event ids as
                   HMAC(key, marker), gates on frozen ruleset + sealed-file SHA-256 +
@@ -74,7 +74,7 @@ def git_tag_commit(repo: Path, tag: str) -> str | None:
 
 def load_preregistration(path: Path = PREREG) -> dict:
     if not Path(path).exists():
-        raise FileNotFoundError(f"pre-registration not found: {path} (authored at Phase 5, HT-14)")
+        raise FileNotFoundError(f"pre-registration not found: {path}")
     return yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
 
 
@@ -91,7 +91,7 @@ def verify_frozen_ruleset(
             f"pre-registration ruleset_tag != {FROZEN_TAG!r} (got {prereg.get('ruleset_tag')!r})",
         )
     if not tag_commit:
-        return False, f"git tag {FROZEN_TAG!r} does not exist — ruleset is not frozen"
+        return False, f"git tag {FROZEN_TAG!r} does not exist - ruleset is not frozen"
     pinned = prereg.get("ruleset_sha256")
     if not pinned:
         return False, "pre-registration has no ruleset_sha256"
@@ -128,7 +128,7 @@ def draft_labels(manifest: dict) -> list[dict]:
 
     Each row: event_id (HMAC token), expected_rule_ids (';'-joined or 'none'),
     rationale (descriptive, from the declared scenario), labeller='draft',
-    method='construction'. Operator review + sign-off happens at HT-16.
+    method='construction'. Operator review + sign-off happens at live bring-up.
     """
     assert_manifest_is_execution_only(manifest)
     rows: list[dict] = []
@@ -183,12 +183,12 @@ def cmd_draft_labels(args) -> int:
         prereg, _ruleset_xml(), tag_commit=git_tag_commit(REPO_ROOT, FROZEN_TAG)
     )
     if not ok:
-        print(f"eval draft-labels: refusing — {reason}", file=sys.stderr)
+        print(f"eval draft-labels: refusing - {reason}", file=sys.stderr)
         return 1
     manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
     rows = draft_labels(manifest)
     write_labels_csv(rows)
-    print(f"wrote {LABELS_CSV} ({len(rows)} draft rows; review + sign off at HT-16)")
+    print(f"wrote {LABELS_CSV} ({len(rows)} draft rows; review + sign off at live bring-up)")
     return 0
 
 
@@ -200,7 +200,7 @@ DOCUMENTED_LIMITATIONS = {
     110090: "EV-W10: regsvr32 scriptlet collection gap (ScriptBlock/4104 not emitted).",
     110160: "EV-L04: reverse-shell collection gap (no shell-child auditing in baseline).",
 }
-MIN_STRATUM = 5  # PLAN §17: report a per-rule rate only when P_r >= 5 AND N_r >= 5.
+MIN_STRATUM = 5  # the design notes: report a per-rule rate only when P_r >= 5 AND N_r >= 5.
 
 
 def _parse_ts(s: str) -> datetime | None:
@@ -358,7 +358,7 @@ def cmd_lab(args) -> int:
     key = os.environ.get("DF_EVAL_HMAC_KEY")
     if not key:
         print(
-            "EVAL HMAC KEY NOT PRESENT — lab metric reproduction is owner-only; "
+            "EVAL HMAC KEY NOT PRESENT - lab metric reproduction is owner-only; "
             "run eval-verify for integrity",
             file=sys.stderr,
         )
@@ -368,7 +368,7 @@ def cmd_lab(args) -> int:
         prereg, _ruleset_xml(), tag_commit=git_tag_commit(REPO_ROOT, FROZEN_TAG)
     )
     if not ok:
-        print(f"eval lab: refusing — {reason}", file=sys.stderr)
+        print(f"eval lab: refusing - {reason}", file=sys.stderr)
         return 1
     print(f"eval lab: {reason}")
 
@@ -381,18 +381,18 @@ def cmd_lab(args) -> int:
         or compute_file_sha256(sealed / f["name"]) != f.get("sha256")
     ]
     if drift:
-        print(f"eval lab: refusing — sealed file integrity drift: {drift}", file=sys.stderr)
+        print(f"eval lab: refusing - sealed file integrity drift: {drift}", file=sys.stderr)
         return 1
 
     labels = _load_labels(Path(args.labels))
     runs, matches = _read_sealed(sealed, key.encode("utf-8"))
     if not runs:
-        print("eval lab: refusing — no sealed runs found", file=sys.stderr)
+        print("eval lab: refusing - no sealed runs found", file=sys.stderr)
         return 3
     mism = [r["event_id"] for r in runs if labels.get(r["event_id"]) != r["expected"]]
     if mism:
         print(
-            f"eval lab: refusing — {len(mism)} sealed run(s) do not match committed labels "
+            f"eval lab: refusing - {len(mism)} sealed run(s) do not match committed labels "
             "(HMAC(marker) -> expected mismatch)",
             file=sys.stderr,
         )
@@ -449,7 +449,7 @@ def cmd_lab(args) -> int:
     out.write_text(json.dumps(results, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     agg = results["aggregate_sufficient_only"]
-    print(f"\n=== Phase 5 held-out results — {args.campaign} (frozen {FROZEN_TAG}) ===")
+    print(f"\n=== held-out evaluation held-out results - {args.campaign} (frozen {FROZEN_TAG}) ===")
     print(f"sealed runs={len(runs)}  rule_matches={len(matches)}  labels={len(labels)}")
     print(
         f"{'rule':>7} {'TP':>3} {'FN':>3} {'FP':>3} {'TN':>3} {'P':>3} {'N':>3} "
@@ -478,7 +478,7 @@ def cmd_lab(args) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="DetectForge held-out evaluation (PLAN §17)")
+    ap = argparse.ArgumentParser(description="DetectForge held-out evaluation")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("verify", help="verify the frozen ruleset against the pre-registration")
     dl = sub.add_parser("draft-labels", help="draft labels.csv from a sealed execution manifest")

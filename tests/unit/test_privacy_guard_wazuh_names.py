@@ -1,6 +1,6 @@
-"""privacy-guard enforcement of real Wazuh log filenames (PLAN.md §17.1).
+"""privacy-guard enforcement of real Wazuh log filenames.
 
-Proves `ossec-archive-*` / `ossec-alerts-*` cannot enter Git — ignored, blocked when
+Proves `ossec-archive-*` / `ossec-alerts-*` cannot enter Git - ignored, blocked when
 force-staged (by the guard and by an installed pre-commit hook), and caught by the CI
 whole-tree scan even if a commit used --no-verify. Each test runs in a THROWAWAY repo
 under a temp dir, never in the DetectForge repo or any parent.

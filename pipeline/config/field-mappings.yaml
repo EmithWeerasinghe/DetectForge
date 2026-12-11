@@ -1,4 +1,4 @@
-# Sigma field -> Wazuh field, per logsource family (PLAN.md §12, ADR-0005).
+# Sigma field -> Wazuh field, per logsource family.
 #
 # The emitter looks up each detection field in the family named by the rule's
 # anchor. An UNMAPPED field is an UnsupportedSigmaFeature (fail closed) -- a rule

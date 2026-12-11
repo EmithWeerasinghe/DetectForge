@@ -1,4 +1,4 @@
-"""Deploy-with-rollback unit tests (PLAN.md §8). The runner is mocked, so no
+"""Deploy-with-rollback unit tests. The runner is mocked, so no
 container is needed; the decision logic and rollback ordering are what we test."""
 
 from __future__ import annotations

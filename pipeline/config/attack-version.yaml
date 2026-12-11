@@ -1,5 +1,5 @@
 # Pinned ATT&CK Enterprise version for the Navigator layer and mapping checks
-# (PLAN.md §15). The Navigator export (metrics/navigator.py) and any coverage
+# The Navigator export (metrics/navigator.py) and any coverage
 # render are generated against exactly this version. Bumping it is an ADR change.
 attack:
   domain: enterprise-attack

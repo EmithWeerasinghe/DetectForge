@@ -1,13 +1,13 @@
 # DetectForge .gitignore
 # Rule-1 path patterns here are kept in step with tools/privacy_guard_patterns.txt.
-# CI (privacy-guard consistency check) fails if the two disagree. See PLAN.md §16.2, §17.1.
+# CI (privacy-guard consistency check) fails if the two disagree. See the design notes
 
-# --- Raw telemetry / evidence / sealed data: NEVER commit (PLAN §16.2, §16.5, §17) ---
+# --- Raw telemetry / evidence / sealed data: NEVER commit ---
 evidence-raw/
 eval-sealed/
 **/sealed/
 wazuh-archives/
-# SEC-1 exposure reports carry the host's real local IPs/adapters — keep them local.
+# SEC-1 exposure reports carry the host's real local IPs/adapters - keep them local.
 evidence/exposure/
 
 # Raw alert/archive JSON dumps outside fixtures
@@ -17,7 +17,7 @@ alerts*.json
 !tests/fixtures/**/archives*.json
 !tests/fixtures/**/alerts*.json
 
-# Real Wazuh rotation filenames: rejected EVERYWHERE, fixtures included (PLAN §17.1 rule 1)
+# Real Wazuh rotation filenames: rejected EVERYWHERE, fixtures included
 ossec-archive-*
 ossec-alerts-*
 
@@ -68,7 +68,7 @@ desktop.ini
 .idea/
 .vscode/
 
-# --- Copied-in Windows endpoint installers / config (HT-05; binaries + upstream config, never committed) ---
+# --- Copied-in Windows endpoint installers / config ---
 infra/windows/*.exe
 infra/windows/*.msi
 infra/windows/*.zip

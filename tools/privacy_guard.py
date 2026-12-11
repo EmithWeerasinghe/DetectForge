@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""privacy-guard (PLAN.md §16.2, §17.1). Fail-closed. Stdlib only.
+"""privacy-guard. Fail-closed. Stdlib only.
 
 Refuses to let raw telemetry, real Wazuh log filenames, or identifying data enter Git.
 
@@ -21,7 +21,7 @@ Modes:
 
 Content rules (2-5) scan only text DATA files; code/docs/config are exempt because
 they legitimately mention these tokens. Path rule (1) covers everything. Coverage of
-content rules widens with real fixtures in later phases (their own tests, PLAN §17.1).
+content rules widens with real fixtures in later phases (their own tests, the design notes).
 """
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ DATA_EXT = {".json", ".jsonl", ".ndjson", ".csv", ".log", ".xml"}
 # The golden exemption is the single file tests/golden/detectforge_rules.xml: it is
 # deterministic COMPILER OUTPUT over the committed rule corpus and necessarily contains
 # Wazuh field NAMES (win.eventdata.*, data.srcip) as rule selectors, never telemetry
-# values. Narrowed from the whole tests/golden/ dir (rev 3.4a) so any OTHER file dropped
+# values. Narrowed from the whole tests/golden/ dir so any OTHER file dropped
 # there is still content-scanned. Path rules (rule 1) always apply, exemption or not.
 # These are startswith() prefixes; the golden entry is a full path, so it matches only
 # that one file.
@@ -195,7 +195,7 @@ def main() -> None:
                 violations += check_content(rel, text)
 
     if violations:
-        print("privacy-guard: FAIL — refusing to allow these into Git:", file=sys.stderr)
+        print("privacy-guard: FAIL - refusing to allow these into Git:", file=sys.stderr)
         for msg in violations:
             print(f"  {msg}", file=sys.stderr)
         sys.exit(1)

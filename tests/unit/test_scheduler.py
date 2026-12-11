@@ -1,4 +1,4 @@
-"""Unit tests for the campaign scheduler spacing (PLAN §16.2)."""
+"""Unit tests for the campaign scheduler spacing."""
 
 from __future__ import annotations
 

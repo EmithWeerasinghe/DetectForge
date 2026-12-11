@@ -1,8 +1,8 @@
-"""Parsing of Wazuh logtest API responses (PLAN.md §13.1, §13.3).
+"""Parsing of Wazuh logtest API responses.
 
 Pure functions over the JSON the manager returns from `PUT /logtest`. Kept
 separate from any HTTP so they are fully unit-testable offline. The live client
-(HT-08 / Phase 3) feeds real responses through parse_logtest_response.
+ feeds real responses through parse_logtest_response.
 """
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ def parse_logtest_response(resp: dict) -> LogtestResult:
     return LogtestResult(True, rule_id, level, decoder, token)
 
 
-# Session-close classification for G3 / the leak check (PLAN §13.3).
+# Session-close classification for G3 / the leak check.
 CONFIRMED_CLOSED = "confirmed_closed"
 CLEANUP_UNVERIFIED = "cleanup_unverified"
 
@@ -49,7 +49,7 @@ def classify_delete_response(status: int, body: dict, token: str) -> str:
     """Classify a DELETE /logtest/sessions/{token} outcome.
 
     confirmed_closed ONLY when the body reports a genuine close for THIS token.
-    HTTP 200 alone is never enough (PLAN §13.3).
+    HTTP 200 alone is never enough.
 
     Measured on the live 4.14.11 manager (G3, 2026-12-07; evidence in
     docs/evidence/gates/G2-G3-linux.md). The DELETE endpoint does NOT use the

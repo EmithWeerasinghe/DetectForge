@@ -1,4 +1,4 @@
-"""Tests for the held-out evaluation guards (PLAN.md §17, §17.1, rev 3.4a Part 1).
+"""Tests for the held-out evaluation guards.
 
 Covers the two hardening guarantees:
   1. verify_frozen_ruleset fails closed on a missing tag or a hash mismatch.

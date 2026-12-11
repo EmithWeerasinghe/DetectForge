@@ -1,14 +1,14 @@
 # DetectForge Python dependencies (source). Compile to a hashed lock:
-#   pip-compile --generate-hashes --output-file=requirements.lock requirements.in
+# pip-compile --generate-hashes --output-file=requirements.lock requirements.in
 # The guards (tools/verify_repo_root.py, tools/privacy_guard.py) are stdlib-only and
 # need none of these to run.
 
 # --- Detection pipeline ---
 # pySigma is used for parsing/validation/pipelines only; the Wazuh emitter is custom
-# (PLAN §12), so no pySigma output backend is required.
+#, so no pySigma output backend is required.
 pysigma>=0.11
 PyYAML>=6.0
-requests>=2.32          # Wazuh logtest API client (PLAN §13.3)
+requests>=2.32          # Wazuh logtest API client
 jsonschema>=4.21         # rule-metadata schema validation
 
 # --- Dev / CI tooling ---

@@ -1,8 +1,8 @@
 # Sigma support matrix (compiler v1)
 
 What the DetectForge compiler (`pipeline/detectforge/compile`) accepts and emits.
-The subset is exactly what the 22 core rules need (PLAN.md §12). **Anything not
-listed as supported raises a `CompileError` and no output is written** — the
+The subset is exactly what the 22 core rules need. **Anything not
+listed as supported raises a `CompileError` and no output is written** - the
 compiler is fail-closed and deterministic (byte-identical output across runs).
 
 ## Supported constructs
@@ -18,7 +18,7 @@ compiler is fail-closed and deterministic (byte-identical output across runs).
 | `sel and not filter` (single-field filter, incl. same-field value list) | W04, W05, W06, L01, L07 | `<field … negate="yes">` |
 | `sel_a or sel_b` across different fields | W08, W09, W13, L06 | sibling rules sharing the Sigma id and df_id (**max 3**) |
 | Correlation (DetectForge metadata block) | W11, L05 | silent selection rule (level 0) + a `frequency`/`timeframe`/`same_field` sibling via `if_matched_sid` |
-| Full-log regex (fields mapped to `__pcre2__`) | L02–L06, L08, L09 | top-level `<pcre2>` over the decoded log, where Wazuh exposes no per-field value |
+| Full-log regex (fields mapped to `__pcre2__`) | L02-L06, L08, L09 | top-level `<pcre2>` over the decoded log, where Wazuh exposes no per-field value |
 
 ### How a condition becomes rules
 
@@ -35,7 +35,7 @@ Output carries no timestamps; match conditions within a rule are sorted; rules a
 ordered by base id. Each rule's `<info>` carries `sigma_id`, `df_id` and the source
 file's SHA-256. CI compiles twice and compares the hash.
 
-## Rejected (fail closed) — each raises `CompileError`
+## Rejected (fail closed) - each raises `CompileError`
 
 - Modifiers: `windash`, `base64`/`base64offset`, `utf16`/`utf16le`/`utf16be`/`wide`,
   `cidr`, `exists`, numeric comparisons (`lt`/`lte`/`gt`/`gte` as value modifiers),
@@ -45,7 +45,7 @@ file's SHA-256. CI compiles twice and compares the hash.
 - `value_count` and temporal/near correlation beyond the single frequency form.
 - Unknown logsources (no anchor) → `UnknownLogsource`.
 - Unmapped fields (not in the logsource family) → `UnmappedField`.
-- Field-to-field comparison (relevant to A02; see ADR-0018) — unexpressible in Wazuh.
+- Field-to-field comparison (relevant to A02; see ADR-0018) - unexpressible in Wazuh.
 - Metadata failures (missing `detectforge` block, malformed `df_id`/`attack.scored`,
   a `wazuh_rule_id` that disagrees with `id-registry.yaml`, an invalid level or
   validation label) → `MetadataError`.

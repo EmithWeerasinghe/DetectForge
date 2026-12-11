@@ -1,4 +1,4 @@
-"""Correlation-scenario loader and event builder (PLAN.md §13.4).
+"""Correlation-scenario loader and event builder.
 
 Expands the compact [group_value, count] scenario descriptions into the ordered
 event sequence replayed through one LogtestSession (tier A) or the live manager

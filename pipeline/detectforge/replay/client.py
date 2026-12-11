@@ -1,4 +1,4 @@
-"""Real Wazuh API logtest transport (PLAN.md §13.3). Live only (CI / HT-09).
+"""Real Wazuh API logtest transport. Live only (CI / ).
 
 Implements the LogtestTransport protocol over the Wazuh 4.14.11 API:
 authenticate for a JWT, PUT /logtest with an optional session token, and

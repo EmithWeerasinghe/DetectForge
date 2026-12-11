@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ATT&CK Navigator layer generator (PLAN.md §15).
+"""ATT&CK Navigator layer generator.
 
 Two SEPARATE layers, pinned to the ATT&CK version in pipeline/config/attack-version.yaml:
 
@@ -51,7 +51,7 @@ def _tech_outcome(tech: str, cov: dict) -> str:
 
 
 def build_layers(coverage_report: dict, scored_map: dict[str, str], attack_version: str) -> dict:
-    """Return {'technique_execution': <layer>, 'rule_path': <layer>} (PLAN §15)."""
+    """Return {'technique_execution': <layer>, 'rule_path': <layer>}."""
     tech_cov = coverage_report.get("technique_execution", {})
     rule_cov = coverage_report.get("rule_path", {})
 
@@ -117,15 +117,15 @@ def build_layers(coverage_report: dict, scored_map: dict[str, str], attack_versi
 
     return {
         "technique_execution": layer(
-            "DetectForge — technique-execution (headline)",
+            "DetectForge - technique-execution (headline)",
             "Scored identifiers coloured by measured technique-execution detection outcome "
-            "(objective-achieved runs only). PLAN §16.3.",
+            "(objective-achieved runs only). the design notes",
             te_techniques,
         ),
         "rule_path": layer(
-            "DetectForge — rule-path validation (rule-level)",
+            "DetectForge - rule-path validation (rule-level)",
             "Per identifier, the fraction of its lab-exercisable rules that are rule-path "
-            "validated. NOT ATT&CK technique coverage. PLAN §16.3.",
+            "validated. NOT ATT&CK technique coverage. the design notes",
             rp_techniques,
         ),
     }
@@ -139,7 +139,7 @@ def cov_list(cov: dict, key: str) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     import coverage as COV  # reuse the scored map loader
 
-    ap = argparse.ArgumentParser(description="DetectForge ATT&CK Navigator layers (PLAN §15)")
+    ap = argparse.ArgumentParser(description="DetectForge ATT&CK Navigator layers")
     ap.add_argument("coverage", help="coverage report JSON from metrics/coverage.py")
     ap.add_argument("--out-dir", default=str(REPO_ROOT / "purple"))
     args = ap.parse_args(argv)

@@ -1,4 +1,4 @@
-"""Load profiles.yaml / endpoints.yaml into typed objects (PLAN.md §10.2)."""
+"""Load profiles.yaml / endpoints.yaml into typed objects."""
 
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ def _resolve_vmx(pattern: str) -> str:
 
     The vmware_desktop/Vagrant plugin clones a box into a machine-id subfolder
     (e.g. .../vms/<uuid>/ubuntu-24.04-amd64.vmx), so the exact path is not known
-    until after `vagrant up` (HT-04). endpoints.yaml therefore holds a glob that
+    until after `vagrant up`. endpoints.yaml therefore holds a glob that
     pins everything except that generated folder. Resolution rules:
       * no glob metacharacter -> returned unchanged;
       * exactly one match      -> that match (reconciles the real path);

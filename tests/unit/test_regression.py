@@ -1,4 +1,4 @@
-"""Baseline diff / regression gate tests (PLAN.md §13.5), incl. the broken-rule demo."""
+"""Baseline diff / regression gate tests, incl. the broken-rule demo."""
 
 from __future__ import annotations
 

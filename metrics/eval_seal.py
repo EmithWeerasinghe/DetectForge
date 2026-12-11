@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HT-15 held-out sealing: manifest + separation (PLAN.md §17, §17.1).
+"""HT-15 held-out sealing: manifest + separation.
 
 Two subcommands, stdlib only:
 
@@ -7,7 +7,7 @@ Two subcommands, stdlib only:
               execution runs (ev-runs.jsonl). The committed manifest is EXECUTION-ONLY:
                 - prereg_commit : commit that last touched eval/preregistration.yaml
                 - files[]       : each sealed raw file's name, size, SHA-256 (integrity)
-                - events[]      : one per run — event_id = HMAC-SHA256(key, marker),
+                - events[]      : one per run - event_id = HMAC-SHA256(key, marker),
                                   df_id, ev_id, kind, expected_rule_ids, scenario_class,
                                   E, objective_verified, assoc, os. NO telemetry.
               A per-telemetry-event HMAC index is written to the SEALED side only (never
@@ -15,7 +15,7 @@ Two subcommands, stdlib only:
 
   separation  Compare the held-out identifiers (EV markers + their HMAC tokens, and the
               sealed telemetry-event HMAC index when present) against training identifiers
-              (tests/fixtures/ markers + Phase 4 run markers). Writes
+              (tests/fixtures/ markers + the metrics stage run markers). Writes
               eval/results/<campaign>-separation.json: counts, overlaps, zero_overlap.
 
 The HMAC key (DF_EVAL_HMAC_KEY) is required and never printed. Fail-closed.
@@ -42,7 +42,7 @@ MARKER_RE = re.compile(r"\b(?:EV|DF)-[A-Za-z0-9._:-]+")
 def _key() -> bytes:
     k = os.environ.get("DF_EVAL_HMAC_KEY")
     if not k:
-        print("DF_EVAL_HMAC_KEY not set — sealing is owner-only; fail closed", file=sys.stderr)
+        print("DF_EVAL_HMAC_KEY not set - sealing is owner-only; fail closed", file=sys.stderr)
         raise SystemExit(4)
     return k.encode("utf-8")
 
@@ -107,7 +107,7 @@ def cmd_manifest(args) -> int:
             return 3
     runs = _read_runs(run_paths)
 
-    # files[] — every sealed raw JSON, integrity only
+    # files[] - every sealed raw JSON, integrity only
     files = []
     for f in sorted(sealed.rglob("*.json")):
         files.append(
@@ -118,7 +118,7 @@ def cmd_manifest(args) -> int:
             }
         )
 
-    # events[] — execution-only, HMAC(marker) as event_id
+    # events[] - execution-only, HMAC(marker) as event_id
     events = []
     for r in runs:
         marker = r.get("marker_token") or r.get("marker")
@@ -177,7 +177,7 @@ def cmd_manifest(args) -> int:
 def _sealed_event_tokens(key: bytes, sealed: Path) -> set[str]:
     """HMAC each archived telemetry event by a canonical id (timestamp|rule|agent|location).
 
-    Mechanical tokenisation for overlap checks — no alert-outcome interpretation.
+    Mechanical tokenisation for overlap checks - no alert-outcome interpretation.
     """
     toks: set[str] = set()
     for f in sorted(sealed.rglob("archives.json")):
@@ -187,7 +187,7 @@ def _sealed_event_tokens(key: bytes, sealed: Path) -> set[str]:
                 continue
             try:
                 o = json.loads(line)
-            except json.JSONDecodeError:  # noqa: S112 — malformed JSONL lines skipped by design
+            except json.JSONDecodeError:  # noqa: S112 - malformed JSONL lines skipped by design
                 continue
             canon = "|".join(
                 str(x)
@@ -204,7 +204,7 @@ def _sealed_event_tokens(key: bytes, sealed: Path) -> set[str]:
 
 
 def _training_markers() -> set[str]:
-    """Markers/run-ids from training corpora: tests/fixtures/ + Phase 4 chains."""
+    """Markers/run-ids from training corpora: tests/fixtures/ + the metrics stage chains."""
     marks: set[str] = set()
     fx = REPO_ROOT / "tests" / "fixtures"
     if fx.exists():
@@ -256,8 +256,8 @@ def cmd_separation(args) -> int:
         "zero_overlap": not marker_overlap and not token_overlap and tel_overlap_count == 0,
         "scope_note": (
             "Compares held-out EV-* run markers (and their HMAC tokens) against training "
-            "identifiers in tests/fixtures/ and Phase 4 chains. EV-* IDs are structurally "
-            "disjoint from Phase 4 timestamp-nonce IDs."
+            "identifiers in tests/fixtures/ and the training chains. EV-* IDs are structurally "
+            "disjoint from the training timestamp-nonce IDs."
         ),
     }
     out = Path(args.out)
@@ -268,7 +268,7 @@ def cmd_separation(args) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="DetectForge held-out sealing (PLAN §17)")
+    ap = argparse.ArgumentParser(description="DetectForge held-out sealing")
     sub = ap.add_subparsers(dest="cmd", required=True)
     m = sub.add_parser("manifest", help="build the committed manifest + sealed token index")
     m.add_argument("--campaign", required=True)

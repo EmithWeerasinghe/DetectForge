@@ -1,60 +1,66 @@
-# DetectForge — held-out evaluation (Phase 5)
+# Held-out evaluation
 
-Post-freeze detection-quality evaluation. Full protocol: **PLAN.md §17 / §17.1**.
-Driver: [`metrics/eval.py`](../metrics/eval.py); make targets `eval-verify`,
-`eval-lab`, `eval-synthetic`, `eval-separation-check`.
+A post-freeze detection-quality evaluation run once against the frozen ruleset. The driver
+is [`metrics/eval.py`](../metrics/eval.py), with `verify`, `draft-labels`, and `lab`
+subcommands.
 
 ## State
 
-| item | value |
+| Item | Value |
 |---|---|
-| ruleset freeze tag | **`rules-v1.0`** (annotated) |
-| frozen ruleset SHA-256 | `0f5c35302c54012c43997e4ee035d03aef8ae822e58ccffb9243f39eb8a5c4b2` |
-| pre-registration | [`preregistration.yaml`](preregistration.yaml) — **awaiting HT-14 sign-off** |
-| held-out campaign (HT-15) | **not run** |
-| labels + rubric (HT-16) | not drafted |
+| Ruleset freeze tag | `rules-v1.0` (annotated) |
+| Frozen ruleset SHA-256 | `0f5c35302c54012c43997e4ee035d03aef8ae822e58ccffb9243f39eb8a5c4b2` |
+| Pre-registration | [`preregistration.yaml`](preregistration.yaml), signed off |
+| Held-out campaign | run (256 scenarios, two endpoints, sealed) |
+| Labels | drafted blind, signed off, committed |
+| Scoring | complete, see [`results/HT-15.json`](results/HT-15.json) |
 
 `python metrics/eval.py verify` confirms the compiled ruleset still matches the
-pre-registered hash (fail-closed).
+pre-registered hash and fails closed on any drift.
 
-## Protocol order (do not reorder)
+## Protocol
 
-1. **Freeze** — tag `rules-v1.0`, record the ruleset hash. *(done)*
-2. **Pre-register** — commit `preregistration.yaml` (scenarios, frozen hash,
-   analysis-script version). Its commit hash is the pre-registration timestamp;
-   the operator signs it off (**HT-14**).
-3. **Capture + seal** — run the HT-15 scenarios; raw captures go **only** to
-   `%DF_LAB_DIR%\eval-sealed\HT-15\` (outside the repo). A manifest
-   (`manifests/HT-15.json`: file SHA-256 + per-event HMAC tokens + this
-   pre-registration's commit hash) is generated and committed immediately. No
-   outcome is inspected before step 4.
-4. **Single eval run** — `eval.py` verifies files against the manifest, then runs
-   once against the frozen ruleset; writes sanitised results to
-   `results/HT-15.json` (counts, HMAC token IDs only).
-5. **Contamination** — any rule change after step 4 marks that rule's results
-   `contaminated`; a new claim needs a new pre-registered campaign.
+The steps run in order and are not reordered:
+
+1. **Freeze.** Tag `rules-v1.0` and record the ruleset hash.
+2. **Pre-register.** Commit `preregistration.yaml` (scenarios, frozen hash, analysis
+   version). Its commit hash is the pre-registration timestamp, and the operator signs it
+   off before anything is captured.
+3. **Capture and seal.** Run the scenarios on the isolated endpoints. Raw captures go only
+   to `%DF_LAB_DIR%\eval-sealed\` (outside the repository). A manifest
+   (`manifests/HT-15.json`: per-file SHA-256, per-run HMAC tokens, and the pre-registration
+   commit hash) is generated and committed immediately. No outcome is inspected first.
+4. **Label blind.** Draft labels from the execution manifest alone (no alert or telemetry
+   inspection), review, and commit them before scoring.
+5. **Score once.** `eval.py lab` verifies the sealed files against the manifest, checks
+   that every sealed run matches a committed label, then scores against the frozen ruleset
+   and writes sanitised results to `results/`.
+
+Any rule change after scoring would invalidate the result; a new claim requires a new
+pre-registered campaign.
 
 ## Separation
 
-- Held-out run IDs use the `EV-*` scheme and never reuse a Phase 4 run ID.
-- `make eval-separation-check` compares HMAC tokens of sealed events against
-  `tests/fixtures/` and the Phase 4 evidence manifests; it must report **zero
-  overlaps**. CI checks the report exists, references the current manifest, and
-  that every manifest was committed **after** its pre-registration.
+Held-out run identifiers use the `EV-*` scheme and never reuse a training run id. The
+separation check compares the HMAC tokens of sealed events against the training fixtures
+and chains and reports zero overlap, recorded in `results/HT-15-separation.json`.
 
-## Reproduction (owner-only lab metrics, PLAN §17.1)
+## Reproduction
 
-- Integrity (`eval-verify`): any holder of the dataset, **no key needed**.
-- Lab metric recomputation (`eval-lab`): needs the sealed dataset **and**
-  `DF_EVAL_HMAC_KEY` (owner only). Without the dataset it prints
-  `SEALED DATASET NOT PRESENT`; with the dataset but no key it prints the
-  owner-only message. Both exit non-zero — it never fabricates.
+Reproduction of the lab metrics is owner-only by design:
+
+- **Integrity** (`verify`): any holder of the dataset, no key needed.
+- **Metric recomputation** (`lab`): needs the sealed dataset and `DF_EVAL_HMAC_KEY`, held
+  only by the owner. Without the dataset it prints `SEALED DATASET NOT PRESENT`; with the
+  dataset but no key it prints the owner-only message. Both exit non-zero and never
+  fabricate a result.
 
 ## Directories
 
-- `corpus/synthetic/` — author-aware synthetic events (reported separately; **never**
-  described as held-out evidence).
-- `manifests/` — sealed-capture manifests (SHA-256 + HMAC tokens).
-- `results/` — sanitised results and separation reports.
+- `corpus/synthetic/`: author-aware synthetic events, reported separately and never
+  described as held-out evidence.
+- `manifests/`: sealed-capture manifests (SHA-256 plus HMAC tokens).
+- `results/`: sanitised results and the separation report.
 
-Raw evaluation telemetry is never committed (privacy-guard, fail-closed).
+Raw evaluation telemetry is never committed; the privacy guard enforces this and fails
+closed.

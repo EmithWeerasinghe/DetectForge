@@ -1,23 +1,23 @@
-# Per-rule evidence spec (PLAN.md §16.1-16.2). One entry per lab-exercisable rule (20).
+# Per-rule evidence spec One entry per lab-exercisable rule (20).
 #
 # metrics/correlate.py applies this to each run to compute the E/I/Dc/R/D chain, and
 # metrics/replay_runs.py uses the replay_* fields for the R stage + fidelity check.
 #
 # Fields per entry:
-#   rule_ids           : compiled Wazuh rule id(s) this df_id emits (siblings listed).
-#   expected_decoder   : decoder.name the archived event MUST carry (Dc stage, fidelity).
-#   required_fields    : decoded fields the rule needs; all must be present to be `decoded`.
-#   marker_location    : where DF-<run-id> appears in the event, or `none`.
-#   association        : marker (strong) | window_attributes (weak, needs run spacing).
-#   attributes         : identifying values for window_attributes association.
-#   ingestion_window_s : seconds after run.start to look for the raw event in archives.
-#   detection_window_s : seconds after run.start to look for the alert.
-#   expected_event_count : correlation rules only (threshold).
-#   replayable         : true|false. false => R = not_replayable BY DECLARATION (e.g. G1).
-#   replay_event_source: full_log | win_json (which archived representation is replayed).
-#   log_format         : value passed to PUT /logtest (must equal the agent's declaration).
-#   location           : value passed to PUT /logtest.
-#   scenario_class     : from the signed-off run sheet (HT-10).
+# rule_ids: compiled Wazuh rule id(s) this df_id emits (siblings listed).
+# expected_decoder: decoder.name the archived event MUST carry (Dc stage, fidelity).
+# required_fields: decoded fields the rule needs; all must be present to be `decoded`.
+# marker_location: where DF-<run-id> appears in the event, or `none`.
+# association: marker (strong) | window_attributes (weak, needs run spacing).
+# attributes: identifying values for window_attributes association.
+# ingestion_window_s: seconds after run.start to look for the raw event in archives.
+# detection_window_s: seconds after run.start to look for the alert.
+# expected_event_count: correlation rules only (threshold).
+# replayable: true|false. false => R = not_replayable BY DECLARATION (e.g. G1).
+# replay_event_source: full_log | win_json (which archived representation is replayed).
+# log_format: value passed to PUT /logtest (must equal the agent's declaration).
+# location: value passed to PUT /logtest.
+# scenario_class: from the signed-off run sheet.
 #
 # Decoders/anchors confirmed at G1 (docs/evidence/gates/G1-windows.md) and
 # G2/G3 (docs/evidence/gates/G2-G3-linux.md), recorded in ADR-0005.
@@ -72,7 +72,7 @@ rules:
     notes: >
       Associate with the DOWNLOADER 4104 block (exec verb + download API), NOT the
       payload's own 4104 record. The nonce may appear in the payload record; that is
-      expected (§16.4 W03) and is not used for association.
+      expected (W03) and is not used for association.
 
   W04:
     rule_ids: [110030]
@@ -88,11 +88,11 @@ rules:
     log_format: eventchannel
     location: EventChannel
     scenario_class: benign_safe_variant
-    g1_live: deferred         # anchor set; live deferred (Defender/ASR risk) -> HT-11
+    g1_live: deferred         # anchor set; live deferred (Defender/ASR risk)
     notes: >
       Marker in SourceImage only if the handle is opened by a run-specific copy;
       otherwise fall back to window_attributes on TargetImage=lsass.exe (requires run
-      spacing). Live verification deferred to HT-11 (LSASS access risks Defender/ASR).
+      spacing). Live verification deferred (LSASS access risks Defender/ASR).
 
   W06:
     rule_ids: [110050]
@@ -107,9 +107,9 @@ rules:
     log_format: eventchannel
     location: EventChannel
     scenario_class: threat_simulation
-    g1_live: field_reconcile  # EID13 flows, no competing built-in; targetObject mismatch -> HT-11
+    g1_live: field_reconcile  # EID13 flows, no competing built-in; targetObject mismatch
     notes: >
-      HT-11: EID13 flows abundantly with no competing built-in, but the rule did not
+      EID13 flows abundantly with no competing built-in, but the rule did not
       match live. Reconcile the targetObject value/casing against a captured EID13 event
       (HKCU Run writes decode as HKU\<SID>\...\Run\, not HKCU\...).
 
@@ -146,11 +146,11 @@ rules:
     log_format: eventchannel
     location: EventChannel
     scenario_class: benign_safe_variant
-    g1_live: anchor_pin       # Security/System channel; version-specific if_group -> HT-11
+    g1_live: anchor_pin       # Security/System channel; version-specific if_group
     notes: >
       Lab-safe: clear the custom DetectForgeTest channel (System 104). 1102 is
       fixture-only; the Security log is never cleared. Multi-channel sibling rules
-      (104 / 1102) need per-term anchors pinned against real events (HT-11).
+      (104 / 1102) need per-term anchors pinned against real events.
 
   W09:
     rule_ids: [110080, 110081]
@@ -181,9 +181,9 @@ rules:
     log_format: eventchannel
     location: EventChannel
     scenario_class: benign_safe_variant
-    g1_live: collection_gap   # sysmon-config excludes regsvr32 from Sysmon EID1 -> HT-11
+    g1_live: collection_gap   # sysmon-config excludes regsvr32 from Sysmon EID1
     notes: >
-      HT-11 collection gap: the regsvr32 process creation was captured only by Security
+      collection gap: the regsvr32 process creation was captured only by Security
       4688, not Sysmon EID1 (sysmon-config exclusion). Either adjust sysmon-config.xml so
       regsvr32 EID1 is logged, or add a Security-4688 sibling anchor. A Defender block is
       recorded as E=blocked. Documented in purple/gap-log.md.
@@ -203,8 +203,8 @@ rules:
     log_format: eventchannel
     location: EventChannel
     scenario_class: threat_simulation
-    g1_live: anchor_pin       # Security 4625; anchor pinned -> HT-11
-    notes: "Correlation: >=8 failed 4625 for dftest / 120 s. Fires 110101. Anchor pinned at HT-11."
+    g1_live: anchor_pin       # Security 4625; anchor pinned
+    notes: "Correlation: >=8 failed 4625 for dftest / 120 s. Fires 110101. Anchor pinned."
 
   W12:
     rule_ids: [110110]
@@ -220,7 +220,7 @@ rules:
     log_format: eventchannel
     location: EventChannel
     scenario_class: threat_simulation
-    g1_live: anchor_pin       # Security 4732; anchor pinned -> HT-11
+    g1_live: anchor_pin       # Security 4732; anchor pinned
     notes: "Add then remove dftest in local Administrators (TargetSid S-1-5-32-544)."
 
   W13:
@@ -236,10 +236,10 @@ rules:
     log_format: eventchannel
     location: EventChannel
     scenario_class: benign_safe_variant
-    g1_live: anchor_pin       # multi-channel (Sysmon 1 + System 7045) per-term anchor -> HT-11
+    g1_live: anchor_pin       # multi-channel (Sysmon 1 + System 7045) per-term anchor
     notes: >
       Registration only (cmd.exe is not a service binary; never started). The 7045 sibling
-      is a System-channel rule needing a per-term anchor pinned against a real 7045 (HT-11);
+      is a System-channel rule needing a per-term anchor pinned against a real 7045;
       the sc.exe EID1 sibling rides the proven sysmon_event1 anchor.
 
   # ======================= Linux: auditd (G2 PASS) =======================

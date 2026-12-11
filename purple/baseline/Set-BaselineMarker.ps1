@@ -1,10 +1,10 @@
 <#
-  DetectForge HT-12 baseline marker helper (host side, PLAN.md §16.5).
+  DetectForge  baseline marker helper (host side, the design notes).
 
   Writes the df-archive-guard campaign marker (/df-state/campaign.active) with an
   expiry window that COVERS THE FULL 4 h BASELINE PLUS BUFFER (>= 4.5 h, enforced),
   turns archiving on (logall_json=yes) and restarts the manager -- i.e. the
-  "campaign-start" step of PLAN §16.5, scoped for the benign baseline. The in-container
+  "campaign-start" step of the design notes, scoped for the benign baseline. The in-container
   df-archive-guard reads "expiry_epoch" from this marker and trips archiving off the
   moment it is reached (or at the 2 GB soft stop), so the window must outlast the run.
 
@@ -26,7 +26,7 @@ param(
   [string]$CampaignId
 )
 $ErrorActionPreference = "Stop"
-$MIN_WINDOW = 16200                            # >= 4.5 h, per the HT-12 requirement
+$MIN_WINDOW = 16200                            # >= 4.5 h, per the  requirement
 
 if ($WindowSeconds -lt $MIN_WINDOW) {
   Write-Error ("df-baseline: REFUSING -- WindowSeconds=$WindowSeconds is below the 4.5 h floor " +
@@ -45,7 +45,7 @@ $composeArgs = @("compose")
 if (Test-Path $envMain)   { $composeArgs += @("--env-file", $envMain) }
 $composeArgs += @("--env-file", $envImages, "-f", $composeFile)
 
-if (-not $CampaignId) { $CampaignId = "HT-12-$Os-" + (Get-Date -Format "yyyyMMdd") }
+if (-not $CampaignId) { $CampaignId = "-$Os-" + (Get-Date -Format "yyyyMMdd") }
 # Use a true UTC epoch. NOTE: `Get-Date -UFormat %s` is broken on Windows PowerShell 5.1
 # (it returns local-time-as-epoch, so in a non-UTC zone the marker expiry is skewed by the
 # UTC offset). DateTimeOffset.UtcNow.ToUnixTimeSeconds() is correct and matches the manager

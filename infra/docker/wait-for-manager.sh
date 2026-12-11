@@ -1,5 +1,5 @@
 #!/bin/sh
-# Wait for the Wazuh manager API to answer on loopback (PLAN.md §13.5 replay job).
+# Wait for the Wazuh manager API to answer on loopback.
 # Used by CI once the manager service is up. Exits non-zero if it never becomes ready.
 set -eu
 

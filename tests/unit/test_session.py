@@ -1,4 +1,4 @@
-"""LogtestSession + leak-check tests against a mock API (PLAN.md §13.3)."""
+"""LogtestSession + leak-check tests against a mock API."""
 
 from __future__ import annotations
 

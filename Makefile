@@ -26,8 +26,8 @@ help:
 	@echo "  compile            Compile Sigma rules -> build/wazuh/detectforge_rules.xml"
 	@echo "  compile-check      Compile twice; fail unless byte-identical"
 	@echo "  hostile            Hostile-telemetry robustness suite -> reports/hostile-input.json"
-	@echo "  replay             Live logtest replay (PENDING without a manager; CI/HT-09)"
-	@echo "  it-correlation     Tier-B correlation on the live manager (HT-10/HT-11)"
+	@echo "  replay             Live logtest replay (PENDING without a manager; CI/)"
+	@echo "  it-correlation     Tier-B correlation on the live manager"
 	@echo "  baseline           Re-baseline from a reviewed green replay (explicit)"
 	@echo "  precommit          Run all pre-commit hooks over all files"
 	@echo "  preflight-stack    Preflight the stack-up operation (memory/VM/env)"
@@ -52,7 +52,7 @@ lint:
 test:
 	$(PY) -m pytest tests/unit tests/hostile
 
-# --- Phase 2: Sigma -> Wazuh compile ---
+# --- endpoint provisioning: Sigma -> Wazuh compile ---
 compile:
 	$(PY) -m detectforge.compile
 
@@ -60,51 +60,51 @@ compile-check:
 	$(PY) -m detectforge.compile --check
 
 # Deploy the compiled ruleset to the live manager with rollback
-# (analysisd -t -> backup -> copy -> restart -> health -> auto-rollback; PLAN §8).
+# (analysisd -t -> backup -> copy -> restart -> health -> auto-rollback; the design notes).
 deploy:
 	$(PY) -m detectforge.deploy
 
-# --- Phase 3: test harness ---
+# --- detection logic: test harness ---
 hostile:
 	$(PY) -m detectforge.report.hostile
 
 # Live single-event replay + correlation (tier A). PENDING without a manager;
-# runs in CI (replay job) once HT-09 + G1/G2 enable it.
+# runs in CI (replay job) once + G1/G2 enable it.
 replay:
 	$(PY) -m detectforge.replay
 
 # Tier-B correlation on the live manager with the matching endpoint (P1/P2).
-# Operator-driven (HT-10/HT-11); not an offline target.
+# Operator-driven; not an offline target.
 # Tier-B correlation runs on the live manager with EXACTLY ONE matching endpoint
-# (single-VM rule, PLAN §10.2 / tests/correlation/tiers.yaml). There is deliberately
+# (single-VM rule, the design notes / tests/correlation/tiers.yaml). There is deliberately
 # NO target that boots both VMs. Each per-OS target runs the campaign-<os> preflight,
 # which requires exactly that endpoint running and refuses if the other one is up.
 it-correlation:
-	@echo "Pick one endpoint (single-VM rule, PLAN §10.2):" >&2
-	@echo "  make it-correlation-linux    (L05, Ubuntu endpoint, HT-10)" >&2
-	@echo "  make it-correlation-windows  (W11, Windows endpoint, HT-11)" >&2
+	@echo "Pick one endpoint (single-VM rule, the design notes):" >&2
+	@echo "  make it-correlation-linux    (L05, Ubuntu endpoint, )" >&2
+	@echo "  make it-correlation-windows  (W11, Windows endpoint, )" >&2
 	@echo "Running both OSes at once is forbidden." >&2
 	@exit 2
 
 it-correlation-linux:
 	$(PY) -m detectforge.preflight campaign-linux
-	@echo "L05 tier-B correlation runs on the live manager with the Linux endpoint (HT-10)." >&2
+	@echo "L05 tier-B correlation runs on the live manager with the Linux endpoint." >&2
 	@exit 3
 
 it-correlation-windows:
 	$(PY) -m detectforge.preflight campaign-windows
-	@echo "W11 tier-B correlation runs on the live manager with the Windows endpoint (HT-11)." >&2
+	@echo "W11 tier-B correlation runs on the live manager with the Windows endpoint." >&2
 	@exit 3
 
 # Capture the current replay results as the new regression baseline. Run only
-# after a reviewed green replay; the change is committed explicitly (PLAN §13.5).
+# after a reviewed green replay; the change is committed explicitly.
 baseline:
 	$(PY) -m detectforge.report.regression_cli reports/replay-results.json --write-baseline
 
 precommit:
 	pre-commit run --all-files
 
-# --- Phase 1: per-operation preflight (mandatory, no bypass) ---
+# --- platform bring-up: per-operation preflight (mandatory, no bypass) ---
 preflight-stack:
 	$(PY) -m detectforge.preflight stack-up
 preflight-vm-linux:
@@ -116,7 +116,7 @@ preflight-campaign-linux:
 preflight-campaign-windows:
 	$(PY) -m detectforge.preflight campaign-windows
 
-# --- Phase 1 orchestration: preflight (fail-closed) THEN bring the component up ---
+# --- platform bring-up orchestration: preflight (fail-closed) THEN bring the component up ---
 # stack-up runs the mandatory preflight first; Docker is only touched if it passes.
 stack-up:
 	$(PY) -m detectforge.preflight stack-up
@@ -134,5 +134,5 @@ vm-up-linux vm-up-windows:
 
 # --- Later phases (stubs: exit non-zero so nothing silently "passes") ---
 campaign-linux campaign-windows campaign-recover archives-prune archives-offload eval-synthetic eval-verify eval-lab eval-separation-check:
-	@echo "Target '$@' is not yet implemented (see PLAN.md §19 for its phase)." >&2
+	@echo "Target '$@' is not yet implemented (see the design notes for its phase)." >&2
 	@exit 2

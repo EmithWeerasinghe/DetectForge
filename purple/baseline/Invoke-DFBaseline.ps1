@@ -1,12 +1,12 @@
 <#
-  DetectForge benign baseline driver — Windows (HT-12, PLAN.md §16.4).
+  DetectForge benign baseline driver - Windows.
 
   Generates a DETERMINISTIC, purely benign background workload on the isolated
   df-win-ep VM for a fixed duration (default 4 h). It is the baseline counterpart
   to the per-scenario wrapper (Invoke-DFRun.ps1): it embeds NO per-run marker and
   replicates NONE of the W adversary scenarios, so every alert that fires during
   the window is a candidate FALSE POSITIVE for human review (baseline alerts have
-  no associated run — PLAN §16.4). Its purpose is false-positive / actionability
+  no associated run - the design notes). Its purpose is false-positive / actionability
   scoring of the live ruleset against ordinary admin + user activity.
 
   SAFETY: read-mostly. The only writes are a temp file under $env:TEMP that is
@@ -20,7 +20,7 @@
            powershell -ExecutionPolicy Bypass -File Invoke-DFBaseline.ps1 -DurationSeconds 14400 -IntervalSeconds 60
   Determinism: the action for cycle N is N mod 8 (a fixed rotation). The script
   prints its own SHA-256 at start, recorded as the "activity script hash" alongside
-  the baseline duration and the archives.json event count (PLAN §16.4).
+  the baseline duration and the archives.json event count.
 #>
 param(
   [int]$DurationSeconds = 14400,                       # 4 h (used unless -DurationHours is given)
@@ -34,7 +34,7 @@ $startUtc   = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
 $endTime    = (Get-Date).AddSeconds($DurationSeconds)
 $selfSha    = (Get-FileHash -Algorithm SHA256 -Path $PSCommandPath).Hash
 
-# isolation check (read-only): refuse if a default route exists (PLAN §8.1)
+# isolation check (read-only): refuse if a default route exists
 if (Get-NetRoute -DestinationPrefix "0.0.0.0/0" -ErrorAction SilentlyContinue) {
   Write-Error "df-baseline: REFUSING -- a default route exists (VM is not isolated)."
   exit 3

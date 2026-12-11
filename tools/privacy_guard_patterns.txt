@@ -1,7 +1,7 @@
 # Canonical raw-data / Wazuh-filename path patterns.
 # SINGLE SOURCE shared by .gitignore (its rule-1 section) and tools/privacy_guard.py.
 # A CI consistency check fails if .gitignore drops any pattern listed here.
-# See PLAN.md §16.2, §17.1.
+# See the design notes
 #
 # Syntax: one fnmatch-style pattern per line. Blank lines and '#' comments ignored.
 # Matching is applied to each candidate path (POSIX '/' separators) and to its basename.

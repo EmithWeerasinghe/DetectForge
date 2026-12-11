@@ -1,4 +1,4 @@
-"""Per-operation preflight (PLAN.md §10.2). Composes VM-count rules, the combined
+"""Per-operation preflight. Composes VM-count rules, the combined
 memory model and environmental checks into a pass/fail Report. Environmental facts
 arrive via `SystemChecks` (filled by providers; set directly in tests)."""
 
@@ -22,9 +22,9 @@ class SystemChecks:
     agent_active: bool = True
     agent_version_ok: bool = True
     archive_below_cap: bool = True
-    guard_heartbeat_fresh: bool = True  # rev 3.4
-    no_unacked_signal: bool = True  # rev 3.4
-    no_nonfinal_journal: bool = True  # rev 3.4
+    guard_heartbeat_fresh: bool = True  #
+    no_unacked_signal: bool = True  #
+    no_nonfinal_journal: bool = True  #
     isolation_ok: bool = True
     clock_offset_ok: bool = True
 
@@ -54,7 +54,7 @@ class Report:
     def render(self) -> str:
         head = f"preflight[{self.operation}]: {'PASS' if self.ok else 'REFUSE'}"
         lines = [head] + [
-            f"  [{'ok' if c.ok else 'XX'}] {c.name}" + (f" — {c.detail}" if c.detail else "")
+            f"  [{'ok' if c.ok else 'XX'}] {c.name}" + (f" - {c.detail}" if c.detail else "")
             for c in self.checks
         ]
         return "\n".join(lines)

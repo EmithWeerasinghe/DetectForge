@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# DetectForge Linux run wrapper (PLAN.md §9.1, §16.1, §16.4).
+# DetectForge Linux run wrapper.
 #
 # One non-destructive scenario per invocation on the isolated df-lin-ep VM. Embeds a
-# per-run marker DF-<run-id>, runs the benign scenario, then records — independently of
-# Wazuh — the execution check (E), the objective check (technique_objective_verified),
+# per-run marker DF-<run-id>, runs the benign scenario, then records - independently of
+# Wazuh - the execution check (E), the objective check (technique_objective_verified),
 # cleanup, the clock offset, and the isolation check. Appends ONE JSON line to
 # $DF_RUNS (default ./runs.jsonl). Raw telemetry is never touched here.
 #
-# Usage:  sudo ./df-run.sh <df_id>        e.g. sudo ./df-run.sh L01
-# Env:    DF_RUNS (output JSONL), DF_MGR_IP (manager host-only IP, for the isolation note)
+# Usage: sudo ./df-run.sh <df_id> e.g. sudo ./df-run.sh L01
+# Env: DF_RUNS (output JSONL), DF_MGR_IP (manager host-only IP, for the isolation note)
 #
 # SAFETY: every scenario is reversible and loopback-only; nothing leaves the host-only
 # network. The isolation check refuses to proceed if a default route exists.
@@ -21,7 +21,7 @@ RUNS="${DF_RUNS:-./runs.jsonl}"
 START_UTC="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 E="unknown"; OBJ_DECLARED="false"; OBJ_VERIFIED="false"; CLEANUP="n/a"; SC="threat_simulation"
 
-# --- isolation check (read-only; PLAN §8.1): refuse if a default route exists ---
+# --- isolation check (read-only; the design notes): refuse if a default route exists ---
 ISO_OK="true"
 if ip route show default 2>/dev/null | grep -q .; then ISO_OK="false"; fi
 
@@ -29,8 +29,8 @@ if ip route show default 2>/dev/null | grep -q .; then ISO_OK="false"; fi
 CLOCK_OFF="0"
 
 # emit() writes the run JSONL in pure bash (printf), with NO python3/argv.
-# Rationale (HT-10): a python3 emit call passed $MARKER as argv, which auditd's
-# EXECVE rule captured on the audited host — leaking the per-run marker into
+# Rationale: a python3 emit call passed $MARKER as argv, which auditd's
+# EXECVE rule captured on the audited host - leaking the per-run marker into
 # telemetry and false-associating runs (e.g. L04, whose real event emits no
 # execve). All record fields are controlled (no quotes/backslashes), so a bash
 # JSON line is safe and leaves no marker in any audited argv.

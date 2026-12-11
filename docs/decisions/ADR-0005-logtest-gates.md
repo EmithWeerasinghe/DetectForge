@@ -1,4 +1,4 @@
-# ADR-0005 — Logtest replay, sessions, and gates G1/G2/G3
+# ADR-0005 - Logtest replay, sessions, and gates G1/G2/G3
 
 - **Status:** Accepted. G2 (Linux) and G3 PASSED on the live 4.14.11 manager
   (2026-12-07); G1 (Windows) RESOLVED on the live df-win-ep endpoint (2026-12-10):
@@ -6,7 +6,7 @@
   `replay: unproven`; the live integration tier proved the correct anchor
   (`if_group`/`if_sid` into the decoder tree, out-levelling the built-in detection). The
   Sysmon/PowerShell rules were re-anchored and verified firing live (W01/W03/W07/W09);
-  the Security/System-channel rules are anchored in the Phase 4 campaign (HT-11). See
+  the Security/System-channel rules are anchored in the the metrics stage campaign. See
   "G1 outcomes" below.
 - **Date:** 2026-12-06
 - **Context:** CI must prove rules fire on real events through the real analysisd,
@@ -14,12 +14,12 @@
   events through the live decoding + rule engine. But two things are uncertain
   until measured on 4.14.11 with real lab samples: whether each source's decoding
   path in logtest matches the live lab, and the exact session/correlation/timeframe
-  semantics (PLAN.md §13).
+  semantics.
 
 ## Decision
 
 1. **Replay is the logtest API with explicit sessions.** A `LogtestSession`
-   (Phase 3) opens a session per scenario, reuses its token across the scenario's
+   (detection logic) opens a session per scenario, reuses its token across the scenario's
    events, and deletes it in `finally`. A token mismatch fails the scenario; a
    session that is not body-confirmed closed is `cleanup_unverified` and fails the
    leak check. The parsing of logtest and DELETE responses is pure and tested now
@@ -48,15 +48,15 @@
 ## Consequences
 
 - CI makes only claims backed by real decoding on the pinned engine.
-- Gate evidence (real output) lands in `docs/evidence/gates/` at HT-08; the outcomes
+- Gate evidence (real output) lands in `docs/evidence/gates/` at live bring-up; the outcomes
   and any config/golden adjustments are appended to this ADR then.
 - The frequency threshold semantics (Wazuh's `frequency` off-by-one history) are a
   measured G3 result, not an assumption; C4 (timeframe expiry) moves to tier B if
   logtest does not honour expiry.
 
-## Gate outcomes — 2026-12-07 (live 4.14.11 manager; evidence in `docs/evidence/gates/G2-G3-linux.md`)
+## Gate outcomes - 2026-12-07 (live 4.14.11 manager; evidence in `docs/evidence/gates/G2-G3-linux.md`)
 
-**G2 (Linux) — PASS, per source.** Real endpoint samples replayed through `PUT /logtest`
+**G2 (Linux) - PASS, per source.** Real endpoint samples replayed through `PUT /logtest`
 decode with the expected decoder and are attributed to the DetectForge rule id. Two
 findings changed the emitter (both covered by tests, golden regenerated):
 
@@ -67,29 +67,28 @@ findings changed the emitter (both covered by tests, golden regenerated):
    `if_sid`): sudo → `if_sid 5400` (L03), sshd → `if_sid 5760` (L05 base), auditd →
    `if_sid 80700` (L01/L02/L04/L06/L07/L08); usermod (L09) needs none. Verified firing:
    L02, L03, L05-base, L07, L09; L01/L04/L06/L08 share the proven decoder+anchor and are
-   finalised from the Phase 4 capture.
+   finalised from the the metrics stage capture.
 
-**G3 (correlation/session) — PASS (Linux).** Measured, not assumed:
+**G3 (correlation/session) - PASS (Linux).** Measured, not assumed:
 
 1. logtest honours `frequency` within a session and fires at **exactly** the threshold
    (no off-by-one): L05 110171 fires on event 8/8; 7 events and a split-IP 4+4 do not.
 2. `<same_field>srcip</same_field>` does **not** group; Wazuh's dedicated
-   `<same_source_ip/>` does — the compiler now maps `srcip` to it.
+   `<same_source_ip/>` does - the compiler now maps `srcip` to it.
 3. A **level-0** correlation base is **not counted**; the base compiles at level 2
    (quiet, below the alert-log threshold, still counted).
 4. Session cleanup: all tokens `confirmed_closed`, zero leaks, and the DELETE body
-   **does** distinguish a real close from a not-found token (PLAN §13.1/§13.3,
-   strict body check, 2026-12-07). The full `DELETE /logtest/sessions/{token}`
+   **does** distinguish a real close from a not-found token. The full `DELETE /logtest/sessions/{token}`
    bodies on 4.14.11 are:
-   - **active token closed** — HTTP 200, `error:0`, `data.codemsg:0`,
+   - **active token closed** - HTTP 200, `error:0`, `data.codemsg:0`,
      `data.messages:["INFO: (7206): The session '<token>' was closed successfully"]`;
-   - **already-deleted** — HTTP 200, `error:0`, `data.codemsg:-1`,
+   - **already-deleted** - HTTP 200, `error:0`, `data.codemsg:-1`,
      `data.messages:["ERROR: (7004): No session found for token '<token>'"]`;
-   - **unknown/malformed** — HTTP 400, `error:7000`,
+   - **unknown/malformed** - HTTP 400, `error:7000`,
      `"(7309): '<token>' is not a valid token"`.
 
    The field the plan hypothesised (`data.affected_items` / `data.total_affected_items`)
-   is **absent** on this endpoint — but the bodies are **not** identical, so §13.1's
+   is **absent** on this endpoint - but the bodies are **not** identical, so 's
    "no distinguishing field → escalate" branch does **not** apply. The distinguishing
    signal is `data.codemsg` (0 = closed, −1 = not found) plus the INFO-vs-ERROR message.
    `classify_delete_response` was tightened to require `codemsg == 0` **and** a success
@@ -102,26 +101,26 @@ findings changed the emitter (both covered by tests, golden regenerated):
    empirically (a reused token yields a new session). C4 (timeframe expiry) remains a
    tier-B timing scenario.
 
-## G1 outcomes — 2026-12-10 (live df-win-ep Windows Server 2025 endpoint; evidence in `docs/evidence/gates/G1-windows.md`)
+## G1 outcomes - 2026-12-10 (live df-win-ep Windows Server 2025 endpoint; evidence in `docs/evidence/gates/G1-windows.md`)
 
 Telemetry confirmed flowing after a provisioning fix (below): agent id 004 `active`;
 Sysmon (EID 1/7/11/13/17), PowerShell 4104 and Security 4688 all reach the manager,
 decode via the **compiled-in `windows_eventchannel` decoder**, and hit Wazuh built-in
 rules (encoded PowerShell → 92057; 4104 IEX/download → 91837; process → 67027/92027).
 
-**G1 candidate (a) — native logtest replay: FAIL (not faithful).** `PUT /logtest` with
+**G1 candidate (a) - native logtest replay: FAIL (not faithful).** `PUT /logtest` with
 `log_format: eventchannel` (and `windows_eventchannel`) and the agent-form event
 `{"win":{"system":{…},"eventdata":{…}}}` is decoded by the generic **`json`** decoder,
 not the internal `windows_eventchannel` decoder (which is C-compiled, has no XML
 definition, and is not reachable through the logtest JSON path on 4.14.11). Both the
 synthetic W01 fixture and the real captured event decode as `json` with no DetectForge
-match. So eventchannel replay cannot be proven faithful in CI. Per §13.1 / the decision
+match. So eventchannel replay cannot be proven faithful in CI. Per / the decision
 above, every Windows rule stays `replay: unproven`, keeps `replayable: false`, and is
-validated in the tier-B integration tier (done live, below). Candidate (b) — a CI-only
-test-decoder overlay — is not pursued now (recorded as future work; it would re-implement
+validated in the tier-B integration tier (done live, below). Candidate (b) - a CI-only
+test-decoder overlay - is not pursued now (recorded as future work; it would re-implement
 the C decoder in XML, whose divergence would itself need documenting).
 
-**Integration tier (live) — the `decoded_as` anchor does NOT fire; `if_group` does.**
+**Integration tier (live) - the `decoded_as` anchor does NOT fire; `if_group` does.**
 On real events, DetectForge W01 (110000) and W03 (110020) produced **zero** alerts while
 the built-ins fired. A probe rule with W01's exact command-line logic but anchored
 `<if_group>sysmon_event1</if_group>` at level 13 **fired and REPLACED** built-in 92057
@@ -133,7 +132,7 @@ Linux finding (a bare rule loses to the decoder's built-ins):
 2. **`<decoded_as>windows_eventchannel</decoded_as>` is not enough** for Windows: the
    DetectForge rule is shadowed and never fires live.
 3. **The Windows rules must anchor into the decoder tree** the same way the Linux rules
-   do — `if_group`/`if_sid` on the built-in Sysmon/PowerShell/Security groups — which
+   do - `if_group`/`if_sid` on the built-in Sysmon/PowerShell/Security groups - which
    the emitter already supports (`wazuh_anchor` / logsource `if_sid`/`if_group`, replacing
    `decoded_as`). Candidate anchors: Sysmon EID1 (W01/W02/W07/W09/W10/W13-sysmon) →
    `if_group sysmon_event1`; EID10 (W04) → `sysmon_event_10`; EID13 (W06) →
@@ -187,15 +186,15 @@ rules load clean, `analysisd -t` via the rollback deploy). Live verification on 
 | W03 | if_sid 91802 (+EID 4104) | 12 | **fires** |
 | W07 | if_group sysmon_event1 | 8 | **fires** |
 | W09 | if_group sysmon_event1 | 12 | **fires** |
-| W06 | if_group sysmon_event_13 | 8 | no alert — EID13 flows (181/6min) with no competing built-in, so a **field-match** gap (targetObject); reconcile against a captured event (HT-11) |
-| W10 | if_group sysmon_event1 | 12 | no alert — **collection gap**: sysmon-config excludes regsvr32 from EID1 (Security 4688 caught it); sysmon-config/rule-source fix (HT-11) |
+| W06 | if_group sysmon_event_13 | 8 | no alert - EID13 flows (181/6min) with no competing built-in, so a **field-match** gap (targetObject); reconcile against a captured event |
+| W10 | if_group sysmon_event1 | 12 | no alert - **collection gap**: sysmon-config excludes regsvr32 from EID1 (Security 4688 caught it); sysmon-config/rule-source fix |
 | W02 | if_group sysmon_event1 | 8 | load-verified only (Replay-only; no Office in lab) |
-| W04 | if_group sysmon_event_10 | 12 | load-verified only (lab-safe LSASS handle; Defender/ASR risk — deferred to HT-11) |
+| W04 | if_group sysmon_event_10 | 12 | load-verified only (lab-safe LSASS handle; Defender/ASR risk - deferred to ) |
 
 The Security/System-channel rules (W05, W08, W11, W12, W13) remain on `<decoded_as>` and
 `replay: unproven`; their correct `if_group` (version-specific: `windows_security` vs
 `windows_logs` vs `windows_system`) and the per-term anchor for the multi-channel rules
-(W08, W13) are pinned against real events in the Phase 4 Windows campaign (HT-11), where
+(W08, W13) are pinned against real events in the the metrics stage Windows campaign, where
 those event types (4625 burst, 1102/104 clears, 4732, 7045, 4769-needs-DC) are generated.
 
 **Operational note:** the manager API currently authenticates with the default

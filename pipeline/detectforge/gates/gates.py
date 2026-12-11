@@ -1,9 +1,9 @@
-"""Gate evaluation (PLAN.md §13.1). Pure decision logic; no I/O.
+"""Gate evaluation. Pure decision logic; no I/O.
 
 A gate replays a real lab sample through logtest and checks that it decodes with
 the expected decoder and fires the expected DetectForge rule id. These helpers
 turn observed LogtestResults into per-source PASS/FAIL verdicts. The live runner
-(HT-08) supplies the samples and expectations and writes the evidence.
+ supplies the samples and expectations and writes the evidence.
 """
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ def evaluate_sample(exp: SampleExpectation, observed: LogtestResult) -> SampleOu
 
 
 def source_verdict(outcomes: list[SampleOutcome]) -> dict:
-    """Per-source verdict (PLAN §13.1): a source PASSES only if every sample passes.
+    """Per-source verdict: a source PASSES only if every sample passes.
 
     A failed source does not block the build: its rules are later labelled
     `replay: unproven` and moved to tier-B integration validation. This function

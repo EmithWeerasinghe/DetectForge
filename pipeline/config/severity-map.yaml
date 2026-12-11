@@ -1,4 +1,4 @@
-# Sigma level -> Wazuh rule level (PLAN.md §14, ADR-0010).
+# Sigma level -> Wazuh rule level.
 # Wazuh levels run 0-16; DetectForge keeps emitted rules in a mid-high band so
 # they surface without claiming the reserved top levels. Deterministic and fixed.
 levels:

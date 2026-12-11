@@ -48,10 +48,10 @@ function Invoke-Compose([string[]]$ComposeArgs) {
   $imagesEnv = Join-Path $RepoRoot "infra\docker\images.env"
   $dotEnv = Join-Path $RepoRoot ".env"
   if (-not (Test-Path $imagesEnv)) {
-    throw "infra\docker\images.env not found. Run lock_images.py first (HT-01) to pin digests."
+    throw "infra\docker\images.env not found. Run lock_images.py first to pin digests."
   }
   if (-not (Test-Path $dotEnv)) {
-    throw ".env not found. Create it from .env.example and set HOSTONLY_IP (HT-03)."
+    throw ".env not found. Create it from .env.example and set HOSTONLY_IP."
   }
   $base = @("compose", "--env-file", $dotEnv, "--env-file", $imagesEnv, "-f", $compose)
   Invoke-Step "docker" ($base + $ComposeArgs)
@@ -68,7 +68,7 @@ switch ($Task) {
     Write-Output "  compile-check   Compile twice; fail unless byte-identical"
     Write-Output "  deploy          Deploy the compiled ruleset to the live manager (rollback on failure)"
     Write-Output "  hostile         Hostile-telemetry robustness suite -> reports\hostile-input.json"
-    Write-Output "  replay          Live logtest replay (PENDING without a manager; CI/HT-09)"
+    Write-Output "  replay          Live logtest replay (PENDING without a manager; CI/)"
     Write-Output "  precommit       Run all pre-commit hooks over all files"
     Write-Output "  preflight-stack / preflight-vm-* / preflight-campaign-*   Per-operation preflight"
     Write-Output "  stack-up [indexer] [dashboard]   Preflight, then start the Wazuh stack (manager; profiles optional)"
@@ -92,7 +92,7 @@ switch ($Task) {
   "compile"       { Invoke-Step $Py @("-m", "detectforge.compile") }
   "compile-check" { Invoke-Step $Py @("-m", "detectforge.compile", "--check") }
   "deploy" {
-    # Deploy the compiled ruleset to the live manager with rollback (PLAN §8).
+    # Deploy the compiled ruleset to the live manager with rollback.
     & $Py -m detectforge.deploy @Rest
     exit $LASTEXITCODE
   }
@@ -104,10 +104,10 @@ switch ($Task) {
   }
   "precommit" { Invoke-Step "pre-commit" @("run", "--all-files") }
   "baseline" {
-    # Re-baseline from a reviewed green replay (explicit; PLAN §13.5).
+    # Re-baseline from a reviewed green replay (explicit; the design notes).
     Invoke-Step $Py @("-m", "detectforge.report.regression_cli", "reports\replay-results.json", "--write-baseline")
   }
-  # Tier-B correlation: single-VM rule (PLAN §10.2). Exactly one endpoint, never both.
+  # Tier-B correlation: single-VM rule. Exactly one endpoint, never both.
   "it-correlation" {
     Write-Error ("Pick one endpoint (single-VM rule, PLAN 10.2): " +
       "'.\tasks.ps1 it-correlation-linux' (L05) or '.\tasks.ps1 it-correlation-windows' (W11). " +
@@ -118,16 +118,16 @@ switch ($Task) {
     # campaign-linux preflight requires exactly the Linux endpoint running and refuses
     # if the Windows endpoint is up -> enforces the single-VM rule.
     Invoke-Step $Py @("-m", "detectforge.preflight", "campaign-linux")
-    Write-Warning "L05 tier-B correlation runs on the live manager with the Linux endpoint (HT-10)."
+    Write-Warning "L05 tier-B correlation runs on the live manager with the Linux endpoint."
     exit 3
   }
   "it-correlation-windows" {
     Invoke-Step $Py @("-m", "detectforge.preflight", "campaign-windows")
-    Write-Warning "W11 tier-B correlation runs on the live manager with the Windows endpoint (HT-11)."
+    Write-Warning "W11 tier-B correlation runs on the live manager with the Windows endpoint."
     exit 3
   }
 
-  # --- Phase 1 orchestration: preflight (fail-closed) THEN bring the component up ---
+  # --- platform bring-up orchestration: preflight (fail-closed) THEN bring the component up ---
   "stack-up" {
     # 1. Mandatory preflight. If it refuses, we never touch Docker.
     Invoke-Step $Py @("-m", "detectforge.preflight", "stack-up")
@@ -142,7 +142,7 @@ switch ($Task) {
       Write-Output "Wrote infra\docker\config\authd.pass (gitignored)."
     }
     else {
-      Write-Warning "WAZUH_AUTHD_PASS not set in .env; agent enrollment will be rejected (HT-03)."
+      Write-Warning "WAZUH_AUTHD_PASS not set in .env; agent enrollment will be rejected."
     }
     # 3. Optional profiles (indexer/dashboard) from the remaining args.
     $profileArgs = @()
@@ -163,7 +163,7 @@ switch ($Task) {
     foreach ($k in @("HOSTONLY_IP", "DF_LIN_EP_IP", "WAZUH_AUTHD_PASS")) {
       if ($envMap.ContainsKey($k) -and $envMap[$k]) { Set-Item -Path "Env:$k" -Value $envMap[$k] }
     }
-    if (-not $env:HOSTONLY_IP) { throw "HOSTONLY_IP missing in .env (HT-03); agent cannot reach the manager." }
+    if (-not $env:HOSTONLY_IP) { throw "HOSTONLY_IP missing in .env; agent cannot reach the manager." }
     if (-not $env:WAZUH_AUTHD_PASS) { Write-Warning "WAZUH_AUTHD_PASS missing; agent will NOT enrol (manager requires a password)." }
     $vagrantDir = Join-Path $RepoRoot "infra\vagrant"
     Push-Location $vagrantDir
@@ -171,16 +171,16 @@ switch ($Task) {
       Invoke-Step "vagrant" @("up", "--provider", "vmware_desktop")
     }
     finally { Pop-Location }
-    Write-Output "Linux endpoint up. After provisioning, snapshot 'provisioned' and disconnect NAT (HT-04)."
+    Write-Output "Linux endpoint up. After provisioning, snapshot 'provisioned' and disconnect NAT."
   }
   "vm-up-windows" {
     Invoke-Step $Py @("-m", "detectforge.preflight", "vm-up-windows")
     $envMap = Get-DotEnv
     $labDir = $envMap["DF_LAB_DIR"]
-    if (-not $labDir) { throw "DF_LAB_DIR not set in .env; cannot locate the Windows VM (HT-03)." }
+    if (-not $labDir) { throw "DF_LAB_DIR not set in .env; cannot locate the Windows VM." }
     $vmx = Join-Path $labDir "vms\df-win-ep\df-win-ep.vmx"
     if (-not (Test-Path $vmx)) {
-      Write-Error "Windows VM not found at $vmx. Create it manually per HT-05 (eval ISO, provision.ps1), then re-run."
+      Write-Error "Windows VM not found at $vmx. Create it manually per  (eval ISO, provision.ps1), then re-run."
       exit 2
     }
     Invoke-Step "vmrun" @("start", $vmx, "nogui")
@@ -192,7 +192,7 @@ switch ($Task) {
                "archives-prune","archives-offload",
                "eval-synthetic","eval-verify","eval-lab","eval-separation-check")
     if ($later -contains $Task) {
-      Write-Error "Task '$Task' is not yet implemented (see PLAN.md §19 for its phase)."
+      Write-Error "Task '$Task' is not yet implemented (see the design notes for its phase)."
       exit 2
     }
     Write-Error "Unknown task '$Task'. Run '.\tasks.ps1 help'."

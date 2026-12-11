@@ -1,4 +1,4 @@
-"""Unit tests for the pure R-stage replay helpers (PLAN §16.2)."""
+"""Unit tests for the pure R-stage replay helpers."""
 
 from __future__ import annotations
 

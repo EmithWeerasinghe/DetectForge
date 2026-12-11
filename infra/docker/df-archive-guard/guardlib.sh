@@ -1,8 +1,8 @@
 #!/bin/sh
-# df-archive-guard shared functions (PLAN.md §16.5, rev 3.4 V2).
+# df-archive-guard shared functions.
 # CONTAINER-LOCAL ACTIONS ONLY: disable logall_json, restart the manager, write the
 # emergency-stop signal, write the heartbeat. It NEVER runs a host Make target, exports
-# evidence, deletes markers or writes reports — those are the host controller's duties.
+# evidence, deletes markers or writes reports - those are the host controller's duties.
 #
 # POSIX sh (BusyBox/dash compatible). No jq.
 
@@ -71,7 +71,7 @@ EOF
 # still valid (the soft stop is unrelated to expiry), so the entrypoint only forces
 # logall_json=no when it sees an unacknowledged signal. Writing the signal before the
 # off+restart guarantees that a container restart at ANY point after this call boots with
-# the signal present and archiving off — it can never race a still-valid marker back into a
+# the signal present and archiving off - it can never race a still-valid marker back into a
 # logging state. The host controller acts on the signal (export, manifest, cleanup, report).
 guard_emergency() {
   write_signal "$1"

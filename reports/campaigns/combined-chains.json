@@ -1,5 +1,5 @@
 {
-  "campaign": "HT-11+HT-10",
+  "campaign": "windows-live+linux-live",
   "runs": [
     {
       "run_id": "20261210135622-1759728849",
@@ -19,7 +19,7 @@
       "latency_s": 4.593,
       "latency_excluded": false,
       "notes": [],
-      "campaign": "HT-11"
+      "campaign": "windows-live"
     },
     {
       "run_id": "20261210135629-1105276310",
@@ -39,7 +39,7 @@
       "latency_s": 9.962,
       "latency_excluded": false,
       "notes": [],
-      "campaign": "HT-11"
+      "campaign": "windows-live"
     },
     {
       "run_id": "20261210135641-1896123315",
@@ -59,7 +59,7 @@
       "latency_s": null,
       "latency_excluded": false,
       "notes": [],
-      "campaign": "HT-11"
+      "campaign": "windows-live"
     },
     {
       "run_id": "20261210135647-81335717",
@@ -79,7 +79,7 @@
       "latency_s": 4.916,
       "latency_excluded": false,
       "notes": [],
-      "campaign": "HT-11"
+      "campaign": "windows-live"
     },
     {
       "run_id": "20261210135653-1940681232",
@@ -99,7 +99,7 @@
       "latency_s": 4.838,
       "latency_excluded": false,
       "notes": [],
-      "campaign": "HT-11"
+      "campaign": "windows-live"
     },
     {
       "run_id": "20261210135700-342288002",
@@ -119,7 +119,7 @@
       "latency_s": 3.995,
       "latency_excluded": false,
       "notes": [],
-      "campaign": "HT-11"
+      "campaign": "windows-live"
     },
     {
       "run_id": "20261210135707-1361431496",
@@ -139,7 +139,7 @@
       "latency_s": 5.056,
       "latency_excluded": false,
       "notes": [],
-      "campaign": "HT-11"
+      "campaign": "windows-live"
     },
     {
       "run_id": "20261210135714-2067368770",
@@ -159,7 +159,7 @@
       "latency_s": null,
       "latency_excluded": false,
       "notes": [],
-      "campaign": "HT-11"
+      "campaign": "windows-live"
     },
     {
       "run_id": "20261210135721-1127882468",
@@ -179,7 +179,7 @@
       "latency_s": 4.857,
       "latency_excluded": false,
       "notes": [],
-      "campaign": "HT-11"
+      "campaign": "windows-live"
     },
     {
       "run_id": "20261210135728-8476624",
@@ -199,7 +199,7 @@
       "latency_s": 4.102,
       "latency_excluded": false,
       "notes": [],
-      "campaign": "HT-11"
+      "campaign": "windows-live"
     },
     {
       "run_id": "20261210135734-1891845055",
@@ -219,7 +219,7 @@
       "latency_s": 4.761,
       "latency_excluded": false,
       "notes": [],
-      "campaign": "HT-11"
+      "campaign": "windows-live"
     },
     {
       "run_id": "20261210085427-8367",
@@ -239,7 +239,7 @@
       "latency_s": 1.634,
       "latency_excluded": false,
       "notes": [],
-      "campaign": "HT-10"
+      "campaign": "linux-live"
     },
     {
       "run_id": "20261210085505-19592",
@@ -259,7 +259,7 @@
       "latency_s": 1.549,
       "latency_excluded": false,
       "notes": [],
-      "campaign": "HT-10"
+      "campaign": "linux-live"
     },
     {
       "run_id": "20261210085508-21192",
@@ -279,7 +279,7 @@
       "latency_s": 2.649,
       "latency_excluded": false,
       "notes": [],
-      "campaign": "HT-10"
+      "campaign": "linux-live"
     },
     {
       "run_id": "20261210085511-10829",
@@ -299,7 +299,7 @@
       "latency_s": null,
       "latency_excluded": false,
       "notes": [],
-      "campaign": "HT-10"
+      "campaign": "linux-live"
     },
     {
       "run_id": "20261210085515-12582",
@@ -319,7 +319,7 @@
       "latency_s": 25.592,
       "latency_excluded": false,
       "notes": [],
-      "campaign": "HT-10"
+      "campaign": "linux-live"
     },
     {
       "run_id": "20261210085545-32251",
@@ -339,7 +339,7 @@
       "latency_s": 1.575,
       "latency_excluded": false,
       "notes": [],
-      "campaign": "HT-10"
+      "campaign": "linux-live"
     },
     {
       "run_id": "20261210085548-8957",
@@ -359,7 +359,7 @@
       "latency_s": 0.569,
       "latency_excluded": false,
       "notes": [],
-      "campaign": "HT-10"
+      "campaign": "linux-live"
     },
     {
       "run_id": "20261210085552-12175",
@@ -379,7 +379,7 @@
       "latency_s": 0.578,
       "latency_excluded": false,
       "notes": [],
-      "campaign": "HT-10"
+      "campaign": "linux-live"
     },
     {
       "run_id": "20261210085555-30492",
@@ -399,7 +399,7 @@
       "latency_s": 1.679,
       "latency_excluded": false,
       "notes": [],
-      "campaign": "HT-10"
+      "campaign": "linux-live"
     }
   ]
 }

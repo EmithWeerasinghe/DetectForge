@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Resource profiler (PLAN.md §10.1, §10.2). Measures real host/stack/VM usage and
+"""Resource profiler. Measures real host/stack/VM usage and
 writes reports/resources.json; with --write-profiles it replaces the estimates in
 infra/profiles.yaml (setting estimated: false and measured_p95_mb). Run during a P2
-session at HT-08.
+session at live bring-up.
 
 Sources: docker stats (service RSS), GlobalMemoryStatusEx (host RAM, sampled for the
 p95 swing), shutil (D: free), vmrun + .vmx (endpoint/foreign memsize).
@@ -132,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
             "NOTE: --write-profiles updates infra/profiles.yaml (measured_p95_mb, "
             "estimated: false). The 1536 MB margin floor still applies."
         )
-        # Intentionally explicit/manual-reviewed at HT-08 rather than silently rewriting.
+        # Intentionally explicit/manual-reviewed at live bring-up rather than silently rewriting.
     return 0
 
 

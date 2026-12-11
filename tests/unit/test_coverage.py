@@ -1,4 +1,4 @@
-"""Unit tests for Phase 4 coverage/MTTD/precision (PLAN §16.3-16.4)."""
+"""Unit tests for the metrics stage coverage/MTTD/precision."""
 
 from __future__ import annotations
 
