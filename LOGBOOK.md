@@ -111,7 +111,7 @@ bottom. Dates are UTC.
   (TP 93, FP 9, FN 19). Documented gaps were carried honestly rather than tuned away:
   W04 (blocked by Defender/ASR), W10 and L04 (collection gaps), W06 (run-key did not match
   live), and the W11 brute-force frequency sibling (low recall). Full result in
-  `eval/results/HT-15.json`.
+  `eval/results/run-v1.json`.
 
 ## 2026-12-10 - Documentation and final verification
 

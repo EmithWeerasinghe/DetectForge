@@ -1,0 +1,10 @@
+{
+  "campaign_id": "run-v1",
+  "held_markers": 256,
+  "training_markers_compared": 20,
+  "marker_overlap": [],
+  "hmac_token_overlap": [],
+  "telemetry_event_overlap": 0,
+  "zero_overlap": true,
+  "scope_note": "Compares held-out EV-* run markers (and their HMAC tokens) against training identifiers in tests/fixtures/ and the earlier campaign's chains. EV-* IDs are structurally disjoint from the earlier timestamp-nonce IDs."
+}

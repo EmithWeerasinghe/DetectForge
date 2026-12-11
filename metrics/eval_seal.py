@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HT-15 held-out sealing: manifest + separation.
+"""run-v1 held-out sealing: manifest + separation.
 
 Two subcommands, stdlib only:
 

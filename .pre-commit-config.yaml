@@ -1,6 +1,5 @@
 # DetectForge pre-commit hooks. Install once with: pre-commit install
 # Run over everything with: pre-commit run --all-files
-# See the design notes Phase 0 and
 
 minimum_pre_commit_version: "3.7.0"
 fail_fast: false

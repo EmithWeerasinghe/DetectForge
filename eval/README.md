@@ -13,7 +13,7 @@ subcommands.
 | Pre-registration | [`preregistration.yaml`](preregistration.yaml), signed off |
 | Held-out campaign | run (256 scenarios, two endpoints, sealed) |
 | Labels | drafted blind, signed off, committed |
-| Scoring | complete, see [`results/HT-15.json`](results/HT-15.json) |
+| Scoring | complete, see [`results/run-v1.json`](results/run-v1.json) |
 
 `python metrics/eval.py verify` confirms the compiled ruleset still matches the
 pre-registered hash and fails closed on any drift.
@@ -28,7 +28,7 @@ The steps run in order and are not reordered:
    off before anything is captured.
 3. **Capture and seal.** Run the scenarios on the isolated endpoints. Raw captures go only
    to `%DF_LAB_DIR%\eval-sealed\` (outside the repository). A manifest
-   (`manifests/HT-15.json`: per-file SHA-256, per-run HMAC tokens, and the pre-registration
+   (`manifests/run-v1.json`: per-file SHA-256, per-run HMAC tokens, and the pre-registration
    commit hash) is generated and committed immediately. No outcome is inspected first.
 4. **Label blind.** Draft labels from the execution manifest alone (no alert or telemetry
    inspection), review, and commit them before scoring.
@@ -43,7 +43,7 @@ pre-registered campaign.
 
 Held-out run identifiers use the `EV-*` scheme and never reuse a training run id. The
 separation check compares the HMAC tokens of sealed events against the training fixtures
-and chains and reports zero overlap, recorded in `results/HT-15-separation.json`.
+and chains and reports zero overlap, recorded in `results/run-v1-separation.json`.
 
 ## Reproduction
 

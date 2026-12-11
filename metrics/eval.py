@@ -193,7 +193,7 @@ def cmd_draft_labels(args) -> int:
 
 
 # Sealed campaign subdirs -> Wazuh agent id. Owner-only; read only at `lab` time.
-CAMPAIGN_AGENTS = {"HT-15-win": "004", "HT-15-lin": "001"}
+CAMPAIGN_AGENTS = {"run-v1-win": "004", "run-v1-lin": "001"}
 # Documented, pre-registered limitations surfaced alongside the metrics (not failures).
 DOCUMENTED_LIMITATIONS = {
     110030: "EV-W04: LSASS dump blocked by Defender/ASR in-lab (execution E=blocked).",
@@ -484,10 +484,10 @@ def main(argv: list[str] | None = None) -> int:
     dl = sub.add_parser("draft-labels", help="draft labels.csv from a sealed execution manifest")
     dl.add_argument("manifest", help="path to eval/manifests/<campaign>.json")
     lab = sub.add_parser("lab", help="score the sealed held-out captures (owner-only; fail-closed)")
-    lab.add_argument("--campaign", default="HT-15")
-    lab.add_argument("--manifest", default=str(REPO_ROOT / "eval" / "manifests" / "HT-15.json"))
+    lab.add_argument("--campaign", default="run-v1")
+    lab.add_argument("--manifest", default=str(REPO_ROOT / "eval" / "manifests" / "run-v1.json"))
     lab.add_argument("--labels", default=str(LABELS_CSV))
-    lab.add_argument("--out", default=str(REPO_ROOT / "eval" / "results" / "HT-15.json"))
+    lab.add_argument("--out", default=str(REPO_ROOT / "eval" / "results" / "run-v1.json"))
     lab.add_argument("--pre", default=3.0, type=float, help="assoc window seconds before run start")
     lab.add_argument(
         "--post", default=30.0, type=float, help="assoc window seconds after run start"

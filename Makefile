@@ -1,5 +1,5 @@
 # DetectForge Makefile (Linux/CI entry point). On Windows use tasks.ps1 (same targets).
-# Phase 0 targets are implemented. Later-phase targets are honest stubs that exit non-zero
+# Implemented targets run; the rest are honest stubs that exit non-zero
 # until their phase lands, so the task surface is discoverable without pretending to work.
 
 PY ?= python
@@ -38,7 +38,7 @@ help:
 	@echo "  vm-up-*            Host-only (VMware); use tasks.ps1 on the Windows host"
 	@echo "  (later phases)     campaign-*, archives-*, eval-* [not yet implemented]"
 
-# --- Phase 0 (implemented) ---
+# implemented targets
 verify-root:
 	$(PY) tools/verify_repo_root.py
 

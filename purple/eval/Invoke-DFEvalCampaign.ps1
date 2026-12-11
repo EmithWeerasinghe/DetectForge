@@ -1,5 +1,5 @@
 <#
-  DetectForge HT-15 held-out Windows campaign driver.
+  DetectForge run-v1 held-out Windows campaign driver.
 
   Runs the pre-registered EV-W* (positive) and EV-NW* (near-miss / benign negative)
   scenarios, each -Reps times, on the ISOLATED df-win-ep VM. Appends ONE execution record
@@ -149,10 +149,10 @@ function Invoke-EvScenario([string]$ev, [int]$rep) {
 $positives = @("EV-W01", "EV-W03", "EV-W04", "EV-W06", "EV-W07", "EV-W08", "EV-W09", "EV-W10", "EV-W11", "EV-W12", "EV-W13")
 $negatives = @("EV-NW01", "EV-NW06", "EV-NW07", "EV-NW11", "EV-NW12", "EV-NW13")
 
-Write-Output ("HT-15-win start_utc=" + (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ") + " reps=$Reps")
+Write-Output ("run-v1-win start_utc=" + (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ") + " reps=$Reps")
 foreach ($ev in ($positives + $negatives)) {
   for ($r = 1; $r -le $Reps; $r++) { Invoke-EvScenario $ev $r; Start-Sleep -Milliseconds 800 }
   if ($ev -in @("EV-W11", "EV-NW11")) { Start-Sleep -Seconds 5 }
   Write-Output "  done $ev x$Reps"
 }
-Write-Output ("HT-15-win end_utc=" + (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ") + " runs=" + ((Get-Content $RunsPath | Measure-Object -Line).Lines))
+Write-Output ("run-v1-win end_utc=" + (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ") + " runs=" + ((Get-Content $RunsPath | Measure-Object -Line).Lines))

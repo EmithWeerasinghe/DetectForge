@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# DetectForge HT-15 held-out Linux campaign driver.
+# DetectForge run-v1 held-out Linux campaign driver.
 #
 # Runs the pre-registered EV-L* (positive) and EV-NL* (near-miss / benign negative)
 # scenarios, each DF_EV_REPS times, on the ISOLATED df-lin-ep VM. Appends ONE execution
@@ -102,7 +102,7 @@ run_scenario() {
 POSITIVES="EV-L01 EV-L02 EV-L03 EV-L04 EV-L05 EV-L06 EV-L07 EV-L08 EV-L09"
 NEGATIVES="EV-NL01 EV-NL02 EV-NL03 EV-NL05 EV-NL07 EV-NL09"
 
-echo "HT-15-lin start_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ) reps=${REPS}"
+echo "run-v1-lin start_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ) reps=${REPS}"
 for ev in $POSITIVES $NEGATIVES; do
   for rep in $(seq 1 "$REPS"); do
     run_scenario "$ev" "$rep"
@@ -112,4 +112,4 @@ for ev in $POSITIVES $NEGATIVES; do
   case "$ev" in EV-L05|EV-NL05) sleep 5 ;; esac
   echo "  done ${ev} x${REPS}"
 done
-echo "HT-15-lin end_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ) runs=$(wc -l < "$RUNS")"
+echo "run-v1-lin end_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ) runs=$(wc -l < "$RUNS")"
