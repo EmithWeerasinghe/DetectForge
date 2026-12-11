@@ -161,7 +161,7 @@ def write_labels_csv(rows: list[dict], path: Path = LABELS_CSV) -> None:
         w.writerows(rows)
 
 
-# --------------------------------------------------------------------------- CLI
+# CLI
 
 
 def _ruleset_xml() -> Path:
@@ -200,7 +200,7 @@ DOCUMENTED_LIMITATIONS = {
     110090: "EV-W10: regsvr32 scriptlet collection gap (ScriptBlock/4104 not emitted).",
     110160: "EV-L04: reverse-shell collection gap (no shell-child auditing in baseline).",
 }
-MIN_STRATUM = 5  # the design notes: report a per-rule rate only when P_r >= 5 AND N_r >= 5.
+MIN_STRATUM = 5  # report a per-rule rate only when P_r >= 5 AND N_r >= 5.
 
 
 def _parse_ts(s: str) -> datetime | None:

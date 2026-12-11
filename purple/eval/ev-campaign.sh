@@ -19,7 +19,7 @@ RUNS="${DF_EV_RUNS:-./ev-runs.jsonl}"
 REPS="${DF_EV_REPS:-8}"
 : > "$RUNS"
 
-# --- isolation gate: refuse if a default route exists ---
+# isolation gate: refuse if a default route exists
 if ip route show default 2>/dev/null | grep -q .; then
   echo "ABORT: default route present - df-lin-ep is not isolated" >&2
   exit 9
@@ -47,7 +47,7 @@ run_scenario() {
   local rid; rid="$(newid "$ev" "$rep")"
   local mk="EV-${rid}"
   case "$ev" in
-    # ---------- positives (threat_simulation) ----------
+    # positives (threat_simulation)
     EV-L01) local f="/etc/cron.d/df-${rid}"
       printf '* * * * * root /usr/bin/logger -t dftest %s\n' "$mk" > "$f" 2>/dev/null \
         && { emit "$rid" "$ev" L01 positive threat_simulation 110130 "$mk" path success true ""; } \
@@ -81,7 +81,7 @@ run_scenario() {
       local obj=false; id -nG dftest 2>/dev/null | grep -qw sudo && obj=true
       emit "$rid" "$ev" L09 positive threat_simulation 110210 "$mk" window success "$obj" "add dftest to sudo group"
       gpasswd -d dftest sudo >/dev/null 2>&1 ;;
-    # ---------- negatives (benign / near-miss admin; expect none) ----------
+    # negatives (benign / near-miss admin; expect none)
     EV-NL01) crontab -l >/dev/null 2>&1
       emit "$rid" "$ev" L01 negative benign_admin_activity none "$mk" window success false "read crontab (no write)" ;;
     EV-NL02) local f="/tmp/evn-${rid}"; : > "$f"; chmod 0644 "$f" 2>/dev/null

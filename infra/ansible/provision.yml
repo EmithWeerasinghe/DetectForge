@@ -26,7 +26,7 @@
           manager_ip is empty. Set HOSTONLY_IP before `vagrant up`
           so the agent can be enrolled against the host-only manager address.
 
-    # --- auditd (df_cron / df_exec / df_systemd keys for L01, L02, L04, L06-L08) ---
+    # auditd (df_cron / df_exec / df_systemd keys for L01, L02, L04, L06-L08)
     - name: Install auditd
       ansible.builtin.apt:
         name:
@@ -50,7 +50,7 @@
         state: started
         enabled: true
 
-    # --- unprivileged test identity (dftest) used by lab scenarios ---
+    # unprivileged test identity (dftest) used by lab scenarios
     - name: Create the dftest user (no sudo granted here)
       ansible.builtin.user:
         name: dftest
@@ -58,7 +58,7 @@
         create_home: true
         state: present
 
-    # --- Apache2 + mod_cgid CGI target for L08 ---
+    # Apache2 + mod_cgid CGI target for L08
     - name: Install Apache2
       ansible.builtin.apt:
         name: apache2
@@ -93,7 +93,7 @@
       changed_when: "'already enabled' not in a2enconf_cgi.stdout"
       notify: restart apache2
 
-    # --- Wazuh agent 4.14.11, pinned, enrolled to the host-only manager ---
+    # Wazuh agent 4.14.11, pinned, enrolled to the host-only manager
     - name: Add the Wazuh APT key
       ansible.builtin.get_url:
         url: https://packages.wazuh.com/key/GPG-KEY-WAZUH

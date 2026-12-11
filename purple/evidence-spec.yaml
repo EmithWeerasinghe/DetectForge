@@ -31,7 +31,7 @@ meta:
 
 rules:
 
-  # ======================= Windows (eventchannel) =======================
+  # Windows (eventchannel)
   # G1: replayable:false for every Windows rule (native logtest decodes {"win":...}
   # via the generic json decoder, not windows_eventchannel). R = not_replayable;
   # these rules are validated by the live I/Dc/D chain (integration tier), not R.
@@ -242,7 +242,7 @@ rules:
       is a System-channel rule needing a per-term anchor pinned against a real 7045;
       the sc.exe EID1 sibling rides the proven sysmon_event1 anchor.
 
-  # ======================= Linux: auditd (G2 PASS) =======================
+  # Linux: auditd (G2 PASS)
 
   L01:
     rule_ids: [110130]
@@ -334,7 +334,7 @@ rules:
     scenario_class: threat_simulation
     notes: "Apache mod_cgid shell runs as www-data (uid 33); CGI response carries uid=33."
 
-  # ======================= Linux: auth.log (G2 PASS) =======================
+  # Linux: auth.log (G2 PASS)
 
   L03:
     rule_ids: [110150]

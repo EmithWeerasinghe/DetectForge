@@ -23,7 +23,7 @@ measured_p95_mb: 26.6         # measured 2026-12-07 (P1, 90 s / 5 s window); << 
 # Host disk backstop
 d_free_min_gb: 30
 
-# --- platform bring-up measurements (reports/resources.json; metrics/resource_profile.py) ---
+# platform bring-up measurements (reports/resources.json; metrics/resource_profile.py)
 # Partial: the live stack/VM/RAM figures are measured; host_baseline stays an estimate
 # until a clean "heavy apps closed" baseline is captured (needs ). So `estimated`
 # above stays true, but preflight now has real stack/endpoint/margin numbers.

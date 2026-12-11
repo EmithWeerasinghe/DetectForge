@@ -21,7 +21,7 @@ Modes:
 
 Content rules (2-5) scan only text DATA files; code/docs/config are exempt because
 they legitimately mention these tokens. Path rule (1) covers everything. Coverage of
-content rules widens with real fixtures in later phases (their own tests, the design notes).
+content rules widens with real fixtures later (their own tests).
 """
 
 from __future__ import annotations

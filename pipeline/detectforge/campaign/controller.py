@@ -83,7 +83,7 @@ class CampaignController:
         self.io = io
         self.heartbeat_max_age_s = heartbeat_max_age_s
 
-    # --- journal ---
+    # journal
     @property
     def _journal(self) -> Path:
         return self.journal_dir / "state.json"
@@ -106,7 +106,7 @@ class CampaignController:
     def start(self) -> None:
         self._write_journal(RUNNING, started_utc=_utc())
 
-    # --- polling ---
+    # polling
     def poll(self) -> tuple[str, dict | None] | None:
         """Return (reason, signal) if the campaign must stop, else None."""
         sig = self.io.read_signal()
@@ -119,14 +119,14 @@ class CampaignController:
             return ("unhealthy-container", None)
         return None
 
-    # --- stop routine (normal, emergency or recovery) ---
+    # stop routine (normal, emergency or recovery)
     def run_stop_routine(
         self, reason: str, *, emergency: bool, signal_name: str | None = None
     ) -> StopReport:
         rep = StopReport(self.id, reason, emergency)
         self._write_journal(STOPPING, stop_reason=reason)
 
-        # 1. archiving off
+        # archiving off
         try:
             self.io.set_logall_off()
             rep.step("logall-off", True)
@@ -145,14 +145,14 @@ class CampaignController:
             rep.step("export-window", False, str(e))
             complete = False
 
-        # 4. delete marker
+        # delete marker
         try:
             self.io.delete_marker()
             rep.step("delete-marker", True)
         except Exception as e:  # noqa: BLE001
             rep.step("delete-marker", False, str(e))
 
-        # 5. acknowledge signal
+        # acknowledge signal
         if signal_name:
             try:
                 self.io.ack_signal(f"emergency-stop.acked-{_utc()}.json")
@@ -160,14 +160,14 @@ class CampaignController:
             except Exception as e:  # noqa: BLE001
                 rep.step("ack-signal", False, str(e))
 
-        # 6. prune
+        # prune
         try:
             self.io.prune()
             rep.step("prune", True)
         except Exception as e:  # noqa: BLE001
             rep.step("prune", False, str(e))
 
-        # 7. final state + report
+        # final state + report
         if not complete:
             rep.final_state = RECOVERED_INCOMPLETE
         elif emergency:

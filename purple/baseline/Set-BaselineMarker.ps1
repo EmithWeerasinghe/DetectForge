@@ -1,10 +1,10 @@
 <#
-  DetectForge  baseline marker helper (host side, the design notes).
+  DetectForge baseline marker helper (host side).
 
   Writes the df-archive-guard campaign marker (/df-state/campaign.active) with an
   expiry window that COVERS THE FULL 4 h BASELINE PLUS BUFFER (>= 4.5 h, enforced),
   turns archiving on (logall_json=yes) and restarts the manager -- i.e. the
-  "campaign-start" step of the design notes, scoped for the benign baseline. The in-container
+  "campaign-start" step, scoped for the benign baseline. The in-container
   df-archive-guard reads "expiry_epoch" from this marker and trips archiving off the
   moment it is reached (or at the 2 GB soft stop), so the window must outlast the run.
 
@@ -62,15 +62,15 @@ $marker = ('{{"campaign_id":"{0}","os":"{1}","scenario_class":"benign_baseline",
 Write-Output "df-baseline: campaign_id=$CampaignId window_s=$WindowSeconds expiry_epoch=$expiry (UTC $expiryUtc)"
 Write-Output "df-baseline: marker = $marker"
 
-# 1. write the marker into the shared df-state volume (via the manager container)
+# write the marker into the shared df-state volume (via the manager container)
 $marker | & docker @composeArgs exec -T wazuh.manager sh -c "cat > /df-state/campaign.active"
-# 2. turn archiving on (flip the shipped logall_json=no -> yes)
+# turn archiving on (flip the shipped logall_json=no -> yes)
 & docker @composeArgs exec -T wazuh.manager sh -c `
   "sed -i 's|<logall_json>no</logall_json>|<logall_json>yes</logall_json>|g' /var/ossec/etc/ossec.conf"
-# 3. restart the manager so the change takes effect
+# restart the manager so the change takes effect
 & docker @composeArgs exec -T wazuh.manager /var/ossec/bin/wazuh-control restart | Out-Null
 
-# 4. read the marker back and confirm it is valid/unexpired
+# read the marker back and confirm it is valid/unexpired
 $check = & docker @composeArgs exec -T wazuh.manager cat /df-state/campaign.active
 Write-Output "df-baseline: marker on volume -> $check"
 $on = & docker @composeArgs exec -T wazuh.manager sh -c `

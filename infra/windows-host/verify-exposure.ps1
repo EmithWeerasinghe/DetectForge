@@ -60,7 +60,7 @@ $result = [ordered]@{
   passed       = $false
 }
 
-# --- Test 1: listener table ---
+# Test 1: listener table
 $listen = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
   Where-Object { $DfPorts -contains $_.LocalPort }
 foreach ($c in $listen) {
@@ -86,7 +86,7 @@ foreach ($c in $listen) {
 $udp = Get-NetUDPEndpoint -ErrorAction SilentlyContinue | Where-Object { $_.LocalPort -eq 514 }
 if ($udp) { $failures.Add("UDP 514 endpoint present (must be removed)") }
 
-# --- Test 3: host self-probe matrix ---
+# Test 3: host self-probe matrix
 $localAddrs = (Get-NetIPAddress -ErrorAction SilentlyContinue |
     Where-Object { $_.AddressState -eq "Preferred" -or $_.AddressState -eq "Deprecated" }).IPAddress |
   Sort-Object -Unique
@@ -110,7 +110,7 @@ foreach ($addr in $localAddrs) {
   }
 }
 
-# --- Test 5: firewall rule scope ---
+# Test 5: firewall rule scope
 $rules = Get-NetFirewallRule -DisplayName "DetectForge*" -ErrorAction SilentlyContinue
 foreach ($r in $rules) {
   $af = $r | Get-NetFirewallAddressFilter -ErrorAction SilentlyContinue

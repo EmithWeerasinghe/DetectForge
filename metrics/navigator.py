@@ -55,7 +55,7 @@ def build_layers(coverage_report: dict, scored_map: dict[str, str], attack_versi
     tech_cov = coverage_report.get("technique_execution", {})
     rule_cov = coverage_report.get("rule_path", {})
 
-    # --- technique-execution layer ---
+    # technique-execution layer
     te_techniques = []
     for tech in sorted(
         set(
@@ -73,7 +73,7 @@ def build_layers(coverage_report: dict, scored_map: dict[str, str], attack_versi
             }
         )
 
-    # --- rule-path layer (per identifier, fraction of its rules validated) ---
+    # rule-path layer (per identifier, fraction of its rules validated)
     validated = set(cov_list(rule_cov, "rule_path_validated"))
     ambiguous = set(cov_list(rule_cov, "rule_path_ambiguous"))
     by_tech: dict[str, list[str]] = {}
@@ -119,13 +119,13 @@ def build_layers(coverage_report: dict, scored_map: dict[str, str], attack_versi
         "technique_execution": layer(
             "DetectForge - technique-execution (headline)",
             "Scored identifiers coloured by measured technique-execution detection outcome "
-            "(objective-achieved runs only). the design notes",
+            "(objective-achieved runs only).",
             te_techniques,
         ),
         "rule_path": layer(
             "DetectForge - rule-path validation (rule-level)",
             "Per identifier, the fraction of its lab-exercisable rules that are rule-path "
-            "validated. NOT ATT&CK technique coverage. the design notes",
+            "validated. NOT ATT&CK technique coverage.",
             rp_techniques,
         ),
     }

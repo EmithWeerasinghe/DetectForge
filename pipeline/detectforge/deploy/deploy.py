@@ -93,17 +93,17 @@ def deploy(
     if not src.exists():
         raise DeployError(f"compiled ruleset not found: {src} (run `make compile`)")
 
-    # 1. Back up whatever is deployed now (first deploy: no file -> harmless).
+    # Back up whatever is deployed now (first deploy: no file -> harmless).
     _exec(runner, container, "sh", "-c", f"cp -a {RULES_PATH} {BACKUP_PATH} 2>/dev/null || true")
     had_backup = _exec(runner, container, "test", "-f", BACKUP_PATH).returncode == 0
 
-    # 2. Copy the new ruleset in and fix ownership.
+    # Copy the new ruleset in and fix ownership.
     cp = runner(["docker", "cp", str(src), f"{container}:{RULES_PATH}"])
     if cp.returncode != 0:
         raise DeployError(f"docker cp failed: {cp.out.strip()}")
     _exec(runner, container, "chown", "wazuh:wazuh", RULES_PATH)
 
-    # 3. Validate BEFORE any restart.
+    # Validate BEFORE any restart.
     test = _exec(runner, container, "/var/ossec/bin/wazuh-analysisd", "-t")
     if not analysisd_ok(test):
         _restore(runner, container, had_backup)
@@ -114,12 +114,12 @@ def deploy(
             "analysisd_test": test.out.strip()[-2000:],
         }
 
-    # 4. Restart and wait for health.
+    # Restart and wait for health.
     _exec(runner, container, "/var/ossec/bin/wazuh-control", "restart")
     if _wait_healthy(runner, container, health_timeout_s, sleep):
         return {"status": "deployed", "deployed": True, "rules_path": RULES_PATH}
 
-    # 5. Health did not return -> roll back and restart again.
+    # Health did not return -> roll back and restart again.
     _restore(runner, container, had_backup)
     _exec(runner, container, "/var/ossec/bin/wazuh-control", "restart")
     if not _wait_healthy(runner, container, health_timeout_s, sleep):

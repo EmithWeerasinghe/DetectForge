@@ -43,12 +43,10 @@ CONFIG_DIR = REPO_ROOT / "pipeline" / "config"
 RULES_DIR = REPO_ROOT / "rules"
 SIGMA_DIR = RULES_DIR / "sigma"
 
-MAX_SIBLINGS = 3  # the design notes: `sel_a or sel_b` across fields -> at most 3 sibling rules
+MAX_SIBLINGS = 3  # `sel_a or sel_b` across fields -> at most 3 sibling rules
 
 
-# --------------------------------------------------------------------------- #
 # Config loading (cached; pure reads of committed YAML)
-# --------------------------------------------------------------------------- #
 @lru_cache(maxsize=1)
 def _anchors() -> dict:
     return yaml.safe_load((CONFIG_DIR / "logsource-anchors.yaml").read_text("utf-8"))["anchors"]
@@ -69,9 +67,7 @@ def _registry() -> dict:
     return yaml.safe_load((RULES_DIR / "id-registry.yaml").read_text("utf-8"))["assignments"]
 
 
-# --------------------------------------------------------------------------- #
 # Predicate model
-# --------------------------------------------------------------------------- #
 @dataclass(frozen=True)
 class Pred:
     """One field condition: a Sigma field, a ready pcre2 regex, and negation."""
@@ -109,9 +105,7 @@ class CompiledRule:
     level_override: int | None = field(default=None)
 
 
-# --------------------------------------------------------------------------- #
 # Regex generation from Sigma values
-# --------------------------------------------------------------------------- #
 def _has_control_char(text: str) -> bool:
     # C0/C1 control characters produce invalid XML 1.0 and have no place in a
     # rule value; reject rather than emit a broken ruleset (fail closed).
@@ -167,9 +161,7 @@ def _alternation_regex(cores: list[str]) -> str:
     return "(?i)(" + "|".join(cores) + ")"
 
 
-# --------------------------------------------------------------------------- #
 # Condition tree -> DNF terms (with same-field OR folding)
-# --------------------------------------------------------------------------- #
 def _is_fev(node) -> bool:
     return isinstance(node, ConditionFieldEqualsValueExpression)
 
@@ -229,9 +221,7 @@ def _to_terms(node) -> list[list[Pred]]:
     raise UnsupportedSigmaFeature(f"unsupported condition node {type(node).__name__}")
 
 
-# --------------------------------------------------------------------------- #
 # Load + validate one rule
-# --------------------------------------------------------------------------- #
 def compile_rule(path: Path) -> CompiledRule:
     raw = path.read_bytes()
     source_sha256 = hashlib.sha256(raw).hexdigest()
@@ -352,9 +342,7 @@ def _validate_metadata(name: str, doc: dict, df_meta: dict) -> None:
         raise MetadataError(f"{name}: wazuh_level must be an integer 1..15")
 
 
-# --------------------------------------------------------------------------- #
 # Emission
-# --------------------------------------------------------------------------- #
 def _esc(text: str) -> str:
     return _xml_escape(text, {'"': "&quot;"})
 

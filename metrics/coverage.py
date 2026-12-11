@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""the metrics stage coverage, MTTD and precision.
+"""Stage coverage, MTTD and precision metrics.
 
 Consumes the correlated chain results (metrics/correlate.py) plus the reviewed
 purple/alert-review.csv, and computes four separately-reported figures that are NEVER
@@ -32,7 +32,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 RULES_DIR = REPO_ROOT / "rules" / "sigma"
 ALERT_REVIEW = REPO_ROOT / "purple" / "alert-review.csv"
 
-# Expected totals from the design notes (for the headline "x / N" denominators).
+# Expected totals for the headline "x / N" denominators.
 EXPECTED_TECHNIQUE_EXECUTABLE = 9
 EXPECTED_LAB_EXERCISABLE_RULES = 20
 
@@ -50,7 +50,7 @@ def load_scored_map(rules_dir: Path = RULES_DIR) -> dict[str, str]:
     return out
 
 
-# --------------------------------------------------------------- coverage
+# coverage
 
 
 def technique_execution_coverage(chains: list[dict], scored_map: dict[str, str]) -> dict:
@@ -110,7 +110,7 @@ def rule_path_coverage(chains: list[dict]) -> dict:
     }
 
 
-# --------------------------------------------------------------- MTTD
+# MTTD
 
 
 def _latency_stats(values: list[float]) -> dict:
@@ -171,7 +171,7 @@ def mttd(chains: list[dict]) -> dict:
     }
 
 
-# --------------------------------------------------------------- precision
+# precision
 
 
 def precision(review_rows: list[dict]) -> dict:
@@ -230,7 +230,7 @@ def precision(review_rows: list[dict]) -> dict:
     }
 
 
-# --------------------------------------------------------------- driver
+# driver
 
 
 def _read_csv(path: Path) -> list[dict]:

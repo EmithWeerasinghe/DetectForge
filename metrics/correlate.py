@@ -13,7 +13,7 @@ already rooted there. `_get` tries the dotted path from the root and, failing th
 `data`, so both spellings resolve against real alerts.json/archives.json objects.
 
 Raw telemetry is held only in memory; only sanitised results are written (the export +
-sanitise step owns redaction, the design notes). Stdlib + PyYAML only.
+sanitise step owns redaction). Stdlib + PyYAML only.
 """
 
 from __future__ import annotations
@@ -30,14 +30,14 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE_SPEC = REPO_ROOT / "purple" / "evidence-spec.yaml"
 
-# --- stage value vocabularies ---
+# stage value vocabularies
 E_VALUES = ("success", "failed", "blocked", "unknown")
 I_VALUES = ("ingested", "not_ingested", "ambiguous")
 DC_VALUES = ("decoded", "not_decoded")
 R_VALUES = ("rule_matches", "rule_no_match", "not_replayable", "ambiguous")
 D_VALUES = ("alerted", "not_alerted", "ambiguous")
 
-# --- gap classes ---
+# gap classes
 COLLECTION_GAP = "collection_gap"
 DECODING_GAP = "decoding_gap"
 LOGIC_GAP = "logic_gap"
@@ -74,7 +74,7 @@ def _alert_rule_id(alert: dict) -> str | None:
     return str(rid) if rid is not None else None
 
 
-# --------------------------------------------------------------- association
+# association
 
 
 def _marker_candidates(events: list[dict], spec: dict, marker: str) -> list[dict]:
@@ -152,7 +152,7 @@ def associate(events: list[dict], spec: dict, marker: str) -> tuple[dict | None,
     return None, False
 
 
-# --------------------------------------------------------------- stages
+# stages
 
 
 def ingestion_stage(
@@ -234,7 +234,7 @@ class ChainResult:
     df_id: str
     scenario_class: str
     technique_objective_achieved: bool
-    E: str  # noqa: E741 - the design notes stage names E/I/Dc/R/D are the canonical output keys
+    E: str  # noqa: E741 - stage names E/I/Dc/R/D are the canonical output keys
     I: str  # noqa: E741
     Dc: str
     R: str
@@ -319,7 +319,7 @@ def evidence_chain(
     return res
 
 
-# --------------------------------------------------------------- live IO wrapper
+# live IO wrapper
 
 
 def _read_jsonl(path: Path) -> list[dict]:

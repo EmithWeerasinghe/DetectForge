@@ -6,8 +6,8 @@
 Exit 0 = PASS, 2 = REFUSE. Memory/VM-count/disk checks are fully implemented here.
 Environmental facts that require the running lab (interface, image digests, manager
 health, agent status, archive state, guard heartbeat, isolation, clock) are read by
-providers at bring-up; the campaign-specific ones are completed as the archive
-guard and campaign controller land in this phase. Unknown facts REFUSE (fail-closed).
+providers at bring-up; the campaign-specific ones are completed once the archive
+guard and campaign controller are in place. Unknown facts REFUSE (fail-closed).
 """
 
 from __future__ import annotations

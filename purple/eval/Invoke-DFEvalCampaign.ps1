@@ -40,7 +40,7 @@ function Invoke-EvScenario([string]$ev, [int]$rep) {
   $rid = New-EvId $ev $rep
   $mk = "EV-$rid"
   switch ($ev) {
-    # ---------- positives (threat_simulation) ----------
+    # positives (threat_simulation)
     "EV-W01" {
       $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes("Write-Output '$mk'"))
       $out = & powershell.exe -NoProfile -EncodedCommand $enc 2>$null
@@ -115,7 +115,7 @@ function Invoke-EvScenario([string]$ev, [int]$rep) {
       Emit $rid $ev "W13" "positive" "threat_simulation" @(110120) $mk $null "window" "success" $true "sc.exe create; never started"
       sc.exe delete $svc | Out-Null
     }
-    # ---------- negatives (benign / near-miss admin; expect none) ----------
+    # negatives (benign / near-miss admin; expect none)
     "EV-NW01" {
       & powershell.exe -NoProfile -Command "Write-Output '$mk'" 2>$null | Out-Null
       Emit $rid $ev "W01" "negative" "benign_admin_activity" "none" $mk $null "window" "success" $false "ordinary (non-encoded) PowerShell command"

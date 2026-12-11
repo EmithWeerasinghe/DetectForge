@@ -21,11 +21,11 @@ RUNS="${DF_RUNS:-./runs.jsonl}"
 START_UTC="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 E="unknown"; OBJ_DECLARED="false"; OBJ_VERIFIED="false"; CLEANUP="n/a"; SC="threat_simulation"
 
-# --- isolation check (read-only; the design notes): refuse if a default route exists ---
+# isolation check (read-only): refuse if a default route exists
 ISO_OK="true"
 if ip route show default 2>/dev/null | grep -q .; then ISO_OK="false"; fi
 
-# --- clock offset vs manager (best-effort; 0 if unavailable) ---
+# clock offset vs manager (best-effort; 0 if unavailable)
 CLOCK_OFF="0"
 
 # emit() writes the run JSONL in pure bash (printf), with NO python3/argv.

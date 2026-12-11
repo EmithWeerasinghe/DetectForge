@@ -81,7 +81,7 @@ Assert-Hash -Path $Sysmon -Expected $SysmonSha256 -What "Sysmon64.exe"
 Assert-Hash -Path $SysmonConfig -Expected $SysmonConfigSha256 -What "sysmon-modular config"
 Assert-Hash -Path $WazuhMsi -Expected $WazuhMsiSha256 -What "Wazuh agent MSI"
 
-# --- 1. Sysmon with the pinned config ---
+# 1. Sysmon with the pinned config
 # Sysmon writes its progress banner to stderr; under $ErrorActionPreference="Stop"
 # that stderr becomes a terminating NativeCommandError even on a successful install.
 # Localise EAP to Continue around the native calls and key off the exit code instead.
@@ -101,7 +101,7 @@ if ($sysmonExit -ne 0 -and $sysmonExit -ne 1242) {
   throw "Sysmon install/config failed (exit $sysmonExit)."
 }
 
-# --- 2. PowerShell Script Block logging (4104) + process creation auditing ---
+# 2. PowerShell Script Block logging (4104) + process creation auditing
 Write-Output "Enabling PowerShell Script Block logging (4104)..."
 $sbl = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging"
 New-Item -Path $sbl -Force | Out-Null
@@ -113,7 +113,7 @@ New-Item -Path $auditReg -Force | Out-Null
 New-ItemProperty -Path $auditReg -Name "ProcessCreationIncludeCmdLine_Enabled" `
   -Value 1 -PropertyType DWord -Force | Out-Null
 
-# --- 3. Security auditing subcategories (4625, 4732, 4769, 1102, 4688) ---
+# 3. Security auditing subcategories (4625, 4732, 4769, 1102, 4688)
 Write-Output "Enabling Security audit subcategories..."
 $subs = @(
   "Logon",                       # 4625 failed logon (W11)
@@ -129,7 +129,7 @@ foreach ($s in $subs) {
 }
 $ErrorActionPreference = $prevEAP2
 
-# --- 4. Custom event channel for the W08 safe variant (clear channel 104, not Security) ---
+# 4. Custom event channel for the W08 safe variant (clear channel 104, not Security)
 Write-Output "Creating the DetectForgeTest custom event log/source..."
 if (-not [System.Diagnostics.EventLog]::SourceExists("DetectForgeTest")) {
   New-EventLog -LogName "DetectForgeTest" -Source "DetectForgeTest"
@@ -137,7 +137,7 @@ if (-not [System.Diagnostics.EventLog]::SourceExists("DetectForgeTest")) {
 Write-EventLog -LogName "DetectForgeTest" -Source "DetectForgeTest" `
   -EventId 1 -EntryType Information -Message "DetectForgeTest channel initialised (provision)."
 
-# --- 5. Unprivileged dftest local user (not added to Administrators here) ---
+# 5. Unprivileged dftest local user (not added to Administrators here)
 Write-Output "Creating the dftest local user..."
 if (-not (Get-LocalUser -Name "dftest" -ErrorAction SilentlyContinue)) {
   # A random password is set so the account is usable for scripted local logons;
@@ -154,7 +154,7 @@ else {
   Write-Output "  dftest already exists; leaving it unchanged."
 }
 
-# --- 6. Wazuh agent MSI, pinned, enrolled to the host-only manager ---
+# 6. Wazuh agent MSI, pinned, enrolled to the host-only manager
 Write-Output "Installing the Wazuh agent (pinned $WazuhVersion), enrolling to $ManagerIp..."
 $msiArgs = @(
   "/i", "`"$WazuhMsi`"", "/q",
@@ -168,7 +168,7 @@ if ($p.ExitCode -ne 0) {
   throw "Wazuh agent MSI install failed (msiexec exit $($p.ExitCode))."
 }
 
-# --- 6b. Subscribe the agent to the Sysmon and PowerShell Operational channels ---
+# 6b. Subscribe the agent to the Sysmon and PowerShell Operational channels
 # The MSI's default ossec.conf reads only Application/Security/System. The DetectForge
 # Sysmon rules (W01, W02, W04, W06, W07, W09, W10, W13-sysmon) need the Sysmon channel,
 # and the PS 4104 rule (W03) needs the PowerShell channel (G1 finding, 2026-12-10).

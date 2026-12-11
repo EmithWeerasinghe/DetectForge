@@ -103,7 +103,7 @@ def plan_prune(files: list[FileRec], retention_days: float) -> list[Decision]:
     return decisions
 
 
-# --- Filesystem helpers (exercised at bring-up / gate M1) ---
+# Filesystem helpers (exercised at bring-up / gate M1)
 
 
 def sha256_file(path: Path) -> str:

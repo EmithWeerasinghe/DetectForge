@@ -2,8 +2,8 @@
 
 The guard-interaction methods (signal, heartbeat, health, logall-off, marker, ack) are
 authored here and exercised at bring-up. The evidence operations
-(export_window / build_and_verify_manifest) and prune are DELEGATED to the Phase-4
-evidence module and the archives pruner; until those land they raise NotImplementedError,
+(export_window / build_and_verify_manifest) and prune are DELEGATED to the evidence
+module and the archives pruner; until those land they raise NotImplementedError,
 which the controller turns into `recovered_incomplete` rather than a fabricated result.
 A container never runs a host Make target - the host runs `docker compose exec` here.
 """
@@ -47,7 +47,7 @@ class DockerManagerIO:
             timeout=60,
         )
 
-    # --- guard-interaction methods ---
+    # guard-interaction methods
     def read_signal(self) -> dict | None:
         p = self._exec("cat", "/df-state/emergency-stop.json")
         if p.returncode != 0 or not p.stdout.strip():
@@ -95,7 +95,7 @@ class DockerManagerIO:
     def ack_signal(self, acked_name: str) -> None:
         self._exec("mv", "/df-state/emergency-stop.json", f"/df-state/{acked_name}")
 
-    # --- delegated to the evidence modules ---
+    # delegated to the evidence modules
     def export_window(self, campaign_id: str, dest: Path) -> list[str]:
         raise NotImplementedError(
             "evidence export is implemented in pipeline/detectforge/evidence/export.py"

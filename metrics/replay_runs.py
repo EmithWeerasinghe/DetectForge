@@ -52,7 +52,7 @@ def load_spec(path: Path = EVIDENCE_SPEC) -> dict:
     return (yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}).get("rules", {})
 
 
-# --------------------------------------------------------------- pure helpers
+# pure helpers
 
 
 def reconstruct(archived_event: dict, archives: list[dict], spec: dict) -> list[str]:
@@ -111,7 +111,7 @@ def r_value_from_match(matched_rule_ids: set[str], expected_rule_ids: set[str]) 
     return "rule_matches" if (matched_rule_ids & expected_rule_ids) else "rule_no_match"
 
 
-# --------------------------------------------------------------- live driver
+# live driver
 
 
 def _ruleset_hash() -> str | None:
@@ -192,7 +192,7 @@ def main(argv: list[str] | None = None) -> int:
             continue
         # Raw logtest (not the parsed LogtestResult): fidelity needs the decoded field
         # values in data.output. Thread the session token across a correlation set, and
-        # always delete the token (session hygiene, the design notes).
+        # always delete the token (session hygiene).
         resp = None
         token = None
         try:

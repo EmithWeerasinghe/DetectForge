@@ -104,7 +104,7 @@ switch ($Task) {
   }
   "precommit" { Invoke-Step "pre-commit" @("run", "--all-files") }
   "baseline" {
-    # Re-baseline from a reviewed green replay (explicit; the design notes).
+    # Re-baseline from a reviewed green replay (explicit).
     Invoke-Step $Py @("-m", "detectforge.report.regression_cli", "reports\replay-results.json", "--write-baseline")
   }
   # Tier-B correlation: single-VM rule. Exactly one endpoint, never both.
@@ -192,7 +192,7 @@ switch ($Task) {
                "archives-prune","archives-offload",
                "eval-synthetic","eval-verify","eval-lab","eval-separation-check")
     if ($later -contains $Task) {
-      Write-Error "Task '$Task' is not yet implemented (see the design notes for its phase)."
+      Write-Error "Task '$Task' is not yet implemented."
       exit 2
     }
     Write-Error "Unknown task '$Task'. Run '.\tasks.ps1 help'."

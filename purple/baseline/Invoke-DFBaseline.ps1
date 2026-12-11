@@ -6,7 +6,7 @@
   to the per-scenario wrapper (Invoke-DFRun.ps1): it embeds NO per-run marker and
   replicates NONE of the W adversary scenarios, so every alert that fires during
   the window is a candidate FALSE POSITIVE for human review (baseline alerts have
-  no associated run - the design notes). Its purpose is false-positive / actionability
+  no associated run). Its purpose is false-positive / actionability
   scoring of the live ruleset against ordinary admin + user activity.
 
   SAFETY: read-mostly. The only writes are a temp file under $env:TEMP that is
